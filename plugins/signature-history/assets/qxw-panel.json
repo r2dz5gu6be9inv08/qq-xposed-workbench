@@ -1,0 +1,9 @@
+{
+  "title": "历史个签",
+  "quick": {"type": "button", "key": "scan", "label": "扫描"},
+  "items": [
+    {"type": "button", "key": "scan", "label": "立即扫描"},
+    {"type": "options", "key": "mode", "label": "抓取模式", "options": ["增量", "全量"], "default": "增量"},
+    {"type": "data", "key": "signature_history", "label": "历史个签"}
+  ]
+}

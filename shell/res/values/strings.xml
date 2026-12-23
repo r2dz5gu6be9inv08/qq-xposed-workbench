@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QQ 工作台</string>
+    <string name="xposed_description">QQ 工作台 · 传统 Xposed API 兼容宿主</string>
+
+    <string name="cd_back">返回</string>
+    <string name="cd_select">多选</string>
+    <string name="cd_settings">设置</string>
+    <string name="cd_enter">进入</string>
+    <string name="cd_enter_group">进入分组</string>
+
+    <string name="status_active">模块已激活</string>
+    <string name="status_inactive">模块未激活</string>
+    <string name="stat_installed">已安装</string>
+    <string name="stat_enabled">已启用</string>
+    <string name="stat_logs">日志</string>
+    <string name="logs_recent">最近日志</string>
+    <string name="logs_all">全部</string>
+    <string name="logs_empty">暂无日志</string>
+    <string name="logs_title">日志</string>
+    <string name="empty_plugins">暂无插件\n点下方「导入插件」开始</string>
+    <string name="btn_new_group">新建分组</string>
+    <string name="btn_import_plugin">导入插件</string>
+
+    <string name="sel_count">已选 %1$d 项</string>
+    <string name="sel_all">全选</string>
+    <string name="sel_none">全不选</string>
+    <string name="sel_invert">反选</string>
+
+    <string name="act_rename">重命名</string>
+    <string name="act_enable">启用</string>
+    <string name="act_disable">停用</string>
+    <string name="act_move">移动</string>
+    <string name="act_delete">删除</string>
+    <string name="act_move_group">移入分组</string>
+    <string name="act_remove_group">移出分组</string>
+    <string name="act_refetch">重新抓取</string>
+    <string name="act_save">保存</string>
+    <string name="act_cancel">取消</string>
+    <string name="act_create">创建</string>
+    <string name="act_close">关闭</string>
+    <string name="act_undo">撤销</string>
+    <string name="act_copy">复制</string>
+
+    <string name="dlg_rename">重命名</string>
+    <string name="dlg_rename_group">重命名分组</string>
+    <string name="dlg_new_group">新建分组</string>
+    <string name="hint_group_name">分组名称</string>
+    <string name="dlg_move_to">移动到</string>
+    <string name="move_to_root">根（移出分组）</string>
+
+    <string name="group_default">分组</string>
+    <string name="group_new_default">新分组</string>
+    <string name="group_plugin_count">%1$d 个插件</string>
+    <string name="group_empty">这个分组还没有插件</string>
+    <string name="dlg_add_plugin">添加插件</string>
+    <string name="dlg_delete_group">删除分组</string>
+    <string name="msg_delete_group">删除分组「%1$s」？组内插件会回到主列表</string>
+
+    <string name="toast_no_group">暂无分组，先新建分组</string>
+    <string name="toast_pick_plugin">先选插件</string>
+    <string name="toast_no_plugin_to_add">没有可添加的插件</string>
+    <string name="deleted_item">已删除「%1$s」</string>
+    <string name="deleted_group">已删除分组「%1$s」</string>
+    <string name="deleted_count">已删除 %1$d 项</string>
+    <string name="deleted_plugins_count">已删除 %1$d 个插件</string>
+
+    <string name="import_read_fail">读取失败</string>
+    <string name="import_read_fail_msg">读取失败: %1$s</string>
+    <string name="import_not_plugin">不是 QXW 插件</string>
+    <string name="import_meta_incomplete">插件元数据不完整</string>
+    <string name="import_api_mismatch">API 版本不匹配: %1$s</string>
+    <string name="import_ok">已导入 %1$s</string>
+    <string name="import_fail">导入失败: %1$s</string>
+
+    <string name="plugin_btn_run">执行</string>
+    <string name="plugin_disabled_toast">插件已停用，多选后点「启用」</string>
+    <string name="plugin_sent_toast">已发送，QQ 运行时执行</string>
+    <string name="panel_no_config">此插件未声明配置</string>
+    <string name="panel_count">%1$d 条</string>
+    <string name="panel_not_fetched">未抓取</string>
+    <string name="panel_subtitle">%1$s · API %2$s</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_mode">明暗模式</string>
+    <string name="mode_system">跟随系统</string>
+    <string name="mode_light">浅色</string>
+    <string name="mode_dark">深色</string>
+    <string name="settings_accent">主题色</string>
+    <string name="settings_custom_color">自定义颜色</string>
+    <string name="settings_apply_color">应用颜色</string>
+    <string name="settings_language">语言</string>
+    <string name="language_title">语言</string>
+    <string name="lang_system">跟随系统</string>
+    <string name="settings_runtime">运行环境</string>
+    <string name="env_status">状态：%1$s</string>
+    <string name="env_active">已激活</string>
+    <string name="env_inactive">未激活</string>
+    <string name="env_target">目标应用：%1$s</string>
+    <string name="env_framework">注入框架：%1$s</string>
+    <string name="env_framework_unknown">尚未检测到注入</string>
+    <string name="env_framework_default">Xposed API 兼容框架</string>
+    <string name="env_api">接口：Legacy Xposed API ≥82 · 插件 API v%1$s</string>
+
+    <string name="sign_title">历史个签</string>
+    <string name="sign_title_uin">历史个签 · %1$s</string>
+    <string name="sign_sort_desc">时间 ↓</string>
+    <string name="sign_sort_asc">时间 ↑</string>
+    <string name="sign_count">共 %1$d 条</string>
+    <string name="sign_no_data">暂无数据</string>
+    <string name="sign_copied">已复制</string>
+
+    <string name="accounts_hint_uin">输入 QQ 号</string>
+    <string name="accounts_query">查询</string>
+    <string name="accounts_saved">已保存的 QQ</string>
+    <string name="accounts_empty">输入 QQ 号，查询对方的历史个签</string>
+    <string name="accounts_self">%1$s（我）</string>
+    <string name="accounts_count">%1$d 条历史个签</string>
+    <string name="accounts_no_data">暂无数据 · 点查询抓取</string>
+    <string name="accounts_bad_uin">QQ 号格式不对</string>
+    <string name="accounts_submitted">已提交抓取 %1$s</string>
+    <string name="accounts_remove_title">移除</string>
+    <string name="accounts_remove_msg">从列表移除 %1$s？（已抓到的数据保留）</string>
+    <string name="accounts_remove_ok">移除</string>
+</resources>

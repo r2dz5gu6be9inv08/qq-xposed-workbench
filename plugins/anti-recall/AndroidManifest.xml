@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.operit.qqxposed.plugin.antirecall"
+    android:versionCode="1"
+    android:versionName="0.1.0">
+
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="29" />
+
+    <application android:label="防撤回" android:hasCode="true">
+        <meta-data android:name="qxw-plugin" android:value="true" />
+        <meta-data android:name="qxw-plugin-id" android:value="anti-recall" />
+        <meta-data android:name="qxw-entry" android:value="com.operit.qqxposed.plugin.antirecall.AntiRecallPlugin" />
+        <meta-data android:name="qxw-api-version" android:value="1" />
+        <meta-data android:name="qxw-tested-target-package" android:value="com.tencent.mobileqq" />
+        <meta-data android:name="qxw-tested-target-version" android:value="9.3.95" />
+    </application>
+</manifest>

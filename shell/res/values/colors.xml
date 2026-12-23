@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3 · Google blue seed · light token set -->
+    <!-- surface family -->
+    <color name="bg">#F4F6FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surfaceContainerLowest">#FFFFFF</color>
+    <color name="surfaceContainerLow">#F1F4F9</color>
+    <color name="surfaceContainer">#ECF0F7</color>
+    <color name="surfaceContainerHigh">#E6EBF3</color>
+    <color name="surfaceContainerHighest">#E0E5EE</color>
+    <color name="surfaceBright">#FFFFFF</color>
+    <color name="surfaceDim">#D9DEE7</color>
+    <color name="surfaceVariant">#E1E6EE</color>
+    <color name="onSurface">#191C20</color>
+    <color name="onSurfaceVariant">#42474E</color>
+    <color name="outline">#72777F</color>
+    <color name="outlineVariant">#C2C7D0</color>
+    <color name="inverseSurface">#2E3135</color>
+    <color name="inverseOnSurface">#EFF0F4</color>
+    <color name="scrim">#000000</color>
+
+    <!-- primary / secondary / tertiary / error roles -->
+    <color name="primary">#0B57D0</color>
+    <color name="onPrimary">#FFFFFF</color>
+    <color name="primaryContainer">#D3E3FD</color>
+    <color name="onPrimaryContainer">#041E49</color>
+    <color name="secondary">#545F71</color>
+    <color name="onSecondary">#FFFFFF</color>
+    <color name="secondaryContainer">#D8E3F8</color>
+    <color name="onSecondaryContainer">#111C2B</color>
+    <color name="tertiary">#00639C</color>
+    <color name="onTertiary">#FFFFFF</color>
+    <color name="tertiaryContainer">#CFE5FF</color>
+    <color name="onTertiaryContainer">#001D33</color>
+    <color name="error">#B3261E</color>
+    <color name="onError">#FFFFFF</color>
+    <color name="errorContainer">#F9DEDC</color>
+    <color name="onErrorContainer">#410E0B</color>
+
+    <!-- hero surface -->
+    <color name="heroStart">#E4EDFE</color>
+    <color name="heroEnd">#C9DCFB</color>
+    <color name="heroPill">#66FFFFFF</color>
+
+    <!-- legacy-compatible names (map onto the roles above) -->
+    <color name="line">#DCE1E9</color>
+    <color name="txt">#191C20</color>
+    <color name="sub">#42474E</color>
+    <color name="statBg">#00FFFFFF</color>
+    <color name="switchOff">#E0E5EE</color>
+    <color name="switchThumb">#FFFFFF</color>
+    <color name="switchOutline">#72777F</color>
+    <color name="iconAltStart">#3A6B86</color>
+    <color name="iconAltEnd">#4F819B</color>
+    <color name="logText">#3C4043</color>
+    <color name="chipBg">#D8E3F8</color>
+    <color name="danger">#B3261E</color>
+    <color name="sheetBtnText">#191C20</color>
+    <color name="onHero">#191C20</color>
+    <color name="ripple">#1F0B57D0</color>
+    <color name="success">#1E8E3E</color>
+    <color name="dotOff">#B4BAC4</color>
+
+    <!-- 行容器：分组黑 / 插件绿 -->
+    <color name="rowPluginBg">#D7EFD9</color>
+    <color name="rowGroupBg">#1F2023</color>
+    <color name="groupTxt">#FFFFFF</color>
+    <color name="groupSub">#C4C7CC</color>
+    <color name="groupHandle">#C4C7CC</color>
+    <color name="groupAvatarBg">#3C4043</color>
+
+    <!-- 轻提示（黑底 + 蓝色动作） -->
+    <color name="snackBg">#2E3135</color>
+    <color name="snackText">#F1F3F4</color>
+    <color name="snackAction">#9EC2FF</color>
+</resources>

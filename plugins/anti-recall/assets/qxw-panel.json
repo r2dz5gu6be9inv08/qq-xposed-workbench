@@ -1,0 +1,55 @@
+{
+  "title": "防撤回",
+  "items": [
+    {
+      "type": "input",
+      "key": "tpl_ok",
+      "label": "成功拦截撤回",
+      "default": "${name}试图撤回一条消息 [ seq =${shmsgseq} ]",
+      "multiline": true
+    },
+    {
+      "type": "input",
+      "key": "tpl_fail",
+      "label": "未成功拦截撤回",
+      "default": "${name}撤回了一条消息 [ seq =${shmsgseq} ]",
+      "multiline": true
+    },
+    {
+      "type": "placeholders",
+      "key": "_placeholders",
+      "label": "占位符：",
+      "items": [
+        "${name}",
+        "${senderuin}",
+        "${senderuid}",
+        "${frienduin}",
+        "${peeruin}",
+        "${peeruid}",
+        "${chattype}",
+        "${istroop}",
+        "${msgtype}",
+        "${submsgtype}",
+        "${readableMsgType}",
+        "${msgUid}",
+        "${shmsgseq}",
+        "${msgseq}",
+        "${time}",
+        "${formatTime}",
+        "${msg}",
+        "${text}",
+        "${issend}",
+        "${isread}",
+        "${extraflag}",
+        "${extStr}",
+        "${uniseq}",
+        "${simpleName}",
+        "${cseq}",
+        "${randomid}",
+        "${authoruin}",
+        "${authoruid}",
+        "${authorname}"
+      ]
+    }
+  ]
+}
