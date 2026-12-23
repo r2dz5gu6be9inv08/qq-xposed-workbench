@@ -25,9 +25,10 @@
 
 - `shell/`：工作台 APK 壳、Xposed 入口、Provider 跨进程通道和运行状态上报。
 - `api/`：插件 API。
-- `plugins/`：示例插件、历史个签插件与防撤回插件（`anti-recall`，QQ 9.3.95，模板可在插件面板编辑）。
+- `plugins/`：示例插件、历史个签插件、防撤回插件（`anti-recall`，QQ 9.3.95，模板可在插件面板编辑）、消息显示插件（`msg-display`，QQ 9.3.95，占位符模板可在插件面板编辑）、批量撤回插件（`batch-recall`，QQ 9.3.95）与文字转语音插件（`tts-read`，QQ 9.3.95，长按文本消息菜单里加「朗读」，支持系统 TTS 与 AI TTS；输入 #tts 换行文本后长按发送按钮，合成并发 QQ 语音）。
+- `docs/PLUGIN_API.md`：插件开发契约（API v2）。**加插件只写 `plugins/<id>/`，不改 `shell/` 与 `api/`。**
 - `tools/`：无 Gradle 构建脚本。
-- `dist/`：预编译产物（`qqxw-shell.apk`、`signature-history-plugin.apk`、`anti-recall-plugin.apk`）。
+- `dist/`：预编译产物（`qqxw-shell.apk`、`signature-history-plugin.apk`、`anti-recall-plugin.apk`、`msg-display-plugin.apk`、`batch-recall-plugin.apk`、`tts-read-plugin.apk`）。
 
 ## 构建
 

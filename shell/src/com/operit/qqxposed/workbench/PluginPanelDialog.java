@@ -297,7 +297,7 @@ public final class PluginPanelDialog {
         }
 
         if ("data".equals(type)) {
-            addData(act, root, label, key, dialog);
+            addData(act, root, label, key, it, dialog);
             return;
         }
 
@@ -385,13 +385,13 @@ public final class PluginPanelDialog {
         root.addView(tv);
     }
 
-    /** type=data：不铺条目，只渲染一行（标签 + 条数 + >），点击进全屏页（QQ 列表 → 详情）。 */
+    /** type=data：不铺条目，只渲染一行（标签 + 条数 + >），点击进通用全屏数据页。 */
     private static void addData(final Activity act, LinearLayout root, String label, String key,
-                                final Dialog dialog) {
+                                final JSONObject it, final Dialog dialog) {
         String safe = key.replaceAll("[^a-zA-Z0-9_]", "_");
         int count = 0;
         try {
-            count = SignStore.count(SignStore.readJson(act, safe));
+            count = countDataItems(SignStore.readJson(act, safe));
         } catch (Throwable ignored) {
         }
 
@@ -419,7 +419,19 @@ public final class PluginPanelDialog {
         row.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 dialog.dismiss();
-                act.startActivity(new Intent(act, SignatureAccountsActivity.class));
+                // 老约定：signature_history 走账户页（多 uin 分文件）；其余任意插件走通用数据列表页
+                if ("signature_history".equals(key)) {
+                    act.startActivity(new Intent(act, SignatureAccountsActivity.class));
+                    return;
+                }
+                Intent i = new Intent(act, DataListActivity.class);
+                i.putExtra("key", key);
+                i.putExtra("label", label);
+                putOpt(i, "titleField", it.optString("titleField", ""));
+                putOpt(i, "timeField", it.optString("timeField", ""));
+                putOpt(i, "subField", it.optString("subField", ""));
+                putOpt(i, "copyField", it.optString("copyField", ""));
+                act.startActivity(i);
             }
         });
 
@@ -427,5 +439,22 @@ public final class PluginPanelDialog {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(act, 12);
         root.addView(row, lp);
+    }
+
+    private static void putOpt(Intent i, String name, String value) {
+        if (value != null && !value.isEmpty()) i.putExtra(name, value);
+    }
+
+    /** 数一下 data json 里有多少条：items / list / data 三种对象形状都认。 */
+    private static int countDataItems(JSONObject o) {
+        if (o == null) return 0;
+        try {
+            JSONArray a = o.optJSONArray("items");
+            if (a == null) a = o.optJSONArray("list");
+            if (a == null) a = o.optJSONArray("data");
+            return a == null ? 0 : a.length();
+        } catch (Throwable ignored) {
+            return 0;
+        }
     }
 }

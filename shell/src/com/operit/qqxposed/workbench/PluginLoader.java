@@ -66,14 +66,15 @@ final class PluginLoader {
     private void load(String id) throws Throwable {
         HostChannel.Meta m = HostChannel.readMeta(ctx, id);
         if (m == null) throw new IllegalStateException("no meta (or not a qxw plugin)");
-        if (!Api.VERSION.equals(m.api)) throw new IllegalStateException("api mismatch: " + m.api);
+        if (!Api.compatible(m.api)) {
+            throw new IllegalStateException("plugin requires api " + m.api + ", workbench provides " + Api.VERSION);
+        }
 
         File dir = new File(ctx.getCacheDir(), "qqxw");
         //noinspection ResultOfMethodCallIgnored
         dir.mkdirs();
         File apk = new File(dir, id + ".apk");
 
-        long before = apk.exists() ? apk.length() : -1;
         try (InputStream in = HostChannel.openApk(ctx, id)) {
             if (in == null) throw new IllegalStateException("apk stream null");
             // QQ 多进程同时启动，临时文件按 pid 区分
@@ -86,8 +87,22 @@ final class PluginLoader {
             //noinspection ResultOfMethodCallIgnored
             if (!tmp.renameTo(apk)) throw new IllegalStateException("apk rename failed");
         }
-        long after = apk.length();
-        if (before != after) deleteRec(new File(dir, "odex"), id);
+        // 按「大小+修改时间」签名判断插件是否换过——只比大小会漏掉等长更新，导致旧 odex 被复用
+        File stamp = new File(dir, id + ".stamp");
+        String sig = apk.length() + ":" + apk.lastModified();
+        String oldSig = "";
+        try {
+            if (stamp.exists()) oldSig = new String(java.nio.file.Files.readAllBytes(stamp.toPath()),
+                    java.nio.charset.StandardCharsets.UTF_8).trim();
+        } catch (Throwable ignored) {
+        }
+        if (!sig.equals(oldSig)) {
+            deleteRec(new File(dir, "odex"), id);
+            try {
+                java.nio.file.Files.write(stamp.toPath(), sig.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            } catch (Throwable ignored) {
+            }
+        }
         File odex = new File(new File(dir, "odex"), id);
         //noinspection ResultOfMethodCallIgnored
         odex.mkdirs();

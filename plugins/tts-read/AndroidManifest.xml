@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.operit.qqxposed.plugin.ttsread"
+    android:versionCode="3"
+    android:versionName="0.2.1">
+
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="29" />
+
+    <application android:label="文字转语音" android:hasCode="true">
+        <meta-data android:name="qxw-plugin" android:value="true" />
+        <meta-data android:name="qxw-plugin-id" android:value="tts-read" />
+        <meta-data android:name="qxw-entry" android:value="com.operit.qqxposed.plugin.ttsread.TtsReadPlugin" />
+        <meta-data android:name="qxw-api-version" android:value="2" />
+        <meta-data android:name="qxw-tested-target-package" android:value="com.tencent.mobileqq" />
+        <meta-data android:name="qxw-tested-target-version" android:value="9.3.95" />
+    </application>
+</manifest>

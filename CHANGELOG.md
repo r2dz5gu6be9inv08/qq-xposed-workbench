@@ -1,5 +1,118 @@
 # 更新记录
 
+## tts-read 0.2.1：修本端语音空白 / 末尾截断 / 加试听弹窗（2026-12-23）
+
+- `plugins/tts-read` 0.2.1（versionCode 3）：
+  - 长按发送改为弹窗：可编辑文本 + **试听**（按当前引擎读，不关窗）/ 发送 / 取消；
+  - 发语音改走 QQ 自己的 `IMsgUtilApi.createPttElement(origPath, durationMs)`（QRoute.api）：QQ 会把 silk 拷到
+    自己富媒体目录并设好 PttElement.filePath → 修本端气泡空白、点不了播放（对端正常）的问题；失败回退手搓 PttElement；
+  - duration 改 `ceil(实际秒)` 并传毫秒（QQ 内部 `roundToInt(ms/1000)`）→ 修语音末尾几个字被截断；
+  - SilkCodec 尾部不足 20ms 的 PCM 补零凑整帧。
+- 产物：`dist/tts-read-plugin.apk`（66006B，sha256 af80b5aa…），已同步 Download 与壳 `files/plugins/tts-read.apk`；静默重启 QQ 后 loaded。
+- 弹窗/试听/本端气泡显示需用户实机验证。
+
+## tts-read：长按发送 → QQ 语音（2026-12-23）
+
+- `plugins/tts-read` 0.2.0（versionCode 2）：
+  - 输入 `#tts` 换行文本 → 长按发送按钮 → 系统 TTS 合成 PCM → silk 编码 → 直接发一条 QQ 语音消息；
+  - 输入栏：hook `com.tencent.mobileqq.aio.input.simpleui.a#d(ViewBinding)` after，按类型取 Button/EditText → `setOnLongClickListener`；
+  - 会话：hook `com.tencent.aio.base.chat.ChatPie#t(...)` after，取字段 h=AIOParam → AIOSession → AIOContact(d/e/f)；
+  - 发送：`com.tencent.qqnt.msg.f.f()` → `ag.generateMsgUniqueId/sendMsg` + `MsgElement(elementType=4)+PttElement`；
+  - silk：QQ 自带 `com.tencent.mobileqq.utils.SilkCodecWrapper`（libcodecsilk），头 `RecordParams.getSilkHeadBytes(sr)`，
+    20ms/帧 + `[u16 LE len][payload]`，与 QQ/QAuxv 的 silk 文件格式一致；
+  - 系统 TTS PCM：`UtteranceProgressListener.onAudioAvailable`，空则回退解析 synthesizeToFile 的 WAV；
+    AI TTS 走 `requestAiBytes`，发送语音时仅支持 `ai_format=pcm`（24k）。
+  - 面板新增 switch `send_enabled`（默认 true）。
+- 产物：`dist/tts-read-plugin.apk`（61910B，sha256 3a13d92814d8646a…），已同步 Download 与壳 `files/plugins/tts-read.apk`；静默重启 QQ 后 logcat 见 hooks installed + plugin loaded。
+- 端到端长按发送未实机走查（需用户试）。
+
+## 插件全量迁 API v2 + 壳 v2 安装（2026-12-23）
+
+- 5 个插件（signature-history / anti-recall / msg-display / batch-recall / tts-read）的 hook 全部改用 v2 `ctx.hook(...)` + `HookParam`；6 个插件 `qxw-api-version` 升 2。
+- PluginLoader：旧版只按 apk 大小判断换没换、决定是否清 odex —— 恰好遇到等长更新会复用旧 dex。改为 `len:mtime` stamp 文件，变了就清 `odex/<id>`。
+- 已安装壳 v2（ih_tools）并把插件写入工作台 `files/plugins/`，静默重启 QQ 验证：5 插件全部 loaded，无新 crash。
+- 产物：`dist/qqxw-shell.apk`（258252B，sha256 3c55624e5b6d7849…）+ `dist/*-plugin.apk`；/storage/emulated/0/Download/ 已同步。
+
+## API v2 封口：加插件不再改壳（2026-12-23）
+
+- 背景：此前每加一个插件都要扩展壳 API（hookMethodEx → hookMethodExResult → …）或往 PluginPanelDialog 里加控件类型，壳被追着改。
+- api 包（向后兼容，`Api.VERSION` 1→2）：
+  - 统一 hook 契约：`hook` / `hookConstructor` / `hookAllMethods` / `hookAllConstructors` + `HookParam`（thisObject/args/setArgs/isBefore/result/setResult/throwable/setThrowable）；
+  - `findClass(className)`；旧 hookMethod / hookMethodEx / hookMethodExResult 保留；
+  - `Api.compatible(required)`：插件 meta `qxw-api-version` <= 壳版本即可加载（旧插件 api=1 继续可用）。
+- 壳：
+  - PluginContextImpl 实现 v2 hook（HookParamImpl 包装 MethodHookParam）；
+  - 新增 `DataListActivity`（通用数据页）：读 `files/data/<key>.json`（数组 / items / list / data 四种形状），支持 titleField / timeField / subField / copyField，点条复制、右上复制全部；
+  - 面板 schema `data` 项通用化（signature_history 保留旧账户页兼容），并可透传上述字段；
+  - Manifest 注册 DataListActivity；versionCode 2 / versionName 0.2.0；
+  - PluginLoader 改为 `Api.compatible` 检查。
+- 文档：新增 `docs/PLUGIN_API.md`（插件契约：加插件只动 plugins/，壳与 api 不动；schema 全表；hook API；版本兼容规则）。
+- MainActivity 导入插件时的 api 校验同步改为 `Api.compatible`（否则会拦截 api=1 的老插件）。
+- 产物：`dist/qqxw-shell.apk`（258252B，sha256 99d0aeb8e5f19df5…）、`dist/qqxw-api.jar`，已复制 `/storage/emulated/0/Download/qqxw-shell.apk`；未安装。
+
+## 文字消息转语音插件 tts-read + 壳 hookMethodExResult（2026-12-23）
+
+- 新增 `plugins/tts-read`（id `tts-read`，APK：`tts-read-plugin.apk`，QQ 9.3.95）：
+  - 长按任意带文本的消息 → 弹出菜单追加一项「朗读」；点击后读该消息文本。
+    - 内容菜单列表：hook 内容组件基类 `BaseContentComponent` 的全部 43 个 `f2()Ljava/util/List;` 实现类，
+      after 里把「朗读」项（`com.tencent.qqnt.aio.menu.i`，即 CopyMenuItem，构造 `(Context, AIOMsgItem)`）追加到返回 List（新建 ArrayList）。
+    - 菜单项行为：`com.tencent.qqnt.aio.menu.ui.e`（9.3.95 的 AbstractQQCustomMenuItem）的 `b()`=图标、`c()`=viewId、
+      `g()/h()`=标题、`f()`=副标题、`k()`=点击、`i()/j()`=布尔；用 WeakHashMap 认出我们自己的实例后逐个替换（其余返回 KEEP 不改）。
+    - 文本提取：`AIOMsgItem.getMsgRecord().getElements() → getTextElement().getContent()`，空文本不显示菜单项。
+  - 插件面板配置：`tts_engine`（系统 TTS / AI TTS）；系统语速/音调（50–200%）；
+    AI TTS：`ai_url`（默认 OpenAI `https://api.openai.com/v1/audio/speech`）、`ai_key`、`ai_model`、`ai_voice`、
+    `ai_format`（mp3/wav/opus/aac/flac/pcm）、`ai_speed`、`ai_instructions`、`ai_extra`（额外 JSON 合并进请求体）。
+    - AI TTS 走 OpenAI 兼容 HTTP POST（JSON body → 音频字节），落 `cache/qxw_tts/` 后 MediaPlayer 播放；pcm 用 AudioTrack（24kHz 单声道）。
+  - 壳 API 扩展（向后兼容，`Api.VERSION` 仍为 1）：`PluginContext.HookCallbackWithResult` + `KEEP` 哨兵 + `hookMethodExResult`（after 返回值可替换原结果）；
+    `PluginContextImpl.hookMethodExResult` 实现。**壳 `qqxw-shell.apk` 需与插件一起更新**。
+  - 未安装、未重启 QQ（用户自装）；未实机走查。
+- 产物：`dist/qqxw-shell.apk`（250060B，sha256 68273d28…）、`dist/tts-read-plugin.apk`（37334B，sha256 90ad32a4…），
+  已复制 `/storage/emulated/0/Download/{qqxw-shell.apk,tts-read-plugin.apk}`。
+- 沉淀：`shared/knowledge/xposed/qq-9-3-95-aiomenu-tts.md`。
+
+## 修复：加载 batch-recall 后 QQ 无法打开（2026-12-23）
+
+- 根因：`BatchRecallPlugin.onLoad`（运行在 `Application.attach` 的 after hook 里，QFix `ApplicationDelegate` 尚未初始化）做了
+  `Field.get(null)` 静态字段读取，触发 `multifoward.b.<clinit>` → `ViewUtils.<clinit>` → `ApplicationDelegate.getResources()` NPE，
+  `ExceptionInInitializerError` 让 `ViewUtils` 在该进程永久初始化失败；之后 QQ 启动
+  `LiuHaiUtils.<clinit>` → `ViewUtils.dip2px` 抛 `NoClassDefFoundError`，`SplashActivity.onCreate` 闪退，形成启动必崩循环。
+- 修复：onLoad 只注册 hook（`Class.forName(..., false)` 不初始化类），把反射初始化改成 `ensureReflection()`，
+  延迟到点击图标（`doRecall`）时执行；补 `selectUtil` 空值保护。
+- 产物：`dist/batch-recall-plugin.apk`（sha256 `090fa664…`），已复制壳 `files/plugins/` 与 `/storage/emulated/0/Download/`。
+
+## 批量撤回插件 batch-recall（2026-12-23）
+
+- 新增 `plugins/batch-recall`（id `batch-recall`，APK：`batch-recall-plugin.apk`）：
+  - hook `com.tencent.mobileqq.aio.input.multiselect.MultiSelectBarVB#onCreateView`，
+    在多选操作栏末尾插入紫色撤回图标（#BA9DF5，矢量路径沿用 QAuxv 的 recall 图标）。
+  - 点击后从 `multifoward.b.f(mviContext)` 取选中消息 msgId，按每批 10 条调用
+    `IKernelMsgService.recallMsg(Contact, ArrayList<Long>, IOperateCallback)`，批次间隔 3.5s，随后退出多选。
+  - 会话信息取自 VB 的 AIO 上下文 → `AIOParam.p() → AIOSession.b() → AIOContact(d/e/f)`；
+    Contact 用 `kernelpublic.nativeinterface.Contact`。
+  - 仅适配 QQ 9.3.95；未安装、未重启 QQ、未前台走查。
+- 产物：`dist/batch-recall-plugin.apk`（33238B，sha256 1cd97cf1…），已复制 `/storage/emulated/0/Download/batch-recall-plugin.apk`。
+
+## 消息显示插件 msg-display + 壳 hookMethodEx（2026-12-23）
+
+- 新增 `plugins/msg-display`（id `msg-display`，APK：`msg-display-plugin.apk`）：
+  - hook `AIOBubbleMsgItemVB#handleUIState(MviUIState)`，气泡绑定时在气泡根 ConstraintLayout 里追加一行小字
+    （LinearLayout id 0x114515 + TextView id 0x114516，ConstraintSet clone → connect → applyTo，对齐同 QAuxv）。
+  - 默认：圆角灰底 + `msg_format = ${formatTime} ${shmsgseq}`，`time_format = yyyy-MM-dd HH:mm:ss`；
+    `gray_bg` / `detail_info` 两个开关（圆角灰底 / 点击显示 MsgRecord 详情）。
+  - 可编辑占位符 29 个（✅ 面板 `placeholders` 蓝字可点复制，同防撤回）：
+    `${senderuin} ${frienduin} ${peeruin} ${senderuid} ${peeruid} ${chattype} ${istroop} ${msgtype} ${submsgtype} ${readableMsgType} ${extraflag} ${extStr} ${formatTime} ${time} ${msg} ${text} ${issend} ${isread} ${msgUid} ${shmsgseq} ${msgseq} ${uniseq} ${simpleName} ${msgid} ${clientseq} ${random} ${sendname} ${sendstatus} ${sendtype}`。
+    模板留空 → 不显示；灰条消息（msgType=5）不显示。
+  - 反射/配置全部缓存（handleUIState 约 68 次/秒），配置 1.2s 刷新，面板改动无需重启 QQ。
+- 壳 API 扩展（向后兼容，`Api.VERSION` 仍为 1）：
+  - `PluginContext.HookCallbackEx`（`before(thisObject,args)` / `after(thisObject,args,result)`）+ `PluginContext.hookMethodEx`；
+  - `PluginContextImpl.hookMethodEx` 透出 `param.thisObject`。
+  - 只新增方法，旧插件二进制仍可加载；**壳 `qqxw-shell.apk` 需要与插件一起更新**。
+- 适配 QQ 9.3.95 实测：`handleUIState` 存在；消息对象从 ViewHolder 的 AIOMsgItem 字段按类型取
+  （`MviUIState` 实现类在 9.3.95 没有返回 AIOMsgItem 的 0 参方法，QAuxv 的 `args[0].b()` 不可用）；
+  `getHostView()` 在父类 `com.tencent.aio.base.mvvm.a`；根 View 是 ConstraintLayout；`setTailMessage` 已不存在。
+- 产物：`dist/msg-display-plugin.apk`、`dist/qqxw-shell.apk`（均已复制到 `/storage/emulated/0/Download/`）。
+- 仅构建/签名，未安装、未重启 QQ、未前台走查。
+
 ## 修复弱网 + 防撤回阻断（2026-12-23）
 
 - 弱网根因：QQ 子进程（`:MSF` 等）被注入模块后 ~5-8s 发生 ART `ShouldUseInterpreterEntrypoint` SIGSEGV，`MsfService` 被反复重启 → 弱网 / 消息延迟。修复：`XposedEntry.handleLoadPackage` 只在 QQ 主进程 `com.tencent.mobileqq` 继续，其余进程直接跳过（`skip non-main process`）。已验证 `onMsfPush` 的调用点（PushServlet / KMsgServlet）都在主进程，子进程不需要模块。

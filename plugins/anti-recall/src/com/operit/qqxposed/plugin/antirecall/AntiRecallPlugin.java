@@ -126,28 +126,28 @@ public final class AntiRecallPlugin implements QqPlugin {
             return;
         }
         ctx.log("hooking onMsfPush, params=" + target.getParameterCount());
-        ctx.hookMethod(cpp.getName(), "onMsfPush", target.getParameterTypes(), new PluginContext.HookCallback() {
-            @Override public boolean before(Object[] args) {
+        ctx.hook(cpp.getName(), "onMsfPush", target.getParameterTypes(), new PluginContext.Hook() {
+            @Override public void before(PluginContext.HookParam p) {
                 try {
-                    if (args == null || args.length < 2) return false;
-                    if (!(args[0] instanceof String) || !(args[1] instanceof byte[])) return false;
+                    Object[] args = p.args();
+                    if (args == null || args.length < 2) return;
+                    if (!(args[0] instanceof String) || !(args[1] instanceof byte[])) return;
                     String cmd = (String) args[0];
                     byte[] data = (byte[]) args[1];
                     logCmdOnce(cmd, data);
                     List<Recall> recalls = parsePush(cmd, data);
-                    if (recalls.isEmpty()) return false;
+                    if (recalls.isEmpty()) return;
                     // 改写参数 + 跳过原方法：native 内核完全收不到这条撤回 push
                     args[0] = "";
                     args[1] = new byte[0];
+                    p.setArgs(args);
+                    p.setResult(null);
                     ctx.log("blocked push " + cmd + " items=" + recalls.size());
                     for (Recall r : recalls) schedule(r);
-                    return true;
                 } catch (Throwable t) {
                     ctx.log("onMsfPush before err: " + t);
-                    return false;
                 }
             }
-            @Override public void after(Object[] args, Object result) {}
         });
     }
 
@@ -195,27 +195,26 @@ public final class AntiRecallPlugin implements QqPlugin {
             }
             if (target == null) continue;
             ctx.log("hooking legacy " + name + "#" + target.getName());
-            ctx.hookMethod(name, target.getName(), target.getParameterTypes(),
-                    new PluginContext.HookCallback() {
-                        @Override public boolean before(Object[] args) {
+            ctx.hook(name, target.getName(), target.getParameterTypes(),
+                    new PluginContext.Hook() {
+                        @Override public void before(PluginContext.HookParam p) {
                             try {
-                                if (args == null || args.length < 1) return false;
-                                if (!(args[0] instanceof List)) return false;
+                                Object[] args = p.args();
+                                if (args == null || args.length < 1) return;
+                                if (!(args[0] instanceof List)) return;
                                 List list = (List) args[0];
-                                if (list.isEmpty()) return true; // 空列表也跳过原方法
+                                if (list.isEmpty()) { p.setResult(null); return; } // 空列表也跳过原方法
                                 List<Recall> recalls = extractLegacy(list);
                                 list.clear();
                                 if (!recalls.isEmpty()) {
                                     ctx.log("legacy recall cleared items=" + recalls.size());
                                     for (Recall r : recalls) schedule(r);
                                 }
-                                return true;
+                                p.setResult(null);
                             } catch (Throwable t) {
                                 ctx.log("legacy before err: " + t);
-                                return false;
                             }
                         }
-                        @Override public void after(Object[] args, Object result) {}
                     });
             break; // 只挂找到的第一个
         }

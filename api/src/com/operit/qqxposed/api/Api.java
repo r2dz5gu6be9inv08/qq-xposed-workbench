@@ -4,7 +4,28 @@ package com.operit.qqxposed.api;
 public final class Api {
     private Api() {}
 
-    public static final String VERSION = "1";
+    /** 当前壳提供的 API 版本。只增不删：v2 加入统一 hook 契约（HookParam/Hook）。 */
+    public static final String VERSION = "2";
+
+    /**
+     * 插件声明的 api 版本是否被当前壳兼容。
+     * 规则：插件要求的版本 &lt;= 壳版本 且 &gt;= 1；为空按 1 处理（老插件）。
+     */
+    public static boolean compatible(String required) {
+        int need = 1;
+        try {
+            if (required != null && !required.trim().isEmpty()) need = Integer.parseInt(required.trim());
+        } catch (Throwable ignored) {
+            return false;
+        }
+        int have;
+        try {
+            have = Integer.parseInt(VERSION);
+        } catch (Throwable t) {
+            have = 0;
+        }
+        return need >= 1 && need <= have;
+    }
 
     /** manifest meta-data 名称 */
     public static final String META_PLUGIN = "qxw-plugin";

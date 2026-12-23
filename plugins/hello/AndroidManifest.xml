@@ -10,6 +10,6 @@
         <meta-data android:name="qxw-plugin" android:value="true" />
         <meta-data android:name="qxw-plugin-id" android:value="hello" />
         <meta-data android:name="qxw-entry" android:value="com.operit.qqxposed.plugin.hello.HelloPlugin" />
-        <meta-data android:name="qxw-api-version" android:value="1" />
+        <meta-data android:name="qxw-api-version" android:value="2" />
     </application>
 </manifest>

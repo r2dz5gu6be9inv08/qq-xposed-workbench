@@ -161,13 +161,12 @@ public class SignatureHistoryPlugin implements QqPlugin {
 
     private void hookNotify() {
         try {
-            ctx.hookMethod("com.tencent.mobileqq.app.BusinessHandler", "notifyUI",
+            ctx.hook("com.tencent.mobileqq.app.BusinessHandler", "notifyUI",
                     new Class<?>[]{int.class, boolean.class, Object.class},
-                    new PluginContext.HookCallback() {
-                        @Override public boolean before(Object[] args) { return false; }
-
-                        @Override public void after(Object[] args, Object result) {
+                    new PluginContext.Hook() {
+                        @Override public void after(PluginContext.HookParam p) {
                             try {
+                                Object[] args = p.args();
                                 int type = (Integer) args[0];
                                 if (type != 13) return;
                                 Object data = args[2];

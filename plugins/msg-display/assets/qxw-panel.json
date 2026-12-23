@@ -1,0 +1,67 @@
+{
+  "title": "消息显示",
+  "items": [
+    {
+      "type": "input",
+      "key": "msg_format",
+      "label": "消息格式",
+      "default": "${formatTime} ${shmsgseq}",
+      "multiline": false
+    },
+    {
+      "type": "input",
+      "key": "time_format",
+      "label": "时间格式",
+      "default": "yyyy-MM-dd HH:mm:ss",
+      "multiline": false
+    },
+    {
+      "type": "switch",
+      "key": "gray_bg",
+      "label": "圆角灰底",
+      "default": true
+    },
+    {
+      "type": "switch",
+      "key": "detail_info",
+      "label": "点击显示消息详情",
+      "default": true
+    },
+    {
+      "type": "placeholders",
+      "key": "_placeholders",
+      "label": "占位符：",
+      "items": [
+        "${senderuin}",
+        "${frienduin}",
+        "${peeruin}",
+        "${senderuid}",
+        "${peeruid}",
+        "${chattype}",
+        "${istroop}",
+        "${msgtype}",
+        "${submsgtype}",
+        "${readableMsgType}",
+        "${extraflag}",
+        "${extStr}",
+        "${formatTime}",
+        "${time}",
+        "${msg}",
+        "${text}",
+        "${issend}",
+        "${isread}",
+        "${msgUid}",
+        "${shmsgseq}",
+        "${msgseq}",
+        "${uniseq}",
+        "${simpleName}",
+        "${msgid}",
+        "${clientseq}",
+        "${random}",
+        "${sendname}",
+        "${sendstatus}",
+        "${sendtype}"
+      ]
+    }
+  ]
+}

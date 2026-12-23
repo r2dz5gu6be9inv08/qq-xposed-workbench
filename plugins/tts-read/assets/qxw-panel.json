@@ -1,0 +1,100 @@
+{
+  "title": "文字转语音",
+  "items": [
+    {
+      "type": "switch",
+      "key": "send_enabled",
+      "label": "长按发送（#tts）",
+      "default": true
+    },
+    {
+      "type": "text",
+      "label": "#tts 换行输入文本 → 长按发送按钮 → 发 QQ 语音"
+    },
+    {
+      "type": "options",
+      "key": "tts_engine",
+      "label": "TTS 引擎",
+      "options": ["系统 TTS", "AI TTS"],
+      "default": "系统 TTS"
+    },
+    {
+      "type": "slider",
+      "key": "sys_rate",
+      "label": "系统语速",
+      "min": 50,
+      "max": 200,
+      "step": 10,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "slider",
+      "key": "sys_pitch",
+      "label": "系统音调",
+      "min": 50,
+      "max": 200,
+      "step": 10,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "text",
+      "label": "AI TTS（OpenAI 兼容 /v1/audio/speech）"
+    },
+    {
+      "type": "input",
+      "key": "ai_url",
+      "label": "接口地址",
+      "default": "https://api.openai.com/v1/audio/speech"
+    },
+    {
+      "type": "input",
+      "key": "ai_key",
+      "label": "API Key",
+      "default": ""
+    },
+    {
+      "type": "input",
+      "key": "ai_model",
+      "label": "模型",
+      "default": "tts-1"
+    },
+    {
+      "type": "input",
+      "key": "ai_voice",
+      "label": "音色",
+      "default": "alloy"
+    },
+    {
+      "type": "options",
+      "key": "ai_format",
+      "label": "音频格式",
+      "options": ["mp3", "wav", "opus", "aac", "flac", "pcm"],
+      "default": "mp3"
+    },
+    {
+      "type": "slider",
+      "key": "ai_speed",
+      "label": "AI 语速",
+      "min": 50,
+      "max": 200,
+      "step": 10,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "input",
+      "key": "ai_instructions",
+      "label": "风格指令（可选）",
+      "default": ""
+    },
+    {
+      "type": "input",
+      "key": "ai_extra",
+      "label": "额外请求体 JSON（可选）",
+      "default": "",
+      "multiline": true
+    }
+  ]
+}

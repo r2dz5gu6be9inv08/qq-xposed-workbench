@@ -993,7 +993,7 @@ public class MainActivity extends ThemedActivity {
             if (!PluginStore.validId(id) || TextUtils.isEmpty(entry) || api == null) {
                 toast(getString(R.string.import_meta_incomplete)); tmp.delete(); return;
             }
-            if (!Api.VERSION.equals(String.valueOf(api))) {
+            if (!Api.compatible(String.valueOf(api))) {
                 toast(getString(R.string.import_api_mismatch, String.valueOf(api))); tmp.delete(); return;
             }
             File dst = PluginStore.apkFile(this, id);

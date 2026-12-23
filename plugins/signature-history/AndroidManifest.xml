@@ -10,7 +10,7 @@
         <meta-data android:name="qxw-plugin" android:value="true" />
         <meta-data android:name="qxw-plugin-id" android:value="signature-history" />
         <meta-data android:name="qxw-entry" android:value="com.operit.qqxposed.plugin.signaturehistory.SignatureHistoryPlugin" />
-        <meta-data android:name="qxw-api-version" android:value="1" />
+        <meta-data android:name="qxw-api-version" android:value="2" />
         <meta-data android:name="qxw-tested-target-package" android:value="com.tencent.mobileqq" />
         <meta-data android:name="qxw-tested-target-version" android:value="9.3.95" />
     </application>
