@@ -181,15 +181,16 @@ final class TtsSender {
 
         String engine = cfg("tts_engine", "系统 TTS");
         if ("AI TTS".equals(engine)) {
-            String fmt = cfg("ai_format", "mp3").trim();
-            if (!"pcm".equalsIgnoreCase(fmt)) {
-                failSend("发送语音：AI TTS 需要音频格式 pcm（当前 " + fmt + "），或改用系统 TTS");
-                return;
-            }
+            // 不论面板选了什么格式（mp3/wav/opus/aac/flac/pcm），
+            // 统一在发送前解码为 PCM16LE 单声道，再走 silk 发送。
             player.requestAiBytes(text, new TtsPlayer.AiBytesCallback() {
-                @Override public void onBytes(byte[] data, String format) {
-                    ctx.log("send-tts: ai pcm bytes=" + data.length);
-                    sendPcm(data, 24000, input);
+                @Override public void onBytes(byte[] data, final String format) {
+                    ctx.log("send-tts: ai bytes=" + data.length + " fmt=" + format);
+                    if ("pcm".equalsIgnoreCase(format)) {
+                        sendPcm(data, AudioDecoder.RAW_PCM_RATE, input);
+                    } else {
+                        decodeAndSend(data, format, input);
+                    }
                 }
                 @Override public void onError(String message) {
                     failSend("AI TTS 失败: " + message);
@@ -209,6 +210,29 @@ final class TtsSender {
         }
     }
 
+    /** 非 pcm 格式：后台解码成 PCM16LE 单声道，再交给 sendPcm。 */
+    private void decodeAndSend(final byte[] data, final String format, final EditText input) {
+        Thread th = new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    Context app = ctx.hostApp();
+                    File dir = null;
+                    if (app != null) dir = app.getCacheDir();
+                    if (dir == null) dir = ctx.filesDir();
+                    File work = dir == null ? null : new File(dir, "qxw_tts_send");
+                    AudioDecoder.Result r = AudioDecoder.decode(ctx, work, data, format);
+                    ctx.log("send-tts: decoded fmt=" + format + " pcm=" + r.pcm.length
+                            + " sr=" + r.sampleRate);
+                    sendPcm(r.pcm, r.sampleRate, input);
+                } catch (Throwable t) {
+                    failSend("AI TTS 解码失败(" + format + "): " + t);
+                }
+            }
+        }, "qxw-tts-dec");
+        th.setDaemon(true);
+        th.start();
+    }
+
     private void sendPcm(final byte[] pcm, final int sampleRate, final EditText input) {
         Thread th = new Thread(new Runnable() {
             @Override public void run() {
@@ -223,7 +247,7 @@ final class TtsSender {
                     // 向上取整到秒（QQ 内部 round(ms/1000) 取秒），防末字被切
                     int dur = (int) Math.max(1L,
                             ((long) (pcm.length / 2) + sampleRate - 1) / Math.max(1, sampleRate));
-                    boolean ok = sendVoice(f, dur);
+                    boolean ok = sendVoice(f, dur, pcm, sampleRate);
                     if (!ok) {
                         failSend("发送语音失败");
                         return;
@@ -265,7 +289,7 @@ final class TtsSender {
     // 发送语音消息
     // ---------------------------------------------------------------------
 
-    private boolean sendVoice(File f, int durationSec) throws Exception {
+    private boolean sendVoice(File f, int durationSec, byte[] pcm, int sampleRate) throws Exception {
         Object param = aioParam;
         if (param == null) {
             ctx.log("send-tts: 没有 AIOParam（会话上下文缺失）");
@@ -305,6 +329,8 @@ final class TtsSender {
             ctx.log("send-tts: fallback manual PttElement");
             me = buildManualMsgElement(f, durationSec);
         }
+        // QQ 新版语音气泡用 waveAmplitudes 画波形；空列表 → 本端气泡空白。
+        applyWaveAmplitudes(me, pcm, sampleRate);
         ArrayList<Object> els = new ArrayList<Object>();
         els.add(me);
 
@@ -398,6 +424,70 @@ final class TtsSender {
             ctx.log("send-tts: qroute api err " + t);
         }
         return null;
+    }
+
+    /**
+     * 给 PttElement 塞 waveAmplitudes：QQ 新版语音气泡用这串 byte 画波形，
+     * 空列表时本端气泡画不出东西（空白、点不了播放）。
+     */
+    private void applyWaveAmplitudes(Object msgEl, byte[] pcm, int sampleRate) {
+        try {
+            Object ptt = null;
+            try {
+                Method gm = msgEl.getClass().getMethod("getPttElement");
+                ptt = gm.invoke(msgEl);
+            } catch (Throwable ignored) {
+            }
+            if (ptt == null) ptt = readField(msgEl, "pttElement");
+            if (ptt == null) {
+                ctx.log("send-tts: no pttElement for wave");
+                return;
+            }
+            int frames = pcm.length / 2;
+            if (frames <= 0) return;
+            int n = 32;
+            ArrayList<Byte> amps = new ArrayList<Byte>(n);
+            for (int i = 0; i < n; i++) {
+                int s = (int) ((long) i * frames / n);
+                int e = (int) ((long) (i + 1) * frames / n);
+                if (e <= s) e = s + 1;
+                if (e > frames) e = frames;
+                long sum = 0;
+                int cnt = 0;
+                for (int k = s; k < e; k++) {
+                    int lo = pcm[k * 2] & 0xff;
+                    int hi = pcm[k * 2 + 1];
+                    int v = (short) ((hi << 8) | lo);
+                    sum += Math.abs(v);
+                    cnt++;
+                }
+                int avg = cnt == 0 ? 0 : (int) (sum / cnt);
+                int scaled = Math.min(255, (int) (avg * 255L / 32768L) * 2 + 8);
+                amps.add((byte) (scaled & 0xff));
+            }
+            boolean ok = false;
+            try {
+                Field f = ptt.getClass().getField("waveAmplitudes");
+                f.setAccessible(true);
+                f.set(ptt, amps);
+                ok = true;
+            } catch (Throwable ignored) {
+            }
+            if (!ok) {
+                for (Method m : ptt.getClass().getMethods()) {
+                    if (m.getName().equals("setWaveAmplitudes") && m.getParameterCount() == 1) {
+                        m.invoke(ptt, amps);
+                        ok = true;
+                        break;
+                    }
+                }
+            }
+            ctx.log("send-tts: waveAmplitudes set=" + ok + " n=" + amps.size()
+                    + " dur=" + readField(ptt, "duration")
+                    + " path=" + readField(ptt, "filePath"));
+        } catch (Throwable t) {
+            ctx.log("send-tts: applyWaveAmplitudes err " + t);
+        }
     }
 
     /** 手搓 MsgElement（QQ createPttElement 不可用时的兜底）。 */

@@ -65,6 +65,14 @@ public class MainActivity extends ThemedActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        // 存储权限：文件通道 /sdcard/qqxw 必需（重装 APK 后 pm grant 会被重置成未授予 → 会一直显示「未激活」）
+        if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{
+                    android.Manifest.permission.READ_EXTERNAL_STORAGE,
+                    android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1001);
+        }
+
         statusCard = findViewById(R.id.statusCard);
         statusDot = findViewById(R.id.statusDot);
         statusTitle = findViewById(R.id.statusTitle);
@@ -147,6 +155,39 @@ public class MainActivity extends ThemedActivity {
     protected void onResume() {
         super.onResume();
         reload();
+        statusTicker.postDelayed(statusTickerRun, 200L);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        statusTicker.removeCallbacks(statusTickerRun);
+    }
+
+    /** 每 1 秒只刷 hero 状态（实时跟 QQ 心跳，不重建列表）。 */
+    private final android.os.Handler statusTicker = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable statusTickerRun = new Runnable() {
+        @Override public void run() {
+            updateRuntimeStatus();
+            statusTicker.postDelayed(this, 200L);
+        }
+    };
+
+    private void updateRuntimeStatus() {
+        RuntimeInfo.Snapshot runtime = RuntimeInfo.read(this);
+        boolean runtimeActive = runtime.isActive();
+        TargetSummary target = readTargetSummary();
+        String currentTargetVersion = runtimeActive && !TextUtils.isEmpty(runtime.targetVersion)
+                ? runtime.targetVersion : target.version;
+        statusTitle.setText(runtimeActive ? getString(R.string.status_active) : getString(R.string.status_inactive));
+        statusDot.setBackgroundResource(runtimeActive ? R.drawable.bg_dot_on : R.drawable.bg_dot_off);
+        String version = TextUtils.isEmpty(currentTargetVersion) ? "" : " " + currentTargetVersion;
+        String meta = "QQ" + version;
+        if (runtimeActive) {
+            String fw = shortFramework(runtime.framework);
+            if (!fw.isEmpty()) meta = fw + " · " + meta;
+        }
+        statusMeta.setText(meta);
     }
 
     // ------------------------------------------------------------ data
@@ -168,20 +209,7 @@ public class MainActivity extends ThemedActivity {
             if (m != null) installed++;
         }
 
-        RuntimeInfo.Snapshot runtime = RuntimeInfo.read(this);
-        boolean runtimeActive = runtime.isActive();
-        TargetSummary target = readTargetSummary();
-        String currentTargetVersion = runtimeActive && !TextUtils.isEmpty(runtime.targetVersion)
-                ? runtime.targetVersion : target.version;
-        statusTitle.setText(runtimeActive ? getString(R.string.status_active) : getString(R.string.status_inactive));
-        statusDot.setBackgroundResource(runtimeActive ? R.drawable.bg_dot_on : R.drawable.bg_dot_off);
-        String version = TextUtils.isEmpty(currentTargetVersion) ? "" : " " + currentTargetVersion;
-        String meta = "QQ" + version;
-        if (runtimeActive) {
-            String fw = shortFramework(runtime.framework);
-            if (!fw.isEmpty()) meta = fw + " · " + meta;
-        }
-        statusMeta.setText(meta);
+        updateRuntimeStatus();
         statInstalled.setText(String.valueOf(installed));
         statEnabled.setText(String.valueOf(enabled.size()));
 
@@ -320,7 +348,7 @@ public class MainActivity extends ThemedActivity {
         name.setText(label);
         desc.setVisibility(View.GONE);
 
-        final SharedPreferences p = getSharedPreferences("plugin_" + id, MODE_PRIVATE);
+        final SharedPreferences p = SharePrefs.of(this, "plugin_" + id);
         JSONObject schema = schemaOf(id);
         String quickType = "switch";
         JSONObject qItem = null;
@@ -1016,6 +1044,7 @@ public class MainActivity extends ThemedActivity {
                 WorkbenchData.setEnabled(c, en);
                 WorkbenchData.save(this, c);
             } catch (Throwable ignored) {}
+            PluginStore.syncShare(this);   // 新插件 APK 同步到 /sdcard/qqxw/plugins
             reload();
         } catch (Throwable t) {
             toast(getString(R.string.import_fail, String.valueOf(t)));

@@ -1,8 +1,6 @@
 package com.operit.qqxposed.workbench;
 
 import android.content.Context;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.Log;
 
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
@@ -12,8 +10,6 @@ final class PluginHost {
 
     private static final String TAG = XposedEntry.TAG;
     private static boolean started = false;
-    private static final Handler HEARTBEAT_HANDLER = new Handler(Looper.getMainLooper());
-    private static Runnable heartbeat;
 
     private PluginHost() {}
 
@@ -22,14 +18,23 @@ final class PluginHost {
         if (started) return;
         started = true;
         Log.i(TAG, "PluginHost.start framework=" + framework + " proc=" + lp.processName);
-        reportRuntime(ctx, lp, framework, engineVersion);
-        heartbeat = new Runnable() {
+        // 心跳（运行时激活状态）：独立线程 + 1.5s 间隔。
+        // 原来挂在 QQ 主线程、400ms 一次，每次都是一次跨进程 ContentResolver.call——
+        // 高频 IPC 把 QQ 主线程搅坏，是 :MSF ART 崩溃循环（弱网）的诱因之一（见 XposedEntry 注释）。
+        Thread hb = new Thread(new Runnable() {
             @Override public void run() {
-                reportRuntime(ctx, lp, framework, engineVersion);
-                HEARTBEAT_HANDLER.postDelayed(this, 60L * 1000L);
+                for (;;) {
+                    try { reportRuntime(ctx, lp, framework, engineVersion); } catch (Throwable ignored) {}
+                    try {
+                        Thread.sleep(RuntimeInfo.HEARTBEAT_MS);
+                    } catch (InterruptedException e) {
+                        return;
+                    }
+                }
             }
-        };
-        HEARTBEAT_HANDLER.postDelayed(heartbeat, 60L * 1000L);
+        }, "qxw-heartbeat");
+        hb.setDaemon(true);
+        hb.start();
         try {
             new PluginLoader(ctx, lp).loadAll();
         } catch (Throwable t) {

@@ -371,25 +371,15 @@ final class TtsPlayer {
     private byte[] doAiHttp(String url, String key, String model, String voice,
                             String format, String instr, String extra, float speed,
                             String text) throws Exception {
-        JSONObject body = new JSONObject();
-        body.put("model", model.isEmpty() ? "tts-1" : model);
-        body.put("input", text);
-        body.put("voice", voice);
-        if (!format.isEmpty()) body.put("response_format", format);
-        if (Math.abs(speed - 1f) > 0.001f) body.put("speed", speed);
-        if (!instr.isEmpty()) body.put("instructions", instr);
-        if (!extra.isEmpty()) {
-            try {
-                JSONObject ex = new JSONObject(extra);
-                Iterator<String> it = ex.keys();
-                while (it.hasNext()) {
-                    String k = it.next();
-                    body.put(k, ex.opt(k));
-                }
-            } catch (Throwable t) {
-                ctx.log("ai_extra JSON 无效，已忽略: " + t);
-            }
-        }
+        // 协议：面板 ai_protocol 选择；地址里含 t2a_v2 也按 MiniMax 处理（兜底自动识别）
+        String proto = cfg("ai_protocol", "OpenAI兼容").trim();
+        boolean minimax = proto.toLowerCase(Locale.ROOT).contains("minimax")
+                || url.toLowerCase(Locale.ROOT).contains("t2a_v2");
+        ctx.log("ai tts proto=" + (minimax ? "MiniMax T2A v2" : "OpenAI") + " url=" + url);
+
+        JSONObject body = minimax
+                ? buildMinimaxBody(model, voice, format, extra, speed, text)
+                : buildOpenAiBody(model, voice, format, instr, extra, speed, text);
 
         byte[] payload = body.toString().getBytes("UTF-8");
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
@@ -398,7 +388,7 @@ final class TtsPlayer {
         conn.setReadTimeout(120000);
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-        conn.setRequestProperty("Accept", "audio/*, application/json");
+        conn.setRequestProperty("Accept", minimax ? "application/json" : "audio/*, application/json");
         if (!key.isEmpty()) conn.setRequestProperty("Authorization", "Bearer " + key);
         conn.setFixedLengthStreamingMode(payload.length);
 
@@ -418,10 +408,120 @@ final class TtsPlayer {
         if (data.length == 0) {
             throw new IllegalStateException("AI TTS 返回空");
         }
-        if (contentType != null && contentType.contains("json") && data[0] == '{') {
+        // JSON 响应：MiniMax 是把音频 hex 放在 data.audio 里；错误码在 base_resp
+        boolean looksJson = data.length > 0 && data[0] == '{'
+                && (contentType == null || contentType.contains("json") || minimax);
+        if (looksJson) {
+            byte[] audio = parseJsonAudio(data);
+            if (audio != null) return audio;
             throw new IllegalStateException("AI TTS 返回 JSON：" + snippet(data));
         }
         return data;
+    }
+
+    /** OpenAI 兼容 /v1/audio/speech 请求体。 */
+    private JSONObject buildOpenAiBody(String model, String voice, String format,
+                                       String instr, String extra, float speed, String text)
+            throws Exception {
+        JSONObject body = new JSONObject();
+        body.put("model", model.isEmpty() ? "tts-1" : model);
+        body.put("input", text);
+        body.put("voice", voice);
+        if (!format.isEmpty()) body.put("response_format", format);
+        if (Math.abs(speed - 1f) > 0.001f) body.put("speed", speed);
+        if (!instr.isEmpty()) body.put("instructions", instr);
+        mergeExtra(body, extra);
+        return body;
+    }
+
+    /** MiniMax T2A v2（POST /v1/t2a_v2）请求体；非流式 + output_format=hex。 */
+    private JSONObject buildMinimaxBody(String model, String voice, String format,
+                                        String extra, float speed, String text)
+            throws Exception {
+        JSONObject body = new JSONObject();
+        body.put("model", model.isEmpty() ? "speech-2.8-hd" : model);
+        body.put("text", text);
+        body.put("stream", false);
+        body.put("output_format", "hex");
+
+        JSONObject vs = new JSONObject();
+        vs.put("voice_id", voice);
+        // MiniMax speed 取值 [0.5,2]；我们的 slider 是百分比
+        vs.put("speed", Math.max(0.5f, Math.min(2f, speed)));
+        vs.put("vol", 1);
+        vs.put("pitch", 0);
+        body.put("voice_setting", vs);
+
+        JSONObject as = new JSONObject();
+        String f = (format == null || format.isEmpty()) ? "mp3" : format;
+        as.put("format", f);
+        // 24000：silk 编码支持的最高档，解码后无需再重采样
+        as.put("sample_rate", 24000);
+        if ("mp3".equalsIgnoreCase(f)) as.put("bitrate", 128000);
+        as.put("channel", 1);
+        body.put("audio_setting", as);
+
+        mergeExtra(body, extra);
+        return body;
+    }
+
+    private void mergeExtra(JSONObject body, String extra) {
+        if (extra == null || extra.isEmpty()) return;
+        try {
+            JSONObject ex = new JSONObject(extra);
+            Iterator<String> it = ex.keys();
+            while (it.hasNext()) {
+                String k = it.next();
+                body.put(k, ex.opt(k));
+            }
+        } catch (Throwable t) {
+            ctx.log("ai_extra JSON 无效，已忽略: " + t);
+        }
+    }
+
+    /**
+     * 从 JSON 响应里取音频字节：MiniMax 的 {"data":{"audio":"<hex>"},"base_resp":{...}}。
+     * 返回 null 表示不是可识别的音频 JSON。
+     */
+    private byte[] parseJsonAudio(byte[] data) {
+        try {
+            JSONObject obj = new JSONObject(new String(data, "UTF-8"));
+            JSONObject br = obj.optJSONObject("base_resp");
+            if (br != null) {
+                int sc = br.optInt("status_code", 0);
+                if (sc != 0) {
+                    throw new IllegalStateException("MiniMax 错误 " + sc + ": "
+                            + br.optString("status_msg", ""));
+                }
+            }
+            JSONObject dd = obj.optJSONObject("data");
+            String audio = dd == null ? null : dd.optString("audio", null);
+            if (audio == null || audio.isEmpty()) return null;
+            return hexToBytes(audio);
+        } catch (IllegalStateException e) {
+            throw e;
+        } catch (Throwable t) {
+            ctx.log("ai tts json 解析失败: " + t);
+            return null;
+        }
+    }
+
+    private static byte[] hexToBytes(String hex) {
+        String s = hex.trim();
+        int n = s.length();
+        if ((n & 1) == 1) n--;
+        byte[] out = new byte[n / 2];
+        for (int i = 0; i < n; i += 2) {
+            out[i / 2] = (byte) ((digit(s.charAt(i)) << 4) | digit(s.charAt(i + 1)));
+        }
+        return out;
+    }
+
+    private static int digit(char c) {
+        if (c >= '0' && c <= '9') return c - '0';
+        if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+        if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+        return 0;
     }
 
     private File cacheDir() {

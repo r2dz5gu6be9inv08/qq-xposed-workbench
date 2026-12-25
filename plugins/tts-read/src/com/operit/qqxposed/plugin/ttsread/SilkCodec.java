@@ -51,9 +51,18 @@ final class SilkCodec {
         return defaultHeader();
     }
 
+    /**
+     * silk 编码支持的采样率只有 8000/12000/16000/24000（同 QAuxv「仅支持 8000Hz 12000Hz
+     * 16000Hz 24000Hz」）。32k/44.1k/48k 编出来的流能发出但播不了（点播放立刻停）。
+     */
     static boolean isSupportedSampleRate(int sr) {
-        return sr == 8000 || sr == 12000 || sr == 16000 || sr == 24000
-                || sr == 32000 || sr == 44100 || sr == 48000;
+        return sr == 8000 || sr == 12000 || sr == 16000 || sr == 24000;
+    }
+
+    /** 编码前把不受支持的采样率拉到 24000（不够高就保留，够高就下采样）。 */
+    static int normalizeSampleRate(int sr) {
+        if (isSupportedSampleRate(sr)) return sr;
+        return 24000;
     }
 
     /** 线性重采样（16bit LE mono）。系统 TTS 给了非 silk 支持率的采样率时用。 */
@@ -82,15 +91,16 @@ final class SilkCodec {
 
     /**
      * PCM16LE mono → QQ silk 文件字节。
-     * @param sampleRate PCM 采样率（不支持时内部重采样到 16000）
+     * @param sampleRate PCM 采样率（不支持时内部重采样到 24000）
      */
     static byte[] encode(PluginContext ctx, ClassLoader cl, Context app,
                          byte[] pcm, int sampleRate) throws Exception {
         if (pcm == null || pcm.length < 2) throw new IllegalStateException("PCM 为空");
         if (!isSupportedSampleRate(sampleRate)) {
-            ctx.log("silk: 采样率 " + sampleRate + " 不受支持，重采样到 16000");
-            pcm = resamplePcm16(pcm, sampleRate, 16000);
-            sampleRate = 16000;
+            int to = normalizeSampleRate(sampleRate);
+            ctx.log("silk: 采样率 " + sampleRate + " 不受支持，重采样到 " + to);
+            pcm = resamplePcm16(pcm, sampleRate, to);
+            sampleRate = to;
         }
         if (pcm.length % 2 != 0) {
             byte[] tmp = new byte[pcm.length - 1];

@@ -2,6 +2,7 @@
 
 **铁律：加插件只动 `plugins/<id>/`。壳 `shell/` 与 `api/` 不动。**
 新插件需要新能力时，先确认是不是 SDK 缺口——是缺口才动 API（并升 `Api.VERSION`），不是缺口就属于插件实现。
+AI 开发约束见仓库根目录 `AGENTS.md`。
 
 ---
 
@@ -35,8 +36,8 @@ ctx.hostClassLoader()      // QQ 的 classLoader
 ctx.hostApp()              // QQ Application，可能为 null
 ctx.filesDir()             // QQ files 目录
 ctx.log(msg)
-ctx.getConfig(key, def) / setConfig(key, value)   // 面板/插件配置（字符串）
-ctx.putData(key, json)     // 把 json 交给壳，存 files/data/<key>.json（工作台 UI 读）
+ctx.getConfig(key, def) / setConfig(key, value)   // 面板/插件配置（/sdcard/qqxw/prefs/plugin_<id>.json）
+ctx.putData(key, json)     // 存 /sdcard/qqxw/data/<key>.json（工作台 UI 读）
 ctx.findClass(name)        // 宿主类加载器查类（等价 Class.forName(name,false,cl)）
 ```
 
@@ -62,13 +63,14 @@ interface HookParam {
 - `before` 里 `setResult(x)` 即跳过原方法（x 可为 null）。
 - `after` 里 `setResult(x)` 替换返回值。
 - 改实参用 `setArgs(...)`；改异常用 `setThrowable(...)`。
-- 回调里的异常被壳吞掉，不会带崩 QQ——**自己打 `ctx.log`**。
-- `paramTypes` 用 `Class<?>[]`；`hook(null 长度)` 表示无参。
+- 回调异常不会带崩 QQ，壳会统一用 `Log.e("QXW", "[<pluginId>] hook <phase> error at <target>", t)` 记录日志。
+- `paramTypes` 用 `Class<?>[]`；`new Class<?>[0]` 表示无参。
 - 旧接口 `hookMethod/hookMethodEx/hookMethodExResult` 保留但不再扩展，新代码用上面四个。
 
 ### 2.2 线程与初始化注意
 
-- 插件 `onLoad` 在 `Application.attach` 的 after 阶段执行：**不要在 onLoad 里做静态字段反射（触发 QQ 类 `<clinit>`）**，用 `Class.forName(name,false,cl)` 注册 hook，懒初始化丢到 Hook 回调里。
+- 插件 `onLoad` 跑在后台线程拿到 `Application` 之后：**不要在 `onLoad` 里做静态字段反射（触发 QQ 类 `<clinit>`）**，用 `Class.forName(name,false,cl)` 注册 hook，懒初始化丢到 Hook 回调里。
+- 不要在 `synchronized` 块里直接调 `ctx.setConfig` / `ctx.putData`，放到独立发布线程避免阻塞回调。
 
 ## 3. 面板 schema（assets/qxw-panel.json）
 
@@ -78,18 +80,21 @@ interface HookParam {
 
 | type | 字段 | 行为 |
 |---|---|---|
-| `text` | `label`,`value` | 说明文字 |
-| `switch` | `key`,`label`,`default` | 布尔开关 → prefs `plugin_<id>` |
+| `text` | `label`,可选 `value` | 分组小标题 |
+| `note` | `label` | 浅色提示条 |
+| `example` | `lines:[]` 或 `label`, 可选 `title`,`hint` | 等宽使用示例块 |
+| `switch` | `key`,`label`,`default`,可选 `desc` | 布尔开关 → prefs `plugin_<id>` |
 | `input` | `key`,`label`,`default`,`multiline`,`hint` | 文本输入（实时写 prefs） |
-| `slider` | `key`,`label`,`min`,`max`,`step`,`unit`,`default` | 数值条 |
+| `slider` / `progress` | `key`,`label`,`min`,`max`,`step`,`unit`,`default` | 数值条 |
 | `options` | `key`,`label`,`options:[]`,`default` | 单选列表 |
 | `button` | `key`,`label` | 写 `_act_<key>`=时间戳 → 插件轮询命令通道 |
 | `placeholders` | `label`,`items:[]` | 蓝字占位符，点击复制 |
-| `data` | `key`,`label`,可选 `titleField` `timeField` `subField` `copyField` | 一行入口，显示条数；点击进通用数据列表页 `DataListActivity` |
+| `data` | `key`,`label`,可选 `titleField` `timeField` `subField` `copyField` | 一行入口，显示条数；点击进通用数据列表页 `DataListActivity`（带「刷新」与「复制」） |
 
-`data` 的数据来自 `ctx.putData(key, json)`，JSON 形状：数组 / `{"items":[…]}` / `{"list":[…]}` / `{"data":[…]}`。
-默认标题字段自动探（text/title/name/content/msg/value/id）；点击复制该条，右上「复制」复制全部。
+`data` 的数据来自 `ctx.putData(key, json)`（存 `/sdcard/qqxw/data/<key>.json`，兼容旧 `files/data/`），JSON 形状：顶层数组 / `{"items":[…]}` / `{"list":[…]}` / `{"data":[…]}`。
+默认标题字段自动探（`text`/`title`/`name`/`content`/`msg`/`value`/`id`）；点击复制该条，右上「复制」复制全部。
 （历史遗留：`key == "signature_history"` 仍进账户页，保持兼容。）
+未知的未来 `type` 会被壳安静跳过，不会误渲染或崩溃。
 
 **新插件想要自定义全屏页，不需要改壳**：写 `putData` + schema `data` 即可。
 
@@ -98,4 +103,4 @@ interface HookParam {
 | 版本 | 内容 |
 |---|---|
 | 1 | 初始：hookMethod/hookMethodEx/hookMethodExResult，面板 switch/slider/options/button/input/placeholders/data |
-| 2 | `hook/hookConstructor/hookAllMethods/hookAllConstructors` + `HookParam`；`findClass`；`data` 通用 `DataListActivity`；`Api.compatible` |
+| 2 | `hook/hookConstructor/hookAllMethods/hookAllConstructors` + `HookParam`；`findClass`；`data` 通用 `DataListActivity`（已对齐 `/sdcard/qqxw/data`、支持顶层数组计数与手动刷新）；`note`/`example`/`desc` 卡片控件；`Api.compatible`；Hook 异常统一打日志 |

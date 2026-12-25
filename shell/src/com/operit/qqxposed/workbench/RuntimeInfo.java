@@ -7,8 +7,9 @@ import android.os.Bundle;
 /** Runtime heartbeat written only after the Xposed entry has actually reached the target process. */
 public final class RuntimeInfo {
     private static final String PREFS = "runtime_status";
-    // A 60-second heartbeat and a 3-minute freshness window tolerate brief scheduling delays.
-    public static final long ACTIVE_WINDOW_MS = 3L * 60L * 1000L;
+    // 心跳放宽到 3s + 9.5s 窗口：减少后台磁盘写入频率，降低并发写竞争。
+    public static final long HEARTBEAT_MS = 3000L;
+    public static final long ACTIVE_WINDOW_MS = 9500L;
 
     private RuntimeInfo() {}
 
@@ -34,7 +35,7 @@ public final class RuntimeInfo {
     }
 
     public static Snapshot read(Context context) {
-        SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        SharedPreferences p = SharePrefs.of(context, PREFS);
         Snapshot s = new Snapshot();
         s.lastSeen = p.getLong("last_seen", 0L);
         s.targetPackage = p.getString("target_package", "com.tencent.mobileqq");

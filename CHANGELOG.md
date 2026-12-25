@@ -1,5 +1,93 @@
 # 更新记录
 
+## 2026-12-25 · tts-read 0.3.2：修语音点播放立刻停（silk 采样率只认 8/12/16/24k）
+
+- 现象：AI TTS 语音发出去了，但点播放立刻停。日志 `silk encode ok: sr=32000`。
+- 根因：MiniMax 返回 32kHz；`SilkCodec.isSupportedSampleRate` 之前把 32k/44.1k/48k 也算「支持」，于是按 32k 编码 → 流能发不能播。
+  （QAuxv TTS 实现同样只允许 8000/12000/16000/24000。）
+- 修：`isSupportedSampleRate` 收紧到 8/12/16/24k，新增 `normalizeSampleRate`（不支持 → 24000）；encode 里重采样到 24000。
+  MiniMax 请求体 `audio_setting.sample_rate` 32000 → 24000（解码后即 24k，无需重采样）。
+- 产物：`dist/tts-read-plugin.apk` sha256 bd906d65…，已部署 + 静默重启 QQ。
+
+## 2026-12-25 · tts-read 0.3.1：加 MiniMax T2A v2 协议
+
+- 根因：用户 AI TTS 报 HTTP 404。`ai_url` 配错（`/v1/mt2a_v2` → 应为 `/v1/t2a_v2`），且插件只发 OpenAI 请求体，不认 MiniMax 的 hex JSON 响应。
+- 面板加 `ai_protocol`（OpenAI兼容 / MiniMax T2A v2）；地址含 `t2a_v2` 时自动按 MiniMax 走。
+- `TtsPlayer.doAiHttp` 拆 `buildOpenAiBody` / `buildMinimaxBody`：
+  - MiniMax：`{model,text,stream:false,output_format:"hex",voice_setting:{voice_id,speed∈[0.5,2],vol,pitch},audio_setting:{format,sample_rate:32000,bitrate,channel:1}}`；
+  - 响应 JSON 解析：`base_resp.status_code!=0` 报 `MiniMax 错误 <code>: <msg>`；成功取 `data.audio` hex → 字节（`hexToBytes`），再交给 AudioDecoder 自动转 PCM。
+- 已把用户配置 `ai_url` 修正为 `https://api.minimaxi.com/v1/t2a_v2`、写入 `ai_protocol=MiniMax T2A v2`（直连实测 HTTP 200 / base_resp 0 / audio hex=ID3 mp3）。
+- 产物：`dist/tts-read-plugin.apk` sha256 5ac648dc…，已部署 + 静默重启 QQ → tts-read loaded。
+
+## 2026-12-25 · tts-read 0.3.0：AI TTS 任意格式自动转 PCM 发送
+
+- 新增 `AudioDecoder`：任意音频格式（mp3 / wav / opus / aac / flac）→ PCM16LE 单声道。
+  - MediaExtractor（按内容嗅探容器）+ MediaCodec 解码；float / 8bit 输出转 16bit；多声道下混到单声道；
+  - 裸 PCM 按 24kHz 单声道 16bit LE 直通；选了 pcm 但实际返回容器格式时按嗅探结果解码。
+- `TtsSender`：去掉「AI TTS 只能 pcm 才能发语音」的限制；任何格式经 `decodeAndSend` 解码后走原 silk 发送链路。
+- 面板 `ai_format` 下加一行说明；versionCode 3→4 / versionName 0.2.1→0.3.0。
+- 产物：`dist/tts-read-plugin.apk` sha256 64676fdf…，已置 `/sdcard/qqxw/plugins/tts-read.apk` + Download，静默重启 QQ → 5 插件 loaded，tts-read 43/43 hook。
+
+## 2026-12-25 · 封口壳 API（合入 improved 包，本机重编 + 部署验证）
+
+- 壳：
+  - DataListActivity 数据路径对齐 `/sdcard/qqxw/data`（保留 `files/data` 回退），右上加「刷新」+ onResume 自动重载；
+  - PluginPanelDialog `countDataItems` 改收原文、支持顶层 JSON 数组；未知 `type` 安静跳过（不再误渲染成小标题）；
+  - PluginContextImpl：Hook 回调异常不再 `catch (Throwable ignored)`，统一 `Log.e("QXW", "[<id>] hook <phase> error at <target>", t)`；
+  - RuntimeInfo 心跳 1.5s→3s / 活跃窗口 4.5s→9.5s；SharePrefs 临时文件 `.tmp.<pid>`。
+- 新增根目录 `AGENTS.md`（加插件只动 `plugins/<id>/` 硬约束 + v2 API 速查 + 弱网根因 + 重装权限四连），`docs/PLUGIN_API.md` 同步。
+- 产物：`dist/qqxw-shell.apk`（291098B，sha256 6b0add29…）；已 ih_tools 安装、授权、启用模块、PingReceiver 唤醒、静默重启 QQ → 5 插件 loaded。
+- 弱网（:MSF `ShouldUseInterpreterEntrypoint` SIGSEGV）与本次壳改动无关。
+- **弱网解法（随后验证成功）**：`cmd package compile -m verify -f com.tencent.mobileqq`（卸掉 speed-profile AOT）→ 静默重启 QQ → :MSF 0 崩（>2.5 分钟，MSF 全程存活）。bg-dexopt 回填后可能复发，复发再跑。
+
+## 2026-12-24 · 弱网排查 + 文件通道 IPC（未解决 MSF ART 崩溃）
+
+- 弱网根因：`com.tencent.mobileqq:MSF` 每 ~10s `art::ClassLinker::ShouldUseInterpreterEntrypoint` SIGSEGV。
+  二分到底：只要主进程 `Class.forName(PluginHost)` 一行就触发（不调用/无 IPC/无插件/无 hook），
+  不是我们代码哪行能绕的。详见 shared/pitfalls/xposed/vector-msf-art-crash-module-classload.md。
+- IPC 大改（仍保留，功能可跑）：ContentProvider → /sdcard/qqxw 文件通道
+  - 新增 SharePrefs（文件版 SharedPreferences）；HostChannel 全改文件读写；
+  - SignStore.dataDir → /sdcard/qqxw/data；RuntimeInfo 读文件；PluginStore.syncShare 镜像 config + 插件 APK；
+  - Manifest 加 READ/WRITE_EXTERNAL_STORAGE + requestLegacyExternalStorage；已 pm grant；旧 prefs 已迁移。
+- XposedEntry：不再 hook android.app.Application#attach（改 ActivityThread 反射轮询 getApplication）。
+- 心跳：挪后台线程，400ms→1500ms（ACTIVE_WINDOW 1200→4500ms）。
+- 控制实验用的 dummy 模块已卸载；产物 dist/qqxw-shell.apk 已同步 Download。
+
+## 2026-12-24 · 下拉刷新第二轮：数字匀速爬升 / 全局刷新标志 / 抓取提速 / 跨进程死锁
+
+- signature-history 插件：
+  - **全量 = 从头重数**：全量 job 不再预载旧数据（旧文件留到抓完才覆盖），进度从 0 起；增量仍以旧数据打底。
+  - **每抓到一条就上报** `_progress = uin:count:pages:ts`（不再等整页）；新增 `_queue`（当前+排队 uin）作为刷新状态的唯一真相；
+    进度/队列/putData 全部经独立 `qxw-sig-pub` 线程发（原先在 synchronized 内直接 `ctx.setConfig` 跨进程 IPC，
+    provider 不响应时锁不释放 → QQ 主线程超时回调被堵 → 抓取永久卡死，实测 06:43 发生过一次）。
+  - 提速：命令轮询 1200→300ms、页间 800→150ms、等回包 15s→8s。
+  - 失败包 ret≠0 直接 abort（不落盘、不覆盖旧数据）；全量抓不到东西/未 over 时不覆盖旧数据。
+- 壳：
+  - 列表页数字改为「每 60ms 读一次真实条数，显示值每次最多 +1」→ 匀速、每个数字都过一遍，永不超出真实值；
+    去掉补间动画；行只建一次、原地改数字/圆环（不再整表重建）；`_queue`/`_progress` 驱动状态。
+  - 详情页同样认 `_queue`/`_progress`：外面批量刷新时点进去立刻亮刷新标志，头部条数跟着涨。
+  - **PtrLayout z 序修复**：content 插到 0 层（原先 spinner 被内容盖住 → 下拉/刷新根本看不到圆环）；
+    push 模式回弹走动画不再瞬跳；截获首帧即显示圆环；刷新中转风格圆环立即跟着变（读外层 googleColors）。
+- 产物：dist/qqxw-shell.apk、dist/signature-history-plugin.apk 已重签、安装、部署，静默重启 QQ；实测全量 1948819587 → count 160。
+
+## 2026-12-24 · 面板卡片化 / 下拉刷新 / 实时激活 / 三插件修复
+
+- 壳（v0.2.0，本轮必须改壳）：
+  - 插件面板：所有开关/滑块/选项/输入/占位符都放进圆角卡片（surfaceContainerLow + 1px 描边）；标签 15sp medium、
+    描述 12sp sub；`text` 改分组小标题（13sp medium 主题色）；新增 schema 类型 `note`（浅色提示条）
+    与 `example`（等宽 + 主题色使用示例块，支持 `lines` / `title` / `hint`）；switch 支持 `desc`。
+  - 模块激活判定：心跳 60s→400ms，新鲜窗口 3min→1.2s；主页每 200ms 只刷 hero 状态（不重建列表）。
+  - 历史个签 QQ 列表页：PtrLayout 下拉刷新（Google 四色/主题色圆环、阻尼、阈值、悬浮/下推）；
+    右上三点 → 刷新交互小窗；刷新中该行圆环 + 内容右移；400ms 轮询 + 条数滚动动画；
+    下拉一键批量重抓所有 QQ；模块未激活时 Snack 轻提示；404 → 明细页也加了下拉刷新 + 500ms 实时刷新。
+  - 新增 PtrLayout.java / RingSpinner.java / ic_more_vert_24.xml；strings 增 cd_more / accounts_inactive_tip。
+- signature-history 插件：支持 `_act_batch` + `_act_batch_uins` 批量刷新队列。
+- msg-display 插件：锚点改为「面积最大的带 id 子 View」（+ 首次布局完成后重算），修表情消息尾注与表情重叠。
+- batch-recall 插件：多选栏 5 个按钮改 weight=1 等分（去 margin，居中）。
+- tts-read 插件：PttElement 补 `waveAmplitudes`（32 段 PCM 峰值），疑为本端气泡空白主因（待实测确认）；
+  面板开关改名「语音发送（#tts）」+ desc + `example` 使用示例。
+- 产物：dist/qqxw-shell.apk（278810B）、tts-read / msg-display / batch-recall / signature-history 插件均已重签、安装部署、静默重启 QQ，5 插件 loaded。
+
 ## tts-read 0.2.1：修本端语音空白 / 末尾截断 / 加试听弹窗（2026-12-23）
 
 - `plugins/tts-read` 0.2.1（versionCode 3）：

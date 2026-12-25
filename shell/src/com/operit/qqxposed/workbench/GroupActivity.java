@@ -195,7 +195,7 @@ public class GroupActivity extends ThemedActivity {
         name.setText(label);
         desc.setVisibility(View.GONE);
 
-        final SharedPreferences p = getSharedPreferences("plugin_" + id, MODE_PRIVATE);
+        final SharedPreferences p = SharePrefs.of(this, "plugin_" + id);
         JSONObject schema = schemaOf(id);
         String quickType = "switch";
         JSONObject qItem = null;

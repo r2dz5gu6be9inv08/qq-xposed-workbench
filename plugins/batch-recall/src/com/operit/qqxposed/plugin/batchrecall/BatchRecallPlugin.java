@@ -272,42 +272,30 @@ public final class BatchRecallPlugin implements QqPlugin {
         return new ViewGroup.LayoutParams(lp.width, lp.height);
     }
 
-    /** 与 QAuxv 一致的等间距布局。 */
+    /**
+     * 加入第 5 个按钮后，把整条多选栏的按钮改成等分：weight=1、去掉各自 margin，
+     * 每个按钮占到 1/5 宽度并居中，不再挤成一坨。
+     */
     private void setMargin(ViewGroup rootView) {
         try {
-            int width = rootView.getResources().getDisplayMetrics().widthPixels;
             int count = rootView.getChildCount();
             if (count <= 1) return;
-            int rootMargin = 0;
-            try {
-                ViewGroup.LayoutParams own = rootView.getLayoutParams();
-                if (own instanceof ViewGroup.MarginLayoutParams) {
-                    rootMargin = ((ViewGroup.MarginLayoutParams) own).leftMargin;
-                }
-            } catch (Throwable ignored) {
-            }
-            int w = 0;
+            int h = 0;
             View first = rootView.getChildAt(0);
-            if (first != null && first.getLayoutParams() instanceof LinearLayout.LayoutParams) {
-                w = first.getLayoutParams().height;
+            if (first != null && first.getLayoutParams() != null) {
+                h = first.getLayoutParams().height;
             }
-            if (rootMargin == 0) {
-                try {
-                    if (first != null && first.getLayoutParams() instanceof LinearLayout.LayoutParams) {
-                        rootMargin = ((LinearLayout.LayoutParams) first.getLayoutParams()).leftMargin;
-                    }
-                } catch (Throwable ignored) {
-                }
-            }
-            if (w <= 0) w = dp(rootView.getContext(), 28);
-            int leftMargin = (width - rootMargin * 2 - w * count) / (count - 1);
-            if (leftMargin < 0) leftMargin = 0;
-            for (int i = 1; i < count; i++) {
-                View view = rootView.getChildAt(i);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, w);
-                lp.setMarginStart(leftMargin);
-                lp.gravity = Gravity.CENTER_VERTICAL;
-                view.setLayoutParams(lp);
+            if (h <= 0) h = LinearLayout.LayoutParams.WRAP_CONTENT;
+            for (int i = 0; i < count; i++) {
+                View v = rootView.getChildAt(i);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        0, h, 1f);
+                lp.gravity = Gravity.CENTER;
+                lp.leftMargin = 0;
+                lp.rightMargin = 0;
+                lp.topMargin = 0;
+                lp.bottomMargin = 0;
+                v.setLayoutParams(lp);
             }
         } catch (Throwable t) {
             ctx.log("batch-recall setMargin err: " + t);

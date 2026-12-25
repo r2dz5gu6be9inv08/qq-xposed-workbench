@@ -8,6 +8,7 @@
     <string name="cd_settings">设置</string>
     <string name="cd_enter">进入</string>
     <string name="cd_enter_group">进入分组</string>
+    <string name="cd_more">更多设置</string>
 
     <string name="status_active">模块已激活</string>
     <string name="status_inactive">模块未激活</string>
@@ -123,4 +124,6 @@
     <string name="accounts_remove_title">移除</string>
     <string name="accounts_remove_msg">从列表移除 %1$s？（已抓到的数据保留）</string>
     <string name="accounts_remove_ok">移除</string>
+    <string name="accounts_inactive_tip">模块未激活，无法获取个签列表</string>
+    <string name="stop_refresh">停止</string>
 </resources>

@@ -111,4 +111,5 @@
     <string name="accounts_remove_title">Retirer</string>
     <string name="accounts_remove_msg">Retirer %1$s de la liste ? (Les données récupérées sont conservées)</string>
     <string name="accounts_remove_ok">Retirer</string>
+    <string name="stop_refresh">Arrêter</string>
 </resources>

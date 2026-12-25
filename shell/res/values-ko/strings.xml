@@ -111,4 +111,5 @@
     <string name="accounts_remove_title">제거</string>
     <string name="accounts_remove_msg">목록에서 %1$s 을(를) 제거할까요? (가져온 데이터는 유지)</string>
     <string name="accounts_remove_ok">제거</string>
+    <string name="stop_refresh">정지</string>
 </resources>

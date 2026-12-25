@@ -326,6 +326,7 @@ public final class MsgDisplayPlugin implements QqPlugin {
                     ctx.log("applyConstraints err: " + t);
                 }
             }
+            applyConstraintsWhenMeasured(rootView, rec);
         } else if (!attachLogged) {
             attachLogged = true;
             ctx.log("tail attached (non-constraint): root=" + rootView.getClass().getSimpleName());
@@ -364,35 +365,48 @@ public final class MsgDisplayPlugin implements QqPlugin {
         return false;
     }
 
-    /** 参考 QAuxv：ID_ADD_LAYOUT 贴到消息气泡下方，左右跟随昵称/自己的对齐方式。 */
+    /**
+     * 找“消息内容”锚点：优先取面积最大的带 id 子 View（气泡 / 表情 / 图片都是最大块），
+     * 这样表情消息（非 LinearLayout 结构）也不会把尾注压到表情上。
+     * 还没测量过（面积为 0）时退回 QAuxv 的 LinearLayout 约定，并在下次布局完成后再算一次。
+     */
+    private int pickAnchor(ViewGroup rootView) {
+        int n = rootView.getChildCount();
+        int best = -1;
+        long bestArea = -1;
+        for (int i = 0; i < n; i++) {
+            View ch = rootView.getChildAt(i);
+            if (ch.getId() == View.NO_ID || ch.getId() == ID_ADD_LAYOUT) continue;
+            long area = (long) ch.getWidth() * (long) ch.getHeight();
+            if (area > bestArea) {
+                bestArea = area;
+                best = i;
+            }
+        }
+        if (best >= 0 && bestArea > 0) return best;
+        for (int i = 0; i < n; i++) {
+            View ch = rootView.getChildAt(i);
+            if (ch.getId() == View.NO_ID || ch.getId() == ID_ADD_LAYOUT) continue;
+            if (ch instanceof LinearLayout) return i;
+        }
+        for (int i = n - 1; i >= 0; i--) {
+            View ch = rootView.getChildAt(i);
+            if (ch.getId() == View.NO_ID || ch.getId() == ID_ADD_LAYOUT) continue;
+            return i;
+        }
+        return -1;
+    }
+
+    /** 参考 QAuxv：ID_ADD_LAYOUT 贴到消息内容块下方，左右跟随昵称/自己的对齐方式。 */
     private void applyConstraints(ViewGroup rootView, Object rec) throws Exception {
         Class<?> csCls = Class.forName(CLS_CS, false, cl);
         Class<?> clCls = Class.forName(CLS_CL, false, cl);
         Object cs = csCls.getDeclaredConstructor().newInstance();
         csCls.getMethod("clone", clCls).invoke(cs, rootView);
 
-        int n = rootView.getChildCount();
-        int anchor = -1;
-        for (int i = 0; i < n; i++) {
-            View ch = rootView.getChildAt(i);
-            if (ch.getId() == ID_ADD_LAYOUT) continue;
-            if (ch instanceof LinearLayout && ch.getId() != View.NO_ID) { anchor = i; break; }
-        }
-        if (anchor < 0) {
-            for (int i = 0; i < n; i++) {
-                View ch = rootView.getChildAt(i);
-                if (ch.getId() == ID_ADD_LAYOUT) continue;
-                if (ch.getId() != View.NO_ID) { anchor = i; break; }
-            }
-        }
+        int anchor = pickAnchor(rootView);
         if (anchor < 0) return;
-
         int idMsg = rootView.getChildAt(anchor).getId();
-        int idName = idMsg;
-        if (anchor >= 1) {
-            int prev = rootView.getChildAt(anchor - 1).getId();
-            if (prev != View.NO_ID && prev != ID_ADD_LAYOUT) idName = prev;
-        }
 
         int TOP = csCls.getField("TOP").getInt(null);
         int BOTTOM = csCls.getField("BOTTOM").getInt(null);
@@ -413,19 +427,45 @@ public final class MsgDisplayPlugin implements QqPlugin {
         Context context = rootView.getContext();
         Method setMargin = csCls.getMethod("setMargin", int.class, int.class, int.class);
         if (!selfMsg) {
-            connect.invoke(cs, ID_ADD_LAYOUT, LEFT, idName, LEFT, 0);
+            connect.invoke(cs, ID_ADD_LAYOUT, LEFT, idMsg, LEFT, 0);
             if (chatType == 1) {
                 setMargin.invoke(cs, ID_ADD_LAYOUT, START, dp(context, 10));
             } else if (chatType == 2 && msgType == 3) {
                 setMargin.invoke(cs, ID_ADD_LAYOUT, START, dp(context, 55));
             }
         } else {
-            connect.invoke(cs, ID_ADD_LAYOUT, RIGHT, idName, RIGHT, 0);
+            connect.invoke(cs, ID_ADD_LAYOUT, RIGHT, idMsg, RIGHT, 0);
             if (chatType == 1) {
                 setMargin.invoke(cs, ID_ADD_LAYOUT, END, dp(context, 10));
             }
         }
         csCls.getMethod("applyTo", clCls).invoke(cs, rootView);
+    }
+
+    /** 首次布局完成后重算一次锚点（此时各子 View 已有真实宽高，表情消息才能选对）。 */
+    private void applyConstraintsWhenMeasured(final ViewGroup rootView, final Object rec) {
+        try {
+            final android.view.ViewTreeObserver vto = rootView.getViewTreeObserver();
+            vto.addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                @Override public void onGlobalLayout() {
+                    android.view.ViewTreeObserver cur = rootView.getViewTreeObserver();
+                    if (cur.isAlive()) cur.removeOnGlobalLayoutListener(this);
+                    rootView.post(new Runnable() {
+                        @Override public void run() {
+                            try {
+                                applyConstraints(rootView, rec);
+                            } catch (Throwable t) {
+                                if (!failLogged) {
+                                    failLogged = true;
+                                    ctx.log("relayout constraints err: " + t);
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        } catch (Throwable ignored) {
+        }
     }
 
     private void showDetail(final Context context, final Object rec) {

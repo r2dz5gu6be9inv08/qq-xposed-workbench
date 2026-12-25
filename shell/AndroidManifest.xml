@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.operit.qqxposed.workbench"
-    android:versionCode="2"
-    android:versionName="0.2.0">
+    android:versionCode="3"
+    android:versionName="0.3.0">
 
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="29" />
+
+    <!-- 文件通道 IPC 用：/sdcard/qqxw（QQ 进程 ↔ 工作台）。ContentProvider 那条路会触发 QQ MSF 的 ART 崩溃 -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
     <queries>
         <package android:name="com.tencent.mobileqq" />
@@ -15,6 +19,7 @@
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme"
         android:allowBackup="false"
+        android:requestLegacyExternalStorage="true"
         android:hasCode="true">
         <activity
             android:name=".MainActivity"

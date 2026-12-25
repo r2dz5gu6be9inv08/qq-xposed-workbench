@@ -4,12 +4,14 @@
     {
       "type": "switch",
       "key": "send_enabled",
-      "label": "长按发送（#tts）",
+      "label": "语音发送（#tts）",
+      "desc": "长按“发送”按钮发送",
       "default": true
     },
     {
-      "type": "text",
-      "label": "#tts 换行输入文本 → 长按发送按钮 → 发 QQ 语音"
+      "type": "example",
+      "title": "使用示例",
+      "lines": ["#tts", "[内容]"]
     },
     {
       "type": "options",
@@ -40,7 +42,18 @@
     },
     {
       "type": "text",
-      "label": "AI TTS（OpenAI 兼容 /v1/audio/speech）"
+      "label": "AI TTS 接口"
+    },
+    {
+      "type": "options",
+      "key": "ai_protocol",
+      "label": "接口协议",
+      "options": ["OpenAI兼容", "MiniMax T2A v2"],
+      "default": "OpenAI兼容"
+    },
+    {
+      "type": "note",
+      "text": "OpenAI兼容 → 地址填 .../v1/audio/speech；MiniMax → 地址填 https://api.minimaxi.com/v1/t2a_v2（地址里含 t2a_v2 会自动按 MiniMax 走）。"
     },
     {
       "type": "input",
@@ -72,6 +85,10 @@
       "label": "音频格式",
       "options": ["mp3", "wav", "opus", "aac", "flac", "pcm"],
       "default": "mp3"
+    },
+    {
+      "type": "note",
+      "text": "发送语音时任何格式都会自动解码成 PCM 再发送；pcm 为 24kHz 单声道。"
     },
     {
       "type": "slider",

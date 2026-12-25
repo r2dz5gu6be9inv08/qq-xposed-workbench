@@ -21,7 +21,7 @@ final class SignStore {
     private SignStore() {}
 
     static File dataDir(Context c) {
-        return new File(c.getFilesDir(), "data");
+        return new File("/sdcard/qqxw/data");
     }
 
     static JSONObject readJson(Context c, String key) {

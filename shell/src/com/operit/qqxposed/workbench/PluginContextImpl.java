@@ -42,6 +42,10 @@ final class PluginContextImpl implements PluginContext {
         this.application = a;
     }
 
+    private void logHookError(String target, String phase, Throwable t) {
+        Log.e(XposedEntry.TAG, "[" + id + "] hook " + phase + " error at " + target, t);
+    }
+
     @Override public String pluginId() { return id; }
 
     @Override public String apiVersion() { return Api.VERSION; }
@@ -86,8 +90,9 @@ final class PluginContextImpl implements PluginContext {
         HostChannel.putData(app, key, value);
     }
 
-    @Override public void hookMethod(String className, String methodName,
+    @Override public void hookMethod(final String className, final String methodName,
                                      Class<?>[] paramTypes, final HookCallback cb) {
+        final String target = className + "#" + methodName;
         Object[] args = new Object[paramTypes.length + 1];
         System.arraycopy(paramTypes, 0, args, 0, paramTypes.length);
         args[paramTypes.length] = new de.robv.android.xposed.XC_MethodHook() {
@@ -95,18 +100,26 @@ final class PluginContextImpl implements PluginContext {
                 if (cb == null) return;
                 try {
                     if (cb.before(param.args)) param.setResult(null);
-                } catch (Throwable ignored) {}
+                } catch (Throwable t) {
+                    logHookError(target, "before", t);
+                }
             }
             @Override protected void afterHookedMethod(MethodHookParam param) {
-                if (cb != null) try { cb.after(param.args, param.getResult()); } catch (Throwable ignored) {}
+                if (cb == null) return;
+                try {
+                    cb.after(param.args, param.getResult());
+                } catch (Throwable t) {
+                    logHookError(target, "after", t);
+                }
             }
         };
         de.robv.android.xposed.XposedHelpers.findAndHookMethod(className, lp.classLoader,
                 methodName, args);
     }
 
-    @Override public void hookMethodEx(String className, String methodName,
+    @Override public void hookMethodEx(final String className, final String methodName,
                                        Class<?>[] paramTypes, final HookCallbackEx cb) {
+        final String target = className + "#" + methodName;
         Object[] args = new Object[paramTypes.length + 1];
         System.arraycopy(paramTypes, 0, args, 0, paramTypes.length);
         args[paramTypes.length] = new de.robv.android.xposed.XC_MethodHook() {
@@ -114,21 +127,27 @@ final class PluginContextImpl implements PluginContext {
                 if (cb == null) return;
                 try {
                     if (cb.before(param.thisObject, param.args)) param.setResult(null);
-                } catch (Throwable ignored) {}
+                } catch (Throwable t) {
+                    logHookError(target, "before", t);
+                }
             }
             @Override protected void afterHookedMethod(MethodHookParam param) {
-                if (cb != null) try {
+                if (cb == null) return;
+                try {
                     cb.after(param.thisObject, param.args, param.getResult());
-                } catch (Throwable ignored) {}
+                } catch (Throwable t) {
+                    logHookError(target, "after", t);
+                }
             }
         };
         de.robv.android.xposed.XposedHelpers.findAndHookMethod(className, lp.classLoader,
                 methodName, args);
     }
 
-    @Override public void hookMethodExResult(String className, String methodName,
+    @Override public void hookMethodExResult(final String className, final String methodName,
                                              Class<?>[] paramTypes,
                                              final HookCallbackWithResult cb) {
+        final String target = className + "#" + methodName;
         Object[] args = new Object[paramTypes.length + 1];
         System.arraycopy(paramTypes, 0, args, 0, paramTypes.length);
         args[paramTypes.length] = new de.robv.android.xposed.XC_MethodHook() {
@@ -136,14 +155,18 @@ final class PluginContextImpl implements PluginContext {
                 if (cb == null) return;
                 try {
                     if (cb.before(param.thisObject, param.args)) param.setResult(null);
-                } catch (Throwable ignored) {}
+                } catch (Throwable t) {
+                    logHookError(target, "before", t);
+                }
             }
             @Override protected void afterHookedMethod(MethodHookParam param) {
                 if (cb == null) return;
                 try {
                     Object r = cb.after(param.thisObject, param.args, param.getResult());
                     if (r != PluginContext.KEEP) param.setResult(r);
-                } catch (Throwable ignored) {}
+                } catch (Throwable t) {
+                    logHookError(target, "after", t);
+                }
             }
         };
         de.robv.android.xposed.XposedHelpers.findAndHookMethod(className, lp.classLoader,
@@ -153,16 +176,24 @@ final class PluginContextImpl implements PluginContext {
     // ===== API v2：统一 hook 契约 =====
 
     /** 把 Hook 包装成 XC_MethodHook：before/after 都给出全能力的 HookParam。 */
-    private de.robv.android.xposed.XC_MethodHook toXc(final Hook hook) {
+    private de.robv.android.xposed.XC_MethodHook toXc(final String target, final Hook hook) {
         return new de.robv.android.xposed.XC_MethodHook() {
             @Override protected void beforeHookedMethod(MethodHookParam param) {
                 if (hook == null) return;
-                try { hook.before(new HookParamImpl(param, true)); } catch (Throwable ignored) {}
+                try {
+                    hook.before(new HookParamImpl(param, true));
+                } catch (Throwable t) {
+                    logHookError(target, "before", t);
+                }
             }
 
             @Override protected void afterHookedMethod(MethodHookParam param) {
                 if (hook == null) return;
-                try { hook.after(new HookParamImpl(param, false)); } catch (Throwable ignored) {}
+                try {
+                    hook.after(new HookParamImpl(param, false));
+                } catch (Throwable t) {
+                    logHookError(target, "after", t);
+                }
             }
         };
     }
@@ -198,7 +229,7 @@ final class PluginContextImpl implements PluginContext {
     @Override public void hook(String className, String methodName, Class<?>[] paramTypes, Hook hook) {
         Object[] args = new Object[paramTypes.length + 1];
         System.arraycopy(paramTypes, 0, args, 0, paramTypes.length);
-        args[paramTypes.length] = toXc(hook);
+        args[paramTypes.length] = toXc(className + "#" + methodName, hook);
         de.robv.android.xposed.XposedHelpers.findAndHookMethod(className, lp.classLoader,
                 methodName, args);
     }
@@ -206,18 +237,20 @@ final class PluginContextImpl implements PluginContext {
     @Override public void hookConstructor(String className, Class<?>[] paramTypes, Hook hook) {
         Object[] args = new Object[paramTypes.length + 1];
         System.arraycopy(paramTypes, 0, args, 0, paramTypes.length);
-        args[paramTypes.length] = toXc(hook);
+        args[paramTypes.length] = toXc(className + "#<init>", hook);
         de.robv.android.xposed.XposedHelpers.findAndHookConstructor(className, lp.classLoader, args);
     }
 
     @Override public void hookAllMethods(String className, String methodName, Hook hook) {
         Class<?> cls = de.robv.android.xposed.XposedHelpers.findClass(className, lp.classLoader);
-        de.robv.android.xposed.XposedBridge.hookAllMethods(cls, methodName, toXc(hook));
+        de.robv.android.xposed.XposedBridge.hookAllMethods(cls, methodName,
+                toXc(className + "#" + methodName + "(*)", hook));
     }
 
     @Override public void hookAllConstructors(String className, Hook hook) {
         Class<?> cls = de.robv.android.xposed.XposedHelpers.findClass(className, lp.classLoader);
-        de.robv.android.xposed.XposedBridge.hookAllConstructors(cls, toXc(hook));
+        de.robv.android.xposed.XposedBridge.hookAllConstructors(cls,
+                toXc(className + "#<init>(*)", hook));
     }
 
     @Override public Class<?> findClass(String className) throws ClassNotFoundException {

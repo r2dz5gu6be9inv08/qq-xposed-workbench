@@ -28,9 +28,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 通用数据列表页（API v2）：读壳 files/data/&lt;key&gt;.json 渲染成列表，供任意插件使用。
+ * 通用数据列表页（API v2）：优先读 /sdcard/qqxw/data/&lt;key&gt;.json（兼容回退 files/data/&lt;key&gt;.json），供任意插件使用。
  * 插件侧只需 {@code ctx.putData(key, json)} + 面板 schema 里写 {@code {"type":"data","key":key}}。
- * 支持 JSON 形状：数组 / {"items":[...]} / {"list":[...]}。
+ * 支持 JSON 形状：数组 / {"items":[...]} / {"list":[...]} / {"data":[...]}。
  * Intent extras：key、label、titleField、timeField、subField、copyField。
  */
 public class DataListActivity extends ThemedActivity {
@@ -70,7 +70,7 @@ public class DataListActivity extends ThemedActivity {
         int pad = dp(16);
         root.setPadding(pad, dp(12), pad, 0);
 
-        // 顶栏：返回 + 标题 + 条数 + 复制全部
+        // 顶栏：返回 + 标题 + 条数 + 刷新 + 复制全部
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
@@ -101,6 +101,18 @@ public class DataListActivity extends ThemedActivity {
         countView.setPadding(dp(8), 0, dp(8), 0);
         bar.addView(countView);
 
+        TextView refreshBtn = new TextView(this);
+        refreshBtn.setText("刷新");
+        refreshBtn.setTextSize(14);
+        refreshBtn.setPadding(dp(8), dp(4), dp(8), dp(4));
+        refreshBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                load();
+                Toast.makeText(DataListActivity.this, "已刷新", Toast.LENGTH_SHORT).show();
+            }
+        });
+        bar.addView(refreshBtn);
+
         TextView copyAll = new TextView(this);
         copyAll.setText("复制");
         copyAll.setTextSize(14);
@@ -129,11 +141,18 @@ public class DataListActivity extends ThemedActivity {
         ThemeTint.apply(root, pal);
         title.setTextColor(getResources().getColor(R.color.txt));
         countView.setTextColor(pal.primary);
+        refreshBtn.setTextColor(pal.primary);
         copyAll.setTextColor(pal.primary);
         emptyView.setTextColor(getResources().getColor(R.color.sub));
 
         setContentView(root);
         load();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (listView != null) load();
     }
 
     private int dp(int v) {
@@ -143,9 +162,12 @@ public class DataListActivity extends ThemedActivity {
     private void load() {
         items.clear();
         try {
-            File dir = new File(getFilesDir(), "data");
-            String safe = key == null ? "_" : key.replaceAll("[^a-zA-Z0-9_]", "_");
-            File f = new File(dir, safe + ".json");
+            String safe = key == null ? "_" : key.replaceAll("[^a-zA-Z0-9_-]", "_");
+            // 与 HostChannel.putData 对齐：优先读 /sdcard/qqxw/data/<safe>.json，兼容旧版 files/data/<safe>.json
+            File f = HostChannel.file("data", safe + ".json");
+            if (!f.exists()) {
+                f = new File(new File(getFilesDir(), "data"), safe + ".json");
+            }
             if (f.exists()) {
                 String js = new String(PluginStore.readAll(f), StandardCharsets.UTF_8);
                 parse(js);

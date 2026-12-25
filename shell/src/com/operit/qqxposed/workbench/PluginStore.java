@@ -68,7 +68,7 @@ public final class PluginStore {
         public String testedTargetVersion;
     }
 
-    /** 原子写 config.json（tmp + rename）。 */
+    /** 原子写 config.json（tmp + rename）。同时镜像一份到 /sdcard/qqxw/config.json 给 QQ 进程读。 */
     public static void writeConfig(Context c, String json) {
         try {
             File f = configFile(c);
@@ -80,6 +80,46 @@ public final class PluginStore {
                 try (java.io.FileOutputStream out = new java.io.FileOutputStream(f)) {
                     out.write(json.getBytes(StandardCharsets.UTF_8));
                 }
+                //noinspection ResultOfMethodCallIgnored
+                tmp.delete();
+            }
+        } catch (Throwable ignored) {
+        }
+        syncShare(c);
+    }
+
+    /**
+     * 把 config.json + 插件 APK 镜像到 /sdcard/qqxw（QQ 进程直接读文件，不再走 ContentProvider）。
+     * 每次配置变动 / 导入插件后调一次，很便宜（几个文件 stat + 拷贝）。
+     */
+    public static void syncShare(Context c) {
+        try {
+            File dir = new File(SharePrefs.ROOT);
+            if (!dir.exists()) dir.mkdirs();
+            writeAtomic(new File(dir, "config.json"), readConfig(c).getBytes(StandardCharsets.UTF_8));
+            File pd = new File(dir, "plugins");
+            if (!pd.exists()) pd.mkdirs();
+            for (String id : listIds(c)) {
+                File src = apkFile(c, id);
+                if (!src.exists()) continue;
+                File dst = new File(pd, id + ".apk");
+                if (dst.exists() && dst.length() == src.length()
+                        && dst.lastModified() >= src.lastModified()) continue;
+                writeAtomic(dst, readAll(src));
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void writeAtomic(File f, byte[] data) {
+        try {
+            File dir = f.getParentFile();
+            if (dir != null && !dir.exists()) dir.mkdirs();
+            File tmp = new File(dir, f.getName() + ".tmp");
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+                out.write(data);
+            }
+            if (!tmp.renameTo(f)) {
                 //noinspection ResultOfMethodCallIgnored
                 tmp.delete();
             }

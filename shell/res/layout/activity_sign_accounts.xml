@@ -32,6 +32,30 @@
             android:textColor="@color/txt"
             android:textSize="22sp"
             android:fontFamily="sans-serif-medium" />
+
+        <TextView
+            android:id="@+id/stopBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:text="@string/stop_refresh"
+            android:textColor="@color/primary"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-medium"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/moreBtn"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_more"
+            android:padding="12dp"
+            android:src="@drawable/ic_more_vert_24"
+            android:tint="@color/primary" />
     </LinearLayout>
 
     <LinearLayout
@@ -97,20 +121,28 @@
         android:textSize="14sp"
         android:visibility="gone" />
 
-    <ScrollView
+    <FrameLayout
+        android:id="@+id/ptrHost"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginTop="8dp"
-        android:clipToPadding="false"
-        android:scrollbars="none">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <LinearLayout
-            android:id="@+id/accountList"
+        <ScrollView
+            android:id="@+id/accountScroll"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingLeft="16dp"
-            android:paddingRight="16dp"
-            android:paddingBottom="24dp" />
-    </ScrollView>
+            android:layout_height="match_parent"
+            android:layout_marginTop="8dp"
+            android:clipToPadding="false"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/accountList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:paddingBottom="24dp" />
+        </ScrollView>
+    </FrameLayout>
 </LinearLayout>

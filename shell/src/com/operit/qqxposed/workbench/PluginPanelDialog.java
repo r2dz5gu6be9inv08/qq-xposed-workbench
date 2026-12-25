@@ -83,7 +83,7 @@ public final class PluginPanelDialog {
                     ? meta.label : id;
         }
         final String pluginName = name;
-        final SharedPreferences p = act.getSharedPreferences("plugin_" + id, Context.MODE_PRIVATE);
+        final SharedPreferences p = SharePrefs.of(act, "plugin_" + id);
         final ThemeManager.Palette pal = ThemeManager.palette(act);
 
         final Dialog dialog = new Dialog(act);
@@ -165,6 +165,37 @@ public final class PluginPanelDialog {
         }
     }
 
+    private static android.graphics.drawable.Drawable roundBg(Activity a, int fill, int stroke) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        g.setCornerRadius(dp(a, 18));
+        g.setColor(fill);
+        if (stroke != 0) g.setStroke(Math.max(1, dp(a, 1)), stroke);
+        return g;
+    }
+
+    /** 统一配置卡片：圆角 + 细描边 + 内边距。 */
+    private static LinearLayout card(Activity a) {
+        LinearLayout c = new LinearLayout(a);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setBackground(roundBg(a,
+                a.getResources().getColor(R.color.surfaceContainerLow),
+                a.getResources().getColor(R.color.outlineVariant)));
+        c.setPadding(dp(a, 16), dp(a, 12), dp(a, 16), dp(a, 12));
+        return c;
+    }
+
+    private static LinearLayout.LayoutParams cardLp(Activity a) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(a, 10);
+        return lp;
+    }
+
+    private static android.graphics.Typeface medium() {
+        return android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL);
+    }
+
     private static void addItem(final Activity act, LinearLayout root,
                                 final SharedPreferences p, final JSONObject it,
                                 final Dialog dialog, final String id,
@@ -174,12 +205,25 @@ public final class PluginPanelDialog {
         String label = it.optString("label", key);
 
         if ("switch".equals(type)) {
+            LinearLayout box = card(act);
             LinearLayout row = new LinearLayout(act);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(act, 10), 0, dp(act, 10));
+
+            LinearLayout texts = new LinearLayout(act);
+            texts.setOrientation(LinearLayout.VERTICAL);
             TextView lab = tv(act, label, 15, R.color.txt);
-            row.addView(lab, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            lab.setTypeface(medium());
+            texts.addView(lab);
+            String desc = it.optString("desc", "");
+            if (!desc.isEmpty()) {
+                TextView d = tv(act, desc, 12, R.color.sub);
+                d.setPadding(0, dp(act, 3), 0, 0);
+                d.setLineSpacing(dp(act, 2), 1f);
+                texts.addView(d);
+            }
+            row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
             final QSwitch sw = new QSwitch(act);
             boolean def = it.optBoolean("default", false);
             boolean val = "true".equals(p.getString(key, def ? "true" : "false"));
@@ -189,8 +233,12 @@ public final class PluginPanelDialog {
                     p.edit().putString(key, isChecked ? "true" : "false").apply();
                 }
             });
-            row.addView(sw);
-            root.addView(row);
+            LinearLayout.LayoutParams swLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            swLp.leftMargin = dp(act, 12);
+            row.addView(sw, swLp);
+            box.addView(row);
+            root.addView(box, cardLp(act));
             return;
         }
 
@@ -201,16 +249,17 @@ public final class PluginPanelDialog {
             final String unit = it.optString("unit", "");
             int def = it.optInt("default", min);
 
-            LinearLayout col = new LinearLayout(act);
-            col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(0, dp(act, 8), 0, dp(act, 4));
+            LinearLayout col = card(act);
 
             LinearLayout labRow = new LinearLayout(act);
             labRow.setOrientation(LinearLayout.HORIZONTAL);
-            TextView lab = tv(act, label, 14, R.color.txt);
+            labRow.setGravity(Gravity.CENTER_VERTICAL);
+            TextView lab = tv(act, label, 15, R.color.txt);
+            lab.setTypeface(medium());
             labRow.addView(lab, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            final TextView valView = tv(act, "", 13, R.color.primary);
+            final TextView valView = tv(act, "", 14, R.color.primary);
             valView.setTextColor(pal.primary);
+            valView.setTypeface(medium());
             labRow.addView(valView);
             col.addView(labRow);
 
@@ -237,7 +286,7 @@ public final class PluginPanelDialog {
                 }
             });
             col.addView(sb);
-            root.addView(col);
+            root.addView(col, cardLp(act));
             return;
         }
 
@@ -247,20 +296,26 @@ public final class PluginPanelDialog {
             if (opts != null) for (int i = 0; i < opts.length(); i++) list.add(opts.optString(i));
             final String def = it.optString("default", list.isEmpty() ? "" : list.get(0));
 
+            LinearLayout box = card(act);
             LinearLayout row = new LinearLayout(act);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(act, 10), 0, dp(act, 10));
-            TextView lab = tv(act, label, 14, R.color.txt);
+            box.setClickable(true);
+            box.setFocusable(true);
+            TextView lab = tv(act, label, 15, R.color.txt);
+            lab.setTypeface(medium());
             row.addView(lab, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            final TextView valView = tv(act, p.getString(key, def), 13, R.color.primary);
+            final TextView valView = tv(act, p.getString(key, def), 14, R.color.primary);
+            valView.setTextColor(pal.primary);
+            valView.setTypeface(medium());
             row.addView(valView);
-            row.setOnClickListener(new View.OnClickListener() {
+            box.addView(row);
+            box.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     final String cur = p.getString(key, def);
                     int idx = list.indexOf(cur);
                     if (idx < 0) idx = 0;
-                    new AlertDialog.Builder(act)
+                    AlertDialog dlg = new AlertDialog.Builder(act)
                             .setTitle(label)
                             .setSingleChoiceItems(list.toArray(new String[0]), idx,
                                     new DialogInterface.OnClickListener() {
@@ -271,9 +326,10 @@ public final class PluginPanelDialog {
                                         }
                                     })
                             .show();
+                    ThemeTint.tintDialog(dlg, act);
                 }
             });
-            root.addView(row);
+            root.addView(box, cardLp(act));
             return;
         }
 
@@ -303,11 +359,9 @@ public final class PluginPanelDialog {
 
         if ("placeholders".equals(type)) {
             JSONArray arr = it.optJSONArray("items");
-            LinearLayout col = new LinearLayout(act);
-            col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(0, dp(act, 10), 0, dp(act, 4));
-            TextView lab = tv(act, label, 14, R.color.txt);
-            lab.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+            LinearLayout col = card(act);
+            TextView lab = tv(act, label, 15, R.color.txt);
+            lab.setTypeface(medium());
             col.addView(lab);
             SpannableStringBuilder sb = new SpannableStringBuilder();
             if (arr != null) {
@@ -338,19 +392,17 @@ public final class PluginPanelDialog {
             row.setLineSpacing(dp(act, 4), 1f);
             row.setMovementMethod(LinkMovementMethod.getInstance());
             row.setHighlightColor(Color.TRANSPARENT);
-            row.setPadding(0, dp(act, 6), 0, dp(act, 4));
+            row.setPadding(0, dp(act, 8), 0, 0);
             col.addView(row);
-            root.addView(col);
+            root.addView(col, cardLp(act));
             return;
         }
 
         if ("input".equals(type)) {
             boolean multiline = it.optBoolean("multiline", false);
-            LinearLayout col = new LinearLayout(act);
-            col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(0, dp(act, 8), 0, dp(act, 4));
-            TextView lab = tv(act, label, 14, R.color.txt);
-            lab.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+            LinearLayout col = card(act);
+            TextView lab = tv(act, label, 15, R.color.txt);
+            lab.setTypeface(medium());
             col.addView(lab);
             final EditText et = new EditText(act);
             et.setText(p.getString(key, it.optString("default", "")));
@@ -375,23 +427,88 @@ public final class PluginPanelDialog {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             elp.topMargin = dp(act, 6);
             col.addView(et, elp);
-            root.addView(col);
+            root.addView(col, cardLp(act));
             return;
         }
 
-        // text（默认）
-        TextView tv = tv(act, label + (it.has("value") ? "：" + it.optString("value") : ""), 12, R.color.sub);
-        tv.setPadding(0, dp(act, 8), 0, dp(act, 4));
+        if ("note".equals(type)) {
+            LinearLayout box = new LinearLayout(act);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setBackground(roundBg(act, pal.secondaryContainer, 0));
+            box.setPadding(dp(act, 14), dp(act, 10), dp(act, 14), dp(act, 10));
+            TextView t = tv(act, label, 13, R.color.txt);
+            t.setTextColor(pal.onSecondaryContainer);
+            t.setLineSpacing(dp(act, 3), 1f);
+            box.addView(t);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = dp(act, 10);
+            root.addView(box, lp);
+            return;
+        }
+
+        if ("example".equals(type)) {
+            LinearLayout box = new LinearLayout(act);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setBackground(roundBg(act,
+                    act.getResources().getColor(R.color.surfaceContainer),
+                    act.getResources().getColor(R.color.outlineVariant)));
+            box.setPadding(dp(act, 14), dp(act, 12), dp(act, 14), dp(act, 12));
+
+            String title = it.optString("title", "");
+            if (!title.isEmpty()) {
+                TextView h = tv(act, title, 12, R.color.sub);
+                h.setTypeface(medium());
+                h.setLetterSpacing(0.04f);
+                box.addView(h);
+            }
+            StringBuilder sb2 = new StringBuilder();
+            JSONArray lines = it.optJSONArray("lines");
+            if (lines != null) {
+                for (int i = 0; i < lines.length(); i++) {
+                    if (i > 0) sb2.append('\n');
+                    sb2.append(lines.optString(i, ""));
+                }
+            } else {
+                sb2.append(label);
+            }
+            TextView body = tv(act, sb2.toString(), 15, R.color.txt);
+            body.setTypeface(android.graphics.Typeface.MONOSPACE);
+            body.setTextColor(pal.primary);
+            body.setLineSpacing(dp(act, 4), 1f);
+            body.setPadding(0, dp(act, 6), 0, 0);
+            box.addView(body);
+
+            String hint = it.optString("hint", "");
+            if (!hint.isEmpty()) {
+                TextView h2 = tv(act, hint, 12, R.color.sub);
+                h2.setPadding(0, dp(act, 8), 0, 0);
+                box.addView(h2);
+            }
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = dp(act, 10);
+            root.addView(box, lp);
+            return;
+        }
+
+        // text（默认）：分组小标题；未知未来类型安静跳过，不强制改壳
+        if (!"text".equals(type)) return;
+        TextView tv = tv(act, label + (it.has("value") ? "：" + it.optString("value") : ""), 13, R.color.primary);
+        tv.setTextColor(pal.primary);
+        tv.setTypeface(medium());
+        tv.setLetterSpacing(0.03f);
+        tv.setPadding(dp(act, 2), dp(act, 18), 0, dp(act, 2));
         root.addView(tv);
     }
 
     /** type=data：不铺条目，只渲染一行（标签 + 条数 + >），点击进通用全屏数据页。 */
     private static void addData(final Activity act, LinearLayout root, String label, String key,
                                 final JSONObject it, final Dialog dialog) {
-        String safe = key.replaceAll("[^a-zA-Z0-9_]", "_");
+        String safe = key.replaceAll("[^a-zA-Z0-9_-]", "_");
         int count = 0;
         try {
-            count = countDataItems(SignStore.readJson(act, safe));
+            count = countDataItems(readDataRaw(act, safe));
         } catch (Throwable ignored) {
         }
 
@@ -445,10 +562,29 @@ public final class PluginPanelDialog {
         if (value != null && !value.isEmpty()) i.putExtra(name, value);
     }
 
-    /** 数一下 data json 里有多少条：items / list / data 三种对象形状都认。 */
-    private static int countDataItems(JSONObject o) {
-        if (o == null) return 0;
+    /** 读取 data json 原文：优先 /sdcard/qqxw/data，兼容回退 files/data。 */
+    private static String readDataRaw(Context c, String safe) {
         try {
+            java.io.File f = HostChannel.file("data", safe + ".json");
+            if (!f.exists()) {
+                f = new java.io.File(new java.io.File(c.getFilesDir(), "data"), safe + ".json");
+            }
+            if (!f.exists()) return null;
+            return new String(PluginStore.readAll(f), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** 数一下 data json 里有多少条：顶层数组、以及 items / list / data 三种对象形状都认。 */
+    private static int countDataItems(String raw) {
+        if (raw == null || raw.isEmpty()) return 0;
+        try {
+            String trim = raw.trim();
+            if (trim.startsWith("[")) {
+                return new JSONArray(trim).length();
+            }
+            JSONObject o = new JSONObject(trim);
             JSONArray a = o.optJSONArray("items");
             if (a == null) a = o.optJSONArray("list");
             if (a == null) a = o.optJSONArray("data");

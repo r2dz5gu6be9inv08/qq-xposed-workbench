@@ -111,4 +111,5 @@
     <string name="accounts_remove_title">Quitar</string>
     <string name="accounts_remove_msg">¿Quitar %1$s de la lista? (Los datos obtenidos se conservan)</string>
     <string name="accounts_remove_ok">Quitar</string>
+    <string name="stop_refresh">Detener</string>
 </resources>

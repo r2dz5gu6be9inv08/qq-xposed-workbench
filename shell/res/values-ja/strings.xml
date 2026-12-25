@@ -111,4 +111,5 @@
     <string name="accounts_remove_title">削除</string>
     <string name="accounts_remove_msg">%1$s をリストから削除しますか？（取得済みデータは保持）</string>
     <string name="accounts_remove_ok">削除</string>
+    <string name="stop_refresh">停止</string>
 </resources>
