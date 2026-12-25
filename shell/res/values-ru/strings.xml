@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">QQ Workbench</string>
-    <string name="xposed_description">QQ Workbench · хост legacy Xposed API</string>
+    <string name="app_name">QQ Верстак</string>
+    <string name="xposed_description">QQ Верстак · хост legacy Xposed API</string>
     <string name="cd_back">Назад</string>
     <string name="cd_select">Выбор</string>
     <string name="cd_settings">Настройки</string>
@@ -16,7 +16,7 @@
     <string name="logs_all">Все</string>
     <string name="logs_empty">Логов пока нет</string>
     <string name="logs_title">Логи</string>
-    <string name="empty_plugins">Плагинов нет\nНажмите «Импорт плагина» ниже</string>
+    <string name="empty_plugins">Плагинов нет\nНажмите + внизу справа, чтобы импортировать</string>
     <string name="btn_new_group">Новая группа</string>
     <string name="btn_import_plugin">Импорт плагина</string>
     <string name="sel_count">Выбрано: %1$d</string>
@@ -37,6 +37,9 @@
     <string name="act_close">Закрыть</string>
     <string name="act_undo">Отменить</string>
     <string name="act_copy">Копировать</string>
+    <string name="act_refresh">Обновить</string>
+    <string name="toast_refreshed">Обновлено</string>
+    <string name="toast_copied_token">Скопировано: %1$s</string>
     <string name="dlg_rename">Переименовать</string>
     <string name="dlg_rename_group">Переименовать группу</string>
     <string name="dlg_new_group">Новая группа</string>
@@ -112,4 +115,32 @@
     <string name="accounts_remove_msg">Удалить %1$s из списка? (Полученные данные сохранятся)</string>
     <string name="accounts_remove_ok">Удалить</string>
     <string name="stop_refresh">Стоп</string>
+    <string name="cd_more">Ещё настройки</string>
+    <string name="accounts_inactive_tip">Модуль неактивен — список подписей недоступен</string>
+    <string name="ptr_cfg_title">Жест обновления</string>
+    <string name="ptr_cfg_style">Стиль цвета индикатора</string>
+    <string name="ptr_cfg_style_google">Цвета Google</string>
+    <string name="ptr_cfg_style_theme">Цвет темы</string>
+    <string name="ptr_cfg_threshold">Порог обновления</string>
+    <string name="ptr_cfg_resistance">Коэффициент сопротивления</string>
+    <string name="ptr_cfg_follow">Режим перемещения контента</string>
+    <string name="ptr_cfg_follow_float">Плавающий индикатор</string>
+    <string name="ptr_cfg_follow_push">Сдвиг панели вниз</string>
+    <string name="sign_likes_all">%1$d чел. оценили</string>
+    <string name="sign_likes_more"> и ещё %1$d оценили</string>
+    <string name="sign_likes_one"> оценили</string>
+    <string name="sign_comment_count"> · %1$d комм.</string>
+    <string name="fw_vector">Vector</string>
+    <string name="fw_lsposed">LSPosed / фреймворк на базе LSPosed</string>
+    <string name="fw_edxposed">EdXposed</string>
+    <string name="fw_lspatch">LSPatch (совместимость с Legacy Xposed)</string>
+    <string name="fw_taichi">TaiChi / фреймворк, совместимый с Exposed</string>
+    <string name="fw_sandhook">SandHook — фреймворк, совместимый с Xposed</string>
+    <string name="fw_unknown">Фреймворк, совместимый с Xposed API (реализация не определена)</string>
+    <string name="act_confirm">ОК</string>
+    <string name="cd_add">Добавить</string>
+    <string name="snack_added_count">Добавлено: %1$d</string>
+    <string name="snack_removed_count">Убрано: %1$d</string>
+    <string name="snack_moved_count">Перемещено: %1$d</string>
+    <string name="snack_group_created">Группа «%1$s» создана</string>
 </resources>

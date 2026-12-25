@@ -1,6 +1,5 @@
 package com.operit.qqxposed.workbench;
 
-import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.Dialog;
 import android.graphics.Typeface;
@@ -121,7 +120,11 @@ public final class ActionSheet {
         clp.topMargin = dp(act, 8);
         root.addView(cancel, clp);
 
-        dialog.setContentView(root);
+        // 全屏透明窗口 + 底部对齐的 wrap：拖动「小白线」时面板能自由跟手下移（窗口不够高会被裁掉）
+        FrameLayout wrap = new FrameLayout(act);
+        wrap.addView(root, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
+        dialog.setContentView(wrap);
         ThemeTint.apply(root, ThemeManager.palette(act));
         dialog.setCanceledOnTouchOutside(true);
         dialog.show();
@@ -134,58 +137,49 @@ public final class ActionSheet {
             WindowManager.LayoutParams lp = w.getAttributes();
             DisplayMetrics dm = act.getResources().getDisplayMetrics();
             lp.width = dm.widthPixels;
-            lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            lp.height = WindowManager.LayoutParams.MATCH_PARENT;
             lp.gravity = Gravity.BOTTOM;
             w.setAttributes(lp);
-            attachDrag(act, dialog, w, handleArea);
+            // 面板外的空白（全屏窗口）点一下 → 关闭
+            wrap.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { dialog.dismiss(); }
+            });
+            root.setClickable(true);
+            attachDrag(act, dialog, handleArea, root);
         }
     }
 
-    /** 按住顶部横线往下拖：跟手移动，超过阈值松手关闭，否则回弹。 */
-    private static void attachDrag(final Activity act, final Dialog dialog, final Window w,
-                                   View handleArea) {
+    /** 按住顶部横线往下拖：面板跟着手指走（translationY），超过阈值松手关闭，否则弹回。 */
+    private static void attachDrag(final Activity act, final Dialog dialog,
+                                   View handleArea, final View sheet) {
         final int threshold = dp(act, 90);
         handleArea.setOnTouchListener(new View.OnTouchListener() {
             float downRawY;
-            int baseY;
             boolean dragging;
 
             @Override public boolean onTouch(View v, MotionEvent ev) {
                 switch (ev.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
                         downRawY = ev.getRawY();
-                        baseY = w.getAttributes().y;
                         dragging = true;
+                        sheet.animate().cancel();
                         return true;
                     case MotionEvent.ACTION_MOVE: {
                         if (!dragging) return true;
                         float dy = ev.getRawY() - downRawY;
                         if (dy < 0) dy = 0;
-                        WindowManager.LayoutParams p = w.getAttributes();
-                        // gravity=BOTTOM 时 y 向上为正：往下拖必须减小 y
-                        p.y = baseY - (int) dy;
-                        w.setAttributes(p);
+                        sheet.setTranslationY(dy);
                         return true;
                     }
                     case MotionEvent.ACTION_UP:
                     case MotionEvent.ACTION_CANCEL: {
                         if (!dragging) return true;
                         dragging = false;
-                        final int cur = w.getAttributes().y;
-                        if (ev.getActionMasked() == MotionEvent.ACTION_UP
-                                && baseY - cur > threshold) {
+                        float dy = ev.getRawY() - downRawY;
+                        if (ev.getActionMasked() == MotionEvent.ACTION_UP && dy > threshold) {
                             dialog.dismiss();
-                        } else if (cur != baseY) {
-                            ValueAnimator va = ValueAnimator.ofInt(cur, baseY);
-                            va.setDuration(180);
-                            va.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-                                @Override public void onAnimationUpdate(ValueAnimator a) {
-                                    WindowManager.LayoutParams p = w.getAttributes();
-                                    p.y = (Integer) a.getAnimatedValue();
-                                    w.setAttributes(p);
-                                }
-                            });
-                            va.start();
+                        } else {
+                            sheet.animate().translationY(0f).setDuration(180).start();
                         }
                         return true;
                     }

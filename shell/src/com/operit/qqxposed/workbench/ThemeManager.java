@@ -29,11 +29,16 @@ public final class ThemeManager {
             0xFFB06000, 0xFFD93025, 0xFFC2185B
     };
 
-    /** 语言代码（空串 = 跟随系统），顺序与 LANG_NAMES 保持一致。 */
-    public static final String[] LANGS = {"", "zh-CN", "en", "ru", "ja", "ko", "fr", "de", "es"};
+    /** 语言代码（空串 = 跟随系统），顺序与 LANG_NAMES 保持一致。
+     *  与 res/values-<tag> 目录一一对应：zh-CN→values（默认，简体）、zh-TW→values-zh-rTW、pt→values-pt… */
+    public static final String[] LANGS = {
+            "", "zh-CN", "zh-TW", "en", "ru", "ja", "ko", "fr", "de", "es",
+            "it", "pt", "nl", "tr", "vi", "th", "id"
+    };
     public static final String[] LANG_NAMES = {
-            "System", "简体中文", "English", "Русский", "日本語", "한국어",
-            "Français", "Deutsch", "Español"
+            "System", "简体中文", "繁體中文", "English", "Русский", "日本語", "한국어",
+            "Français", "Deutsch", "Español", "Italiano", "Português", "Nederlands",
+            "Türkçe", "Tiếng Việt", "ไทย", "Bahasa Indonesia"
     };
 
     private static int version = 0;
@@ -88,6 +93,11 @@ public final class ThemeManager {
         Locale locale;
         if (code.isEmpty()) {
             locale = cfg.getLocales().isEmpty() ? Locale.getDefault() : cfg.getLocales().get(0);
+        } else if ("id".equals(code)) {
+            // 印尼语：资源目录限定符是旧的 Java 语言码 in（values-in）。
+            // forLanguageTag("id") 的 locale 在这台 Android10 上匹配不到 values-id（会退回 default 中文）。
+            locale = new Locale("in");
+            cfg.setLocale(locale);
         } else {
             locale = Locale.forLanguageTag(code);
             cfg.setLocale(locale);

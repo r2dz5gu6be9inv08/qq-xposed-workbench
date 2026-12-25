@@ -102,19 +102,19 @@ public class DataListActivity extends ThemedActivity {
         bar.addView(countView);
 
         TextView refreshBtn = new TextView(this);
-        refreshBtn.setText("刷新");
+        refreshBtn.setText(R.string.act_refresh);
         refreshBtn.setTextSize(14);
         refreshBtn.setPadding(dp(8), dp(4), dp(8), dp(4));
         refreshBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 load();
-                Toast.makeText(DataListActivity.this, "已刷新", Toast.LENGTH_SHORT).show();
+                Toast.makeText(DataListActivity.this, R.string.toast_refreshed, Toast.LENGTH_SHORT).show();
             }
         });
         bar.addView(refreshBtn);
 
         TextView copyAll = new TextView(this);
-        copyAll.setText("复制");
+        copyAll.setText(R.string.act_copy);
         copyAll.setTextSize(14);
         copyAll.setPadding(dp(8), dp(4), dp(8), dp(4));
         copyAll.setOnClickListener(new View.OnClickListener() {
@@ -133,7 +133,7 @@ public class DataListActivity extends ThemedActivity {
         root.addView(sc, slp);
 
         emptyView = new TextView(this);
-        emptyView.setText("暂无数据");
+        emptyView.setText(R.string.sign_no_data);
         emptyView.setGravity(Gravity.CENTER);
         emptyView.setPadding(0, dp(48), 0, 0);
         root.addView(emptyView);
@@ -225,7 +225,7 @@ public class DataListActivity extends ThemedActivity {
     }
 
     private void render() {
-        countView.setText(items.size() + " 条");
+        countView.setText(getString(R.string.panel_count, items.size()));
         emptyView.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         listView.removeAllViews();
 
@@ -296,7 +296,7 @@ public class DataListActivity extends ThemedActivity {
 
     private void copyAll() {
         if (items.isEmpty()) {
-            Toast.makeText(this, "暂无数据", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.sign_no_data, Toast.LENGTH_SHORT).show();
             return;
         }
         StringBuilder sb = new StringBuilder();
@@ -311,7 +311,7 @@ public class DataListActivity extends ThemedActivity {
         try {
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("data", text));
-            Toast.makeText(this, "已复制", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.sign_copied, Toast.LENGTH_SHORT).show();
         } catch (Throwable ignored) {
         }
     }

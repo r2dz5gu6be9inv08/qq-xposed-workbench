@@ -19,7 +19,7 @@
     <string name="logs_all">全部</string>
     <string name="logs_empty">暂无日志</string>
     <string name="logs_title">日志</string>
-    <string name="empty_plugins">暂无插件\n点下方「导入插件」开始</string>
+    <string name="empty_plugins">暂无插件\n点右下角 + 导入插件</string>
     <string name="btn_new_group">新建分组</string>
     <string name="btn_import_plugin">导入插件</string>
 
@@ -42,6 +42,9 @@
     <string name="act_close">关闭</string>
     <string name="act_undo">撤销</string>
     <string name="act_copy">复制</string>
+    <string name="act_refresh">刷新</string>
+    <string name="toast_refreshed">已刷新</string>
+    <string name="toast_copied_token">已复制 %1$s</string>
 
     <string name="dlg_rename">重命名</string>
     <string name="dlg_rename_group">重命名分组</string>
@@ -126,4 +129,30 @@
     <string name="accounts_remove_ok">移除</string>
     <string name="accounts_inactive_tip">模块未激活，无法获取个签列表</string>
     <string name="stop_refresh">停止</string>
+    <string name="ptr_cfg_title">刷新交互</string>
+    <string name="ptr_cfg_style">圆环配色风格</string>
+    <string name="ptr_cfg_style_google">Google 四色</string>
+    <string name="ptr_cfg_style_theme">主题色</string>
+    <string name="ptr_cfg_threshold">触发刷新阈值</string>
+    <string name="ptr_cfg_resistance">阻尼弹性系数</string>
+    <string name="ptr_cfg_follow">内容跟随方式</string>
+    <string name="ptr_cfg_follow_float">悬浮圆环</string>
+    <string name="ptr_cfg_follow_push">面板下移</string>
+    <string name="sign_likes_all">%1$d人觉得很赞</string>
+    <string name="sign_likes_more">等%1$d人觉得很赞</string>
+    <string name="sign_likes_one">觉得很赞</string>
+    <string name="sign_comment_count"> · 评%1$d</string>
+    <string name="fw_vector">Vector</string>
+    <string name="fw_lsposed">LSPosed / LSPosed衍生框架</string>
+    <string name="fw_edxposed">EdXposed</string>
+    <string name="fw_lspatch">LSPatch（Legacy Xposed兼容）</string>
+    <string name="fw_taichi">TaiChi / Exposed兼容框架</string>
+    <string name="fw_sandhook">SandHook Xposed兼容框架</string>
+    <string name="fw_unknown">Xposed API兼容框架（具体实现未识别）</string>
+    <string name="act_confirm">确定</string>
+    <string name="cd_add">添加</string>
+    <string name="snack_added_count">已添加 %1$d项</string>
+    <string name="snack_removed_count">已移出 %1$d项</string>
+    <string name="snack_moved_count">已移入 %1$d项</string>
+    <string name="snack_group_created">已新建分组「%1$s」</string>
 </resources>

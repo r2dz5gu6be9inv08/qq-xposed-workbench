@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QQ 工作台</string>
+    <string name="xposed_description">QQ 工作台 · 傳統 Xposed API 相容宿主</string>
+
+    <string name="cd_back">返回</string>
+    <string name="cd_select">多選</string>
+    <string name="cd_settings">設定</string>
+    <string name="cd_enter">進入</string>
+    <string name="cd_enter_group">進入分組</string>
+    <string name="cd_more">更多設定</string>
+
+    <string name="status_active">模組已啟用</string>
+    <string name="status_inactive">模組未啟用</string>
+    <string name="stat_installed">已安裝</string>
+    <string name="stat_enabled">已啟用</string>
+    <string name="stat_logs">日誌</string>
+    <string name="logs_recent">最近日誌</string>
+    <string name="logs_all">全部</string>
+    <string name="logs_empty">暫無日誌</string>
+    <string name="logs_title">日誌</string>
+    <string name="empty_plugins">暫無外掛\n點右下角 + 匯入外掛</string>
+    <string name="btn_new_group">新增分組</string>
+    <string name="btn_import_plugin">匯入外掛</string>
+
+    <string name="sel_count">已選 %1$d 項</string>
+    <string name="sel_all">全選</string>
+    <string name="sel_none">全不選</string>
+    <string name="sel_invert">反選</string>
+
+    <string name="act_rename">重新命名</string>
+    <string name="act_enable">啟用</string>
+    <string name="act_disable">停用</string>
+    <string name="act_move">移動</string>
+    <string name="act_delete">刪除</string>
+    <string name="act_move_group">移入分組</string>
+    <string name="act_remove_group">移出分組</string>
+    <string name="act_refetch">重新抓取</string>
+    <string name="act_save">儲存</string>
+    <string name="act_cancel">取消</string>
+    <string name="act_create">建立</string>
+    <string name="act_close">關閉</string>
+    <string name="act_undo">復原</string>
+    <string name="act_copy">複製</string>
+    <string name="act_refresh">重新整理</string>
+    <string name="toast_refreshed">已重新整理</string>
+    <string name="toast_copied_token">已複製 %1$s</string>
+
+    <string name="dlg_rename">重新命名</string>
+    <string name="dlg_rename_group">重新命名分組</string>
+    <string name="dlg_new_group">新增分組</string>
+    <string name="hint_group_name">分組名稱</string>
+    <string name="dlg_move_to">移動到</string>
+    <string name="move_to_root">根（移出分組）</string>
+
+    <string name="group_default">分組</string>
+    <string name="group_new_default">新分組</string>
+    <string name="group_plugin_count">%1$d 個外掛</string>
+    <string name="group_empty">這個分組還沒有外掛</string>
+    <string name="dlg_add_plugin">新增外掛</string>
+    <string name="dlg_delete_group">刪除分組</string>
+    <string name="msg_delete_group">刪除分組「%1$s」？組內外掛會回到主清單</string>
+
+    <string name="toast_no_group">暫無分組，先新增分組</string>
+    <string name="toast_pick_plugin">先選外掛</string>
+    <string name="toast_no_plugin_to_add">沒有可新增的外掛</string>
+    <string name="deleted_item">已刪除「%1$s」</string>
+    <string name="deleted_group">已刪除分組「%1$s」</string>
+    <string name="deleted_count">已刪除 %1$d 項</string>
+    <string name="deleted_plugins_count">已刪除 %1$d 個外掛</string>
+
+    <string name="import_read_fail">讀取失敗</string>
+    <string name="import_read_fail_msg">讀取失敗: %1$s</string>
+    <string name="import_not_plugin">不是 QXW 外掛</string>
+    <string name="import_meta_incomplete">外掛中繼資料不完整</string>
+    <string name="import_api_mismatch">API 版本不符: %1$s</string>
+    <string name="import_ok">已匯入 %1$s</string>
+    <string name="import_fail">匯入失敗: %1$s</string>
+
+    <string name="plugin_btn_run">執行</string>
+    <string name="plugin_disabled_toast">外掛已停用，多選後點「啟用」</string>
+    <string name="plugin_sent_toast">已傳送，QQ 執行時執行</string>
+    <string name="panel_no_config">此外掛未宣告設定</string>
+    <string name="panel_count">%1$d 筆</string>
+    <string name="panel_not_fetched">未抓取</string>
+    <string name="panel_subtitle">%1$s · API %2$s</string>
+
+    <string name="settings_title">設定</string>
+    <string name="settings_appearance">外觀</string>
+    <string name="settings_mode">深淺模式</string>
+    <string name="mode_system">跟隨系統</string>
+    <string name="mode_light">淺色</string>
+    <string name="mode_dark">深色</string>
+    <string name="settings_accent">主題色</string>
+    <string name="settings_custom_color">自訂顏色</string>
+    <string name="settings_apply_color">套用顏色</string>
+    <string name="settings_language">語言</string>
+    <string name="language_title">語言</string>
+    <string name="lang_system">跟隨系統</string>
+    <string name="settings_runtime">執行環境</string>
+    <string name="env_status">狀態：%1$s</string>
+    <string name="env_active">已啟用</string>
+    <string name="env_inactive">未啟用</string>
+    <string name="env_target">目標應用：%1$s</string>
+    <string name="env_framework">注入框架：%1$s</string>
+    <string name="env_framework_unknown">尚未偵測到注入</string>
+    <string name="env_framework_default">Xposed API 相容框架</string>
+    <string name="env_api">介面：Legacy Xposed API ≥82 · 外掛 API v%1$s</string>
+
+    <string name="sign_title">歷史個簽</string>
+    <string name="sign_title_uin">歷史個簽 · %1$s</string>
+    <string name="sign_sort_desc">時間 ↓</string>
+    <string name="sign_sort_asc">時間 ↑</string>
+    <string name="sign_count">共 %1$d 筆</string>
+    <string name="sign_no_data">暫無資料</string>
+    <string name="sign_copied">已複製</string>
+
+    <string name="accounts_hint_uin">輸入 QQ 號</string>
+    <string name="accounts_query">查詢</string>
+    <string name="accounts_saved">已儲存的 QQ</string>
+    <string name="accounts_empty">輸入 QQ 號，查詢對方的歷史個簽</string>
+    <string name="accounts_self">%1$s（我）</string>
+    <string name="accounts_count">%1$d 筆歷史個簽</string>
+    <string name="accounts_no_data">暫無資料 · 點查詢抓取</string>
+    <string name="accounts_bad_uin">QQ 號格式不對</string>
+    <string name="accounts_submitted">已提交抓取 %1$s</string>
+    <string name="accounts_remove_title">移除</string>
+    <string name="accounts_remove_msg">從清單移除 %1$s？（已抓到的資料保留）</string>
+    <string name="accounts_remove_ok">移除</string>
+    <string name="accounts_inactive_tip">模組未啟用，無法取得個簽清單</string>
+    <string name="stop_refresh">停止</string>
+    <string name="ptr_cfg_title">重新整理互動</string>
+    <string name="ptr_cfg_style">圓環配色風格</string>
+    <string name="ptr_cfg_style_google">Google 四色</string>
+    <string name="ptr_cfg_style_theme">主題色</string>
+    <string name="ptr_cfg_threshold">觸發重新整理門檻</string>
+    <string name="ptr_cfg_resistance">阻尼彈性係數</string>
+    <string name="ptr_cfg_follow">內容跟隨方式</string>
+    <string name="ptr_cfg_follow_float">懸浮圓環</string>
+    <string name="ptr_cfg_follow_push">面板下移</string>
+    <string name="sign_likes_all">%1$d人覺得很讚</string>
+    <string name="sign_likes_more">等%1$d人覺得很讚</string>
+    <string name="sign_likes_one">覺得很讚</string>
+    <string name="sign_comment_count"> · 評%1$d</string>
+    <string name="fw_vector">Vector</string>
+    <string name="fw_lsposed">LSPosed / LSPosed衍生框架</string>
+    <string name="fw_edxposed">EdXposed</string>
+    <string name="fw_lspatch">LSPatch（Legacy Xposed相容）</string>
+    <string name="fw_taichi">TaiChi / Exposed相容框架</string>
+    <string name="fw_sandhook">SandHook Xposed相容框架</string>
+    <string name="fw_unknown">Xposed API相容框架（具體實作未識別）</string>
+    <string name="act_confirm">確定</string>
+    <string name="cd_add">新增</string>
+    <string name="snack_added_count">已新增 %1$d項</string>
+    <string name="snack_removed_count">已移出 %1$d項</string>
+    <string name="snack_moved_count">已移入 %1$d項</string>
+    <string name="snack_group_created">已新增分組「%1$s」</string>
+</resources>

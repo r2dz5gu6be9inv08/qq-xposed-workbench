@@ -3,6 +3,7 @@ package com.operit.qqxposed.workbench;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -17,16 +18,14 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** 分组页：显示组内插件，支持拖动排序、多选（启用/停用/移出/删除）、添加插件、重命名、删组。 */
+/** 分组页：显示组内插件 + 子分组（可嵌套），支持拖动排序、多选（启用/停用/移出/删除）、添加（FAB 弹 picker）、子分组长按改名/删除。 */
 public class GroupActivity extends ThemedActivity {
 
     private String gid;
@@ -40,7 +39,7 @@ public class GroupActivity extends ThemedActivity {
 
     private TextView groupTitle, selCount, groupEmpty;
     private ImageView chooseBtn;
-    private View selectionBar;
+    private View selectionBar, fabAdd;
     private ReorderLayout groupList;
 
     @Override
@@ -55,6 +54,7 @@ public class GroupActivity extends ThemedActivity {
         groupEmpty = findViewById(R.id.groupEmpty);
         selectionBar = findViewById(R.id.selectionBar);
         groupList = findViewById(R.id.groupList);
+        fabAdd = findViewById(R.id.fabAdd);
 
         findViewById(R.id.backBtn).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { finish(); }
@@ -82,14 +82,8 @@ public class GroupActivity extends ThemedActivity {
         findViewById(R.id.selDelete).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { deleteSelected(); }
         });
-        findViewById(R.id.btnRename).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { renameGroup(); }
-        });
-        findViewById(R.id.btnAdd).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { addPlugins(); }
-        });
-        findViewById(R.id.btnDeleteGroup).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { deleteGroup(); }
+        fabAdd.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { addItems(); }
         });
 
         groupList.setOnOrderChangedListener(new ReorderLayout.OnOrderChangedListener() {
@@ -98,10 +92,10 @@ public class GroupActivity extends ThemedActivity {
                 JSONArray arr = new JSONArray();
                 for (int i = 0; i < groupList.getChildCount(); i++) {
                     Object tag = groupList.getChildAt(i).getTag();
-                    if (tag != null) arr.put(String.valueOf(tag).substring(2));
+                    if (tag != null) arr.put(String.valueOf(tag));
                 }
                 try {
-                    group.put("plugins", arr);
+                    group.put("items", arr);
                     WorkbenchData.save(GroupActivity.this, cfg);
                 } catch (Throwable ignored) {}
             }
@@ -116,8 +110,21 @@ public class GroupActivity extends ThemedActivity {
         reload();
     }
 
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != PluginImport.REQ_PICK || res != RESULT_OK || data == null || data.getData() == null) return;
+        String imported = PluginImport.importFromUri(this, data.getData());
+        reload();
+        // 导入成功 → 重新打开 picker，新插件已经在根级列表里，直接勾选添加
+        if (imported != null) addItems();
+    }
+
     private void reload() {
+        String[] ids = PluginStore.listIds(this);
         cfg = WorkbenchData.cfg(this);
+        WorkbenchData.normalize(cfg, ids);
+        WorkbenchData.save(this, cfg);
         JSONArray groups = WorkbenchData.groups(cfg);
         group = WorkbenchData.findGroup(groups, gid);
         if (group == null) { finish(); return; }
@@ -125,7 +132,6 @@ public class GroupActivity extends ThemedActivity {
         enabled.addAll(WorkbenchData.enabled(cfg));
         metas.clear();
         schemaCache.clear();
-        String[] ids = PluginStore.listIds(this);
         for (String id : ids) metas.put(id, PluginStore.meta(this, id));
 
         groupTitle.setText(group.optString("name", getString(R.string.group_default)));
@@ -135,32 +141,96 @@ public class GroupActivity extends ThemedActivity {
 
     private Set<String> allKeys() {
         Set<String> s = new LinkedHashSet<String>();
-        JSONArray ps = WorkbenchData.groupPlugins(group);
+        JSONArray ps = WorkbenchData.groupItems(group);
         for (int i = 0; i < ps.length(); i++) {
-            String id = ps.optString(i, "");
-            if (!id.isEmpty()) s.add(id);
+            String e = ps.optString(i, "");
+            if (e.startsWith("p:") || e.startsWith("g:")) s.add(e);
         }
         return s;
     }
 
     private void buildList() {
         groupList.removeAllViews();
-        JSONArray ps = WorkbenchData.groupPlugins(group);
+        JSONArray ps = WorkbenchData.groupItems(group);
         int shown = 0;
+        JSONArray groups = WorkbenchData.groups(cfg);
         for (int i = 0; i < ps.length(); i++) {
-            String id = ps.optString(i, "");
-            PluginStore.Meta m = metas.get(id);
-            if (m == null) continue;
-            groupList.addView(buildRow(id, m));
-            shown++;
+            String e = ps.optString(i, "");
+            if (e.startsWith("p:")) {
+                String id = e.substring(2);
+                PluginStore.Meta m = metas.get(id);
+                if (m == null) continue;
+                groupList.addView(buildRow(id, m));
+                shown++;
+            } else if (e.startsWith("g:")) {
+                JSONObject g = WorkbenchData.findGroup(groups, e.substring(2));
+                if (g == null) continue;
+                groupList.addView(buildSubGroupRow(g));
+                shown++;
+            }
         }
         if (groupList.getChildCount() > 0) {
             View last = groupList.getChildAt(groupList.getChildCount() - 1);
             View pd = last.findViewById(R.id.pluginDivider);
             if (pd != null) pd.setVisibility(View.GONE);
+            View gd = last.findViewById(R.id.groupDivider);
+            if (gd != null) gd.setVisibility(View.GONE);
         }
         groupList.setVisibility(shown == 0 ? View.GONE : View.VISIBLE);
         groupEmpty.setVisibility(shown == 0 ? View.VISIBLE : View.GONE);
+    }
+
+    /** 子分组行：点进去下一层分组；长按改名 / 移出 / 删除（与主列表分组行一致）。 */
+    private View buildSubGroupRow(final JSONObject g) {
+        final String sgid = g.optString("id");
+        LayoutInflater inf = LayoutInflater.from(this);
+        final View row = inf.inflate(R.layout.item_group, groupList, false);
+        row.setTag("g:" + sgid);
+
+        ThemeManager.Palette pal = ThemeManager.palette(this);
+        ThemeTint.avatar((ImageView) row.findViewById(R.id.groupIcon), R.drawable.ic_group_24, pal);
+        TextView handle = row.findViewById(R.id.groupHandle);
+        TextView name = row.findViewById(R.id.groupName);
+        TextView desc = row.findViewById(R.id.groupDesc);
+        View arrow = row.findViewById(R.id.groupArrow);
+        TextView check = row.findViewById(R.id.groupCheck);
+
+        name.setText(g.optString("name", getString(R.string.group_default)));
+        desc.setText(getString(R.string.group_plugin_count, WorkbenchData.groupPluginIds(g).size()));
+
+        if (selectionMode) {
+            arrow.setVisibility(View.GONE);
+            check.setVisibility(View.VISIBLE);
+            check.setText(selected.contains("g:" + sgid) ? "✓" : "○");
+        }
+
+        ThemeTint.apply(row, pal);
+        groupList.attachHandle(handle, row);
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (selectionMode) { toggleSelect("g:" + sgid); return; }
+                Intent i = new Intent(GroupActivity.this, GroupActivity.class);
+                i.putExtra("gid", sgid);
+                startActivity(i);
+            }
+        });
+        row.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) {
+                if (selectionMode) { toggleSelect("g:" + sgid); return true; }
+                ActionSheet.show(GroupActivity.this, g.optString("name", getString(R.string.group_default)),
+                        ActionSheet.Item.of(getString(R.string.act_rename), new Runnable() {
+                            @Override public void run() { renameGroup(sgid, g.optString("name", "")); }
+                        }),
+                        ActionSheet.Item.of(getString(R.string.act_remove_group), new Runnable() {
+                            @Override public void run() { removeKeyFromGroup("g:" + sgid); }
+                        }),
+                        ActionSheet.Item.danger(getString(R.string.act_delete), new Runnable() {
+                            @Override public void run() { confirmDeleteGroup(sgid); }
+                        }));
+                return true;
+            }
+        });
+        return row;
     }
 
     private View buildRow(final String id, final PluginStore.Meta m) {
@@ -170,7 +240,12 @@ public class GroupActivity extends ThemedActivity {
         ThemeManager.Palette pal = ThemeManager.palette(this);
         row.setBackground(ThemeTint.rowBackground(this, pal));
 
+        JSONObject schema = schemaOf(id);
         String label0 = WorkbenchData.customName(cfg, id);
+        if (label0 == null || label0.isEmpty()) {
+            // 面板 schema 的 title 支持多语言对象 → 名字随设置里的语言切换
+            label0 = PanelI18n.pick(schema, "title", null);
+        }
         if (label0 == null || label0.isEmpty()) {
             label0 = (m.label != null && !m.label.isEmpty()) ? m.label : id;
         }
@@ -196,7 +271,6 @@ public class GroupActivity extends ThemedActivity {
         desc.setVisibility(View.GONE);
 
         final SharedPreferences p = SharePrefs.of(this, "plugin_" + id);
-        JSONObject schema = schemaOf(id);
         String quickType = "switch";
         JSONObject qItem = null;
         if (schema != null) {
@@ -224,12 +298,12 @@ public class GroupActivity extends ThemedActivity {
             btn.setVisibility(View.GONE);
             opt.setVisibility(View.GONE);
             check.setVisibility(View.VISIBLE);
-            check.setText(selected.contains(id) ? "✓" : "○");
+            check.setText(selected.contains("p:" + id) ? "✓" : "○");
         } else if ("button".equals(quickType) && qItem != null) {
             sw.setVisibility(View.GONE);
             btn.setVisibility(View.VISIBLE);
             final String k = qItem.optString("key", "quick");
-            btn.setText(qItem.optString("label", getString(R.string.plugin_btn_run)));
+            btn.setText(PanelI18n.pick(qItem, "label", getString(R.string.plugin_btn_run)));
             btn.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     PluginPanelDialog.trigger(v, p, id, k);
@@ -241,23 +315,26 @@ public class GroupActivity extends ThemedActivity {
             final JSONObject it = qItem;
             final JSONArray opts = it.optJSONArray("options");
             final String k = it.optString("key", "quick");
-            final String def = it.optString("default", "");
-            opt.setText(p.getString(k, def));
+            // options 支持 {"value":..,"label":{语言表}}：values 存 prefs，labels 只用于显示
+            final List<String> optVals = new ArrayList<String>();
+            final List<String> optLabs = new ArrayList<String>();
+            PanelI18n.parseOptions(opts, optVals, optLabs);
+            final String def = PanelI18n.resolve(it.opt("default"),
+                    optVals.isEmpty() ? "" : optVals.get(0));
+            opt.setText(PanelI18n.labelOf(p.getString(k, def), optVals, optLabs));
             opt.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    if (opts == null) return;
-                    final List<String> list = new ArrayList<String>();
-                    for (int i = 0; i < opts.length(); i++) list.add(opts.optString(i));
+                    if (optVals.isEmpty()) return;
                     final String cur = p.getString(k, def);
-                    int idx = list.indexOf(cur);
+                    int idx = optVals.indexOf(cur);
                     if (idx < 0) idx = 0;
                     new AlertDialog.Builder(GroupActivity.this)
-                            .setTitle(it.optString("label", k))
-                            .setSingleChoiceItems(list.toArray(new String[0]), idx,
+                            .setTitle(PanelI18n.pick(it, "label", k))
+                            .setSingleChoiceItems(optLabs.toArray(new String[0]), idx,
                                     new DialogInterface.OnClickListener() {
                                         @Override public void onClick(DialogInterface d, int which) {
-                                            p.edit().putString(k, list.get(which)).apply();
-                                            opt.setText(list.get(which));
+                                            p.edit().putString(k, optVals.get(which)).apply();
+                                            opt.setText(optLabs.get(which));
                                             d.dismiss();
                                         }
                                     }).show();
@@ -309,7 +386,7 @@ public class GroupActivity extends ThemedActivity {
         groupList.attachHandle(handle, row);
         row.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                if (selectionMode) { toggleSelect(id); return; }
+                if (selectionMode) { toggleSelect("p:" + id); return; }
                 PluginPanelDialog.show(GroupActivity.this, id, new Runnable() {
                     @Override public void run() { reload(); }
                 });
@@ -317,13 +394,13 @@ public class GroupActivity extends ThemedActivity {
         });
         row.setOnLongClickListener(new View.OnLongClickListener() {
             @Override public boolean onLongClick(View v) {
-                if (selectionMode) { toggleSelect(id); return true; }
+                if (selectionMode) { toggleSelect("p:" + id); return true; }
                 ActionSheet.show(GroupActivity.this, label,
                         ActionSheet.Item.of(getString(R.string.act_rename), new Runnable() {
                             @Override public void run() { renamePlugin(id, label); }
                         }),
                         ActionSheet.Item.of(getString(R.string.act_remove_group), new Runnable() {
-                            @Override public void run() { removeFromGroup(id); }
+                            @Override public void run() { removeKeyFromGroup("p:" + id); }
                         }),
                         ActionSheet.Item.danger(getString(R.string.act_delete), new Runnable() {
                             @Override public void run() { confirmDeletePlugin(id); }
@@ -375,9 +452,9 @@ public class GroupActivity extends ThemedActivity {
         refreshSelectionUi();
     }
 
-    private void toggleSelect(String id) {
-        if (selected.contains(id)) selected.remove(id);
-        else selected.add(id);
+    private void toggleSelect(String key) {
+        if (selected.contains(key)) selected.remove(key);
+        else selected.add(key);
         refreshSelectionUi();
     }
 
@@ -397,9 +474,21 @@ public class GroupActivity extends ThemedActivity {
         boolean allSelected = !keys.isEmpty() && selected.containsAll(keys);
         ((TextView) findViewById(R.id.selAll)).setText(allSelected ? R.string.sel_none : R.string.sel_all);
         groupList.setDragEnabled(!selectionMode);
+
+        int nPlugin = 0;
+        for (String k : selected) if (k.startsWith("p:")) nPlugin++;
+        boolean hasPlugin = nPlugin > 0;
+        findViewById(R.id.selEnable).setVisibility(hasPlugin ? View.VISIBLE : View.GONE);
+        findViewById(R.id.selDisable).setVisibility(hasPlugin ? View.VISIBLE : View.GONE);
+
         View del = findViewById(R.id.selDelete);
         del.setEnabled(!selected.isEmpty());
         del.setAlpha(selected.isEmpty() ? 0.4f : 1f);
+        View rem = findViewById(R.id.selRemove);
+        rem.setEnabled(!selected.isEmpty());
+        rem.setAlpha(selected.isEmpty() ? 0.4f : 1f);
+
+        if (fabAdd != null) fabAdd.setVisibility(selectionMode ? View.GONE : View.VISIBLE);
     }
 
     private void renamePlugin(final String id, final String curLabel) {
@@ -420,10 +509,39 @@ public class GroupActivity extends ThemedActivity {
         ThemeTint.tintDialog(dlg, this);
     }
 
+    private void renameGroup(final String targetGid, final String curName) {
+        final EditText et = new EditText(this);
+        et.setText(curName);
+        AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle(R.string.dlg_rename)
+                .setView(et)
+                .setPositiveButton(R.string.act_save, new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        JSONObject c = WorkbenchData.cfg(GroupActivity.this);
+                        JSONObject gg = WorkbenchData.findGroup(WorkbenchData.groups(c), targetGid);
+                        if (gg != null) {
+                            String name = et.getText().toString().trim();
+                            if (name.isEmpty()) name = getString(R.string.group_default);
+                            try { gg.put("name", name); } catch (Throwable ignored) {}
+                            WorkbenchData.save(GroupActivity.this, c);
+                        }
+                        reload();
+                    }
+                })
+                .setNegativeButton(R.string.act_cancel, null).show();
+        ThemeTint.tintDialog(dlg, this);
+    }
+
     private void confirmDeletePlugin(final String id) {
         selected.clear();
-        selected.add(id);
+        selected.add("p:" + id);
         deleteSelected(); // 自带确认框，不再弹两次
+    }
+
+    private void confirmDeleteGroup(final String sgid) {
+        selected.clear();
+        selected.add("g:" + sgid);
+        deleteSelected();
     }
 
     private void toggleSelectAll() {
@@ -437,18 +555,35 @@ public class GroupActivity extends ThemedActivity {
         refreshSelectionUi();
     }
 
-    /** 长按插件 → 移出分组：回到主列表（根级）。 */
-    private void removeFromGroup(String id) {
+    /** 把一条（p: / g:）从本组 items 移出，回到根级（主列表）。 */
+    private void removeKeyFromGroup(String key) {
         cfg = WorkbenchData.cfg(this);
         group = WorkbenchData.findGroup(WorkbenchData.groups(cfg), gid);
         if (group == null) return;
-        JSONArray ps = WorkbenchData.groupPlugins(group);
+        final String snapshot = cfg.toString();
+        JSONArray ps = WorkbenchData.groupItems(group);
         for (int i = ps.length() - 1; i >= 0; i--) {
-            if (id.equals(ps.optString(i, ""))) ps.remove(i);
+            if (key.equals(ps.optString(i, ""))) ps.remove(i);
         }
-        WorkbenchData.root(cfg).put("p:" + id);
+        WorkbenchData.root(cfg).put(key);
         WorkbenchData.save(this, cfg);
         reload();
+        showUndoSnack(getString(R.string.snack_removed_count, 1), snapshot);
+    }
+
+    /** 轻提示 + 撤销：恢复 cfg 快照并刷新。 */
+    private void showUndoSnack(String message, final String snapshot) {
+        Snack.show(this, message, getString(R.string.act_undo), new Runnable() {
+            @Override public void run() {
+                try {
+                    cfg = new JSONObject(snapshot);
+                } catch (Throwable t) {
+                    cfg = WorkbenchData.cfg(GroupActivity.this);
+                }
+                WorkbenchData.save(GroupActivity.this, cfg);
+                reload();
+            }
+        });
     }
 
     private void invertSelection() {
@@ -461,7 +596,9 @@ public class GroupActivity extends ThemedActivity {
 
     private void setSelectedEnabled(boolean on) {
         List<String> en = WorkbenchData.enabled(cfg);
-        for (String id : selected) {
+        for (String key : selected) {
+            if (!key.startsWith("p:")) continue;
+            String id = key.substring(2);
             if (on) { if (!en.contains(id)) en.add(id); }
             else en.remove(id);
         }
@@ -472,15 +609,21 @@ public class GroupActivity extends ThemedActivity {
 
     private void removeSelectedFromGroup() {
         if (selected.isEmpty()) return;
-        JSONArray ps = WorkbenchData.groupPlugins(group);
+        cfg = WorkbenchData.cfg(this);
+        group = WorkbenchData.findGroup(WorkbenchData.groups(cfg), gid);
+        if (group == null) { finish(); return; }
+        final String snapshot = cfg.toString();
+        final int count = selected.size();
+        JSONArray ps = WorkbenchData.groupItems(group);
+        JSONArray root = WorkbenchData.root(cfg);
         for (int i = ps.length() - 1; i >= 0; i--) {
             if (selected.contains(ps.optString(i, ""))) ps.remove(i);
         }
-        JSONArray root = WorkbenchData.root(cfg);
-        for (String id : selected) root.put("p:" + id);
+        for (String key : selected) root.put(key);
         WorkbenchData.save(this, cfg);
         exitSelection();
         reload();
+        showUndoSnack(getString(R.string.snack_removed_count, count), snapshot);
     }
 
     private void deleteSelected() {
@@ -491,20 +634,30 @@ public class GroupActivity extends ThemedActivity {
         Undo.prepare();
         final String snapshot = cfg.toString();
         int count = selected.size();
-        JSONArray ps = WorkbenchData.groupPlugins(group);
+        JSONArray ps = WorkbenchData.groupItems(group);
+        JSONArray groups = WorkbenchData.groups(cfg);
+        JSONArray root = WorkbenchData.root(cfg);
         List<String> en = WorkbenchData.enabled(cfg);
-        for (String id : new ArrayList<String>(selected)) {
-            Undo.trashPlugin(this, id);
-            en.remove(id);
-            for (int i = ps.length() - 1; i >= 0; i--) {
-                if (id.equals(ps.optString(i, ""))) ps.remove(i);
+        for (String key : new ArrayList<String>(selected)) {
+            if (key.startsWith("p:")) {
+                String id = key.substring(2);
+                Undo.trashPlugin(this, id);
+                en.remove(id);
+                for (int i = ps.length() - 1; i >= 0; i--) {
+                    if (key.equals(ps.optString(i, ""))) ps.remove(i);
+                }
+                for (int i = root.length() - 1; i >= 0; i--) {
+                    if (key.equals(root.optString(i, ""))) root.remove(i);
+                }
+                JSONObject names = cfg.optJSONObject("names");
+                if (names != null) names.remove(id);
+            } else if (key.startsWith("g:")) {
+                String sgid = key.substring(2);
+                for (int i = ps.length() - 1; i >= 0; i--) {
+                    if (key.equals(ps.optString(i, ""))) ps.remove(i);
+                }
+                deleteGroupInternal(groups, sgid);
             }
-            JSONArray root = WorkbenchData.root(cfg);
-            for (int i = root.length() - 1; i >= 0; i--) {
-                if (("p:" + id).equals(root.optString(i, ""))) root.remove(i);
-            }
-            JSONObject names = cfg.optJSONObject("names");
-            if (names != null) names.remove(id);
         }
         WorkbenchData.setEnabled(cfg, en);
         WorkbenchData.save(this, cfg);
@@ -525,85 +678,62 @@ public class GroupActivity extends ThemedActivity {
         Undo.scheduleCommit(5000);
     }
 
-    private void addPlugins() {
-        JSONArray groups = WorkbenchData.groups(cfg);
-        JSONArray inGroup = WorkbenchData.groupPlugins(group);
-        final List<String> candidates = new ArrayList<String>();
-        final List<String> labels = new ArrayList<String>();
-        for (String id : PluginStore.listIds(this)) {
-            boolean present = false;
-            for (int i = 0; i < inGroup.length(); i++) if (id.equals(inGroup.optString(i))) present = true;
-            if (present) continue;
-            candidates.add(id);
-            PluginStore.Meta m = metas.get(id);
-            String l = WorkbenchData.customName(cfg, id);
-            if (l == null) l = (m != null && m.label != null && !m.label.isEmpty()) ? m.label : id;
-            labels.add(l + "  (" + id + ")");
+    private static void deleteGroupInternal(JSONArray groups, String sgid) {
+        for (int i = groups.length() - 1; i >= 0; i--) {
+            JSONObject gg = groups.optJSONObject(i);
+            if (gg != null && sgid.equals(gg.optString("id"))) groups.remove(i);
         }
-        if (candidates.isEmpty()) { toast(getString(R.string.toast_no_plugin_to_add)); return; }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.dlg_add_plugin)
-                .setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() {
-                    @Override public void onClick(DialogInterface d, int which) {
-                        String id = candidates.get(which);
+    }
+
+    // ------------------------------------------------------------ add (FAB → picker)
+
+    private void addItems() {
+        cfg = WorkbenchData.cfg(this);
+        if (WorkbenchData.findGroup(WorkbenchData.groups(cfg), gid) == null) { finish(); return; }
+        GroupPickerDialog.showAdd(this, getString(R.string.dlg_add_plugin), gid,
+                new GroupPickerDialog.OnPick() {
+                    @Override public void onPick(List<String> keys) {
+                        if (keys == null || keys.isEmpty()) return;
+                        cfg = WorkbenchData.cfg(GroupActivity.this);
+                        JSONObject g = WorkbenchData.findGroup(WorkbenchData.groups(cfg), gid);
+                        if (g == null) { finish(); return; }
+                        final String snapshot = cfg.toString();
+                        JSONArray allGroups = WorkbenchData.groups(cfg);
                         JSONArray root = WorkbenchData.root(cfg);
-                        for (int i = root.length() - 1; i >= 0; i--) {
-                            if (("p:" + id).equals(root.optString(i, ""))) root.remove(i);
-                        }
-                        JSONArray gs = WorkbenchData.groups(cfg);
-                        for (int gi = 0; gi < gs.length(); gi++) {
-                            JSONObject gg = gs.optJSONObject(gi);
-                            if (gg == null) continue;
-                            JSONArray gp = WorkbenchData.groupPlugins(gg);
-                            for (int i = gp.length() - 1; i >= 0; i--) {
-                                if (id.equals(gp.optString(i, ""))) gp.remove(i);
+                        JSONArray its = WorkbenchData.groupItems(g);
+                        int added = 0;
+                        for (String key : keys) {
+                            // 防环：如果本组 gid 是候选分组 cg 的子孙（或相同），把 cg 加进来会成环 → 跳过
+                            if (key.startsWith("g:")) {
+                                String cg = key.substring(2);
+                                if (WorkbenchData.isSelfOrDescendant(cfg, gid, cg)) continue;
                             }
+                            removeKeyFromAllContainers(root, allGroups, key);
+                            its.put(key);
+                            added++;
                         }
-                        WorkbenchData.groupPlugins(group).put(id);
                         WorkbenchData.save(GroupActivity.this, cfg);
                         reload();
+                        if (added > 0) showUndoSnack(getString(R.string.snack_added_count, added), snapshot);
                     }
-                }).show();
+                },
+                new GroupPickerDialog.OnImport() {
+                    @Override public void onImport() { PluginImport.start(GroupActivity.this); }
+                });
     }
 
-    private void renameGroup() {
-        final EditText et = new EditText(this);
-        et.setText(group.optString("name", ""));
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.dlg_rename)
-                .setView(et)
-                .setPositiveButton(R.string.act_save, new DialogInterface.OnClickListener() {
-                    @Override public void onClick(DialogInterface d, int w) {
-                        String name = et.getText().toString().trim();
-                        if (name.isEmpty()) name = getString(R.string.group_default);
-                        try { group.put("name", name); } catch (Throwable ignored) {}
-                        WorkbenchData.save(GroupActivity.this, cfg);
-                        reload();
-                    }
-                })
-                .setNegativeButton(R.string.act_cancel, null).show();
-    }
-
-    private void deleteGroup() {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.dlg_delete_group)
-                .setMessage(getString(R.string.msg_delete_group, group.optString("name", "")))
-                .setPositiveButton(R.string.act_delete, new DialogInterface.OnClickListener() {
-                    @Override public void onClick(DialogInterface d, int w) {
-                        JSONArray groups = WorkbenchData.groups(cfg);
-                        for (int i = groups.length() - 1; i >= 0; i--) {
-                            JSONObject gg = groups.optJSONObject(i);
-                            if (gg != null && gid.equals(gg.optString("id"))) groups.remove(i);
-                        }
-                        JSONArray root = WorkbenchData.root(cfg);
-                        for (int i = root.length() - 1; i >= 0; i--) {
-                            if (("g:" + gid).equals(root.optString(i, ""))) root.remove(i);
-                        }
-                        WorkbenchData.save(GroupActivity.this, cfg);
-                        finish();
-                    }
-                })
-                .setNegativeButton(R.string.act_cancel, null).show();
+    private static void removeKeyFromAllContainers(JSONArray root, JSONArray groups, String key) {
+        for (int i = root.length() - 1; i >= 0; i--) {
+            if (key.equals(root.optString(i, ""))) root.remove(i);
+        }
+        for (int gi = 0; gi < groups.length(); gi++) {
+            JSONObject g = groups.optJSONObject(gi);
+            if (g == null) continue;
+            JSONArray its = WorkbenchData.groupItems(g);
+            for (int i = its.length() - 1; i >= 0; i--) {
+                if (key.equals(its.optString(i, ""))) its.remove(i);
+            }
+        }
     }
 
     private void toast(String msg) {

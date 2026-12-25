@@ -77,6 +77,11 @@ public final class MsgDisplayPlugin implements QqPlugin {
     private volatile boolean attachLogged;
     private volatile boolean failLogged;
 
+    // 尾注当前锚定的 view id（按根布局记）：同一 id 不重复 applyTo，避免高频重排
+    private final java.util.WeakHashMap<View, Integer> mAnchorIds = new java.util.WeakHashMap<View, Integer>();
+    // 已挂过 OnLayoutChangeListener 的根布局（去重，同一个 rootView 只挂一次）
+    private final java.util.WeakHashMap<View, Boolean> mLayoutHooked = new java.util.WeakHashMap<View, Boolean>();
+
     // 配置缓存
     private volatile Cfg cfg;
     private volatile long cfgAt;
@@ -245,6 +250,12 @@ public final class MsgDisplayPlugin implements QqPlugin {
         layout.setVisibility(View.VISIBLE);
         tv.setVisibility(View.VISIBLE);
 
+        // 锚点跟随：表情回应等尾随组件出现/消失时，把尾注挪到它们下面，避免叠在同一行
+        try {
+            ensureBottomAnchorLater(rootView);
+        } catch (Throwable ignored) {
+        }
+
         if (!attachLogged) {
             attachLogged = true;
             ctx.log("tail attached: root=" + rootView.getClass().getSimpleName()
@@ -319,14 +330,14 @@ public final class MsgDisplayPlugin implements QqPlugin {
         rootView.addView(layout);
         if (isCl) {
             try {
-                applyConstraints(rootView, rec);
+                applyConstraints(rootView, rec, View.NO_ID);
             } catch (Throwable t) {
                 if (!failLogged) {
                     failLogged = true;
                     ctx.log("applyConstraints err: " + t);
                 }
             }
-            applyConstraintsWhenMeasured(rootView, rec);
+            applyConstraintsWhenMeasured(rootView);
         } else if (!attachLogged) {
             attachLogged = true;
             ctx.log("tail attached (non-constraint): root=" + rootView.getClass().getSimpleName());
@@ -397,8 +408,16 @@ public final class MsgDisplayPlugin implements QqPlugin {
         return -1;
     }
 
-    /** 参考 QAuxv：ID_ADD_LAYOUT 贴到消息内容块下方，左右跟随昵称/自己的对齐方式。 */
-    private void applyConstraints(ViewGroup rootView, Object rec) throws Exception {
+    /**
+     * 参考 QAuxv：ID_ADD_LAYOUT 贴在消息内容块下方，左右跟随昵称/自己的对齐方式。
+     *
+     * topAnchorId：尾注 TOP 要挂在哪个兄弟的 BOTTOM 上。
+     *  - View.NO_ID → 等同历史行为，直接挂气泡（pickAnchor 选出的内容块）下方；
+     *  - 其它 → 挂到「底部最靠下的可见兄弟」下方（见 ensureBottomAnchor），
+     *    避开表情回应（msgtail 容器）与尾注叠在同一行的问题。
+     * 左右对齐始终跟随气泡（idMsg），不跟随下方兄弟，位置不变。
+     */
+    private void applyConstraints(ViewGroup rootView, Object rec, int topAnchorId) throws Exception {
         Class<?> csCls = Class.forName(CLS_CS, false, cl);
         Class<?> clCls = Class.forName(CLS_CL, false, cl);
         Object cs = csCls.getDeclaredConstructor().newInstance();
@@ -407,6 +426,7 @@ public final class MsgDisplayPlugin implements QqPlugin {
         int anchor = pickAnchor(rootView);
         if (anchor < 0) return;
         int idMsg = rootView.getChildAt(anchor).getId();
+        int idTop = topAnchorId == View.NO_ID ? idMsg : topAnchorId;
 
         int TOP = csCls.getField("TOP").getInt(null);
         int BOTTOM = csCls.getField("BOTTOM").getInt(null);
@@ -416,7 +436,7 @@ public final class MsgDisplayPlugin implements QqPlugin {
         int END = csCls.getField("END").getInt(null);
 
         Method connect = csCls.getMethod("connect", int.class, int.class, int.class, int.class, int.class);
-        connect.invoke(cs, ID_ADD_LAYOUT, TOP, idMsg, BOTTOM, 0);
+        connect.invoke(cs, ID_ADD_LAYOUT, TOP, idTop, BOTTOM, 0);
 
         int chatType = asInt(invoke(rec, mGetChatType));
         int msgType = asInt(invoke(rec, mGetMsgType));
@@ -443,7 +463,7 @@ public final class MsgDisplayPlugin implements QqPlugin {
     }
 
     /** 首次布局完成后重算一次锚点（此时各子 View 已有真实宽高，表情消息才能选对）。 */
-    private void applyConstraintsWhenMeasured(final ViewGroup rootView, final Object rec) {
+    private void applyConstraintsWhenMeasured(final ViewGroup rootView) {
         try {
             final android.view.ViewTreeObserver vto = rootView.getViewTreeObserver();
             vto.addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
@@ -453,7 +473,7 @@ public final class MsgDisplayPlugin implements QqPlugin {
                     rootView.post(new Runnable() {
                         @Override public void run() {
                             try {
-                                applyConstraints(rootView, rec);
+                                ensureBottomAnchor(rootView);
                             } catch (Throwable t) {
                                 if (!failLogged) {
                                     failLogged = true;
@@ -466,6 +486,93 @@ public final class MsgDisplayPlugin implements QqPlugin {
             });
         } catch (Throwable ignored) {
         }
+    }
+
+    // ---------------------------------------------------------------------
+    // 锚点跟随（修「尾注与表情回应重叠」）
+    // ---------------------------------------------------------------------
+
+    /**
+     * 已经量过尺寸的根布局 → 直接校准锚点；未量过的先不动（等 OnGlobalLayout 回调）。
+     * 之后每次 layout 变化（表情回应增删/收起/展开）都会再校准一次。
+     */
+    private void ensureBottomAnchorLater(final ViewGroup rootView) {
+        try {
+            if (rootView.getWidth() > 0 && rootView.getHeight() > 0) {
+                ensureBottomAnchor(rootView);
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            if (!mLayoutHooked.containsKey(rootView)) {
+                mLayoutHooked.put(rootView, Boolean.TRUE);
+                rootView.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                    @Override public void onLayoutChange(View v, int l, int t, int r, int b,
+                                                         int ol, int ot, int or, int ob) {
+                        try {
+                            ensureBottomAnchor(rootView);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                });
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 把尾注锚到「底部最靠下的可见兄弟」的 BOTTOM 下；与当前锚点相同则不动。 */
+    private void ensureBottomAnchor(ViewGroup rootView) {
+        if (rootView.getWidth() <= 0 || rootView.getHeight() <= 0) return;
+        View layout = rootView.findViewById(ID_ADD_LAYOUT);
+        if (layout == null || layout.getVisibility() != View.VISIBLE) return;
+        View tv = layout.findViewById(ID_ADD_TEXTVIEW);
+        Object rec = tv == null ? null : tv.getTag();
+        if (rec == null) return;
+
+        int bestIdx = pickBottomAnchor(rootView);
+        if (bestIdx < 0) return;
+        View anchorView = rootView.getChildAt(bestIdx);
+        if (anchorView == null) return;
+        int aid = anchorView.getId();
+        if (aid == View.NO_ID) {
+            aid = View.generateViewId();
+            anchorView.setId(aid);
+        }
+        Integer cur = mAnchorIds.get(rootView);
+        if (cur != null && cur.intValue() == aid) return;
+        try {
+            ctx.log("anchor -> " + anchorView.getClass().getSimpleName()
+                    + " id=" + Integer.toHexString(aid) + " bottom=" + anchorView.getBottom());
+            applyConstraints(rootView, rec, aid);
+            mAnchorIds.put(rootView, aid);
+        } catch (Throwable t) {
+            if (!failLogged) {
+                failLogged = true;
+                ctx.log("ensureBottomAnchor apply err: " + t);
+            }
+        }
+    }
+
+    /**
+     * 底部最靠下的可见兄弟（排除尾注自己）。
+     * 表情回应 / msgTail 容器都在气泡下方，谁在最下面就锚谁，尾注总在它们之下。
+     */
+    private int pickBottomAnchor(ViewGroup rootView) {
+        int n = rootView.getChildCount();
+        int best = -1;
+        int bestBottom = -1;
+        for (int i = 0; i < n; i++) {
+            View ch = rootView.getChildAt(i);
+            if (ch == null || ch.getId() == ID_ADD_LAYOUT) continue;
+            if (ch.getVisibility() != View.VISIBLE) continue;
+            if (ch.getHeight() <= 0) continue;
+            int bottom = ch.getBottom();
+            if (bottom > bestBottom) {
+                bestBottom = bottom;
+                best = i;
+            }
+        }
+        return best;
     }
 
     private void showDetail(final Context context, final Object rec) {

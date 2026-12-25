@@ -4,8 +4,8 @@ package com.operit.qqxposed.api;
 public final class Api {
     private Api() {}
 
-    /** 当前壳提供的 API 版本。只增不删：v2 加入统一 hook 契约（HookParam/Hook）。 */
-    public static final String VERSION = "2";
+    /** 当前壳提供的 API 版本。只增不删：v2 加入统一 hook 契约（HookParam/Hook）；v3 加入面板 checklist 控件。 */
+    public static final String VERSION = "3";
 
     /**
      * 插件声明的 api 版本是否被当前壳兼容。

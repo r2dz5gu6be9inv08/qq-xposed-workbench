@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">QQ Workbench</string>
-    <string name="xposed_description">QQ Workbench · host de Legacy Xposed API</string>
+    <string name="app_name">QQ Taller</string>
+    <string name="xposed_description">QQ Taller · host de Legacy Xposed API</string>
     <string name="cd_back">Atrás</string>
     <string name="cd_select">Seleccionar</string>
     <string name="cd_settings">Ajustes</string>
@@ -16,7 +16,7 @@
     <string name="logs_all">Todo</string>
     <string name="logs_empty">Aún no hay registros</string>
     <string name="logs_title">Registros</string>
-    <string name="empty_plugins">Sin plugins\nPulsa «Importar plugin» abajo para empezar</string>
+    <string name="empty_plugins">Sin plugins\nPulsa + abajo a la derecha para importar</string>
     <string name="btn_new_group">Nuevo grupo</string>
     <string name="btn_import_plugin">Importar plugin</string>
     <string name="sel_count">%1$d seleccionados</string>
@@ -37,6 +37,9 @@
     <string name="act_close">Cerrar</string>
     <string name="act_undo">Deshacer</string>
     <string name="act_copy">Copiar</string>
+    <string name="act_refresh">Actualizar</string>
+    <string name="toast_refreshed">Actualizado</string>
+    <string name="toast_copied_token">Copiado: %1$s</string>
     <string name="dlg_rename">Renombrar</string>
     <string name="dlg_rename_group">Renombrar grupo</string>
     <string name="dlg_new_group">Nuevo grupo</string>
@@ -112,4 +115,32 @@
     <string name="accounts_remove_msg">¿Quitar %1$s de la lista? (Los datos obtenidos se conservan)</string>
     <string name="accounts_remove_ok">Quitar</string>
     <string name="stop_refresh">Detener</string>
+    <string name="cd_more">Más ajustes</string>
+    <string name="accounts_inactive_tip">Módulo inactivo: no se puede obtener la lista</string>
+    <string name="ptr_cfg_title">Deslizar para actualizar</string>
+    <string name="ptr_cfg_style">Estilo de color del anillo</string>
+    <string name="ptr_cfg_style_google">Colores de Google</string>
+    <string name="ptr_cfg_style_theme">Color del tema</string>
+    <string name="ptr_cfg_threshold">Umbral de actualización</string>
+    <string name="ptr_cfg_resistance">Factor de amortiguación</string>
+    <string name="ptr_cfg_follow">Modo de seguimiento del contenido</string>
+    <string name="ptr_cfg_follow_float">Anillo flotante</string>
+    <string name="ptr_cfg_follow_push">Desplazar hacia abajo</string>
+    <string name="sign_likes_all">A %1$d personas les gusta</string>
+    <string name="sign_likes_more"> y a %1$d más les gusta</string>
+    <string name="sign_likes_one"> les gusta</string>
+    <string name="sign_comment_count"> · %1$d comentarios</string>
+    <string name="fw_vector">Vector</string>
+    <string name="fw_lsposed">LSPosed / framework basado en LSPosed</string>
+    <string name="fw_edxposed">EdXposed</string>
+    <string name="fw_lspatch">LSPatch (compatible con Legacy Xposed)</string>
+    <string name="fw_taichi">TaiChi / framework compatible con Exposed</string>
+    <string name="fw_sandhook">SandHook · framework compatible con Xposed</string>
+    <string name="fw_unknown">Framework compatible con Xposed API (implementación no identificada)</string>
+    <string name="act_confirm">Aceptar</string>
+    <string name="cd_add">Añadir</string>
+    <string name="snack_added_count">%1$d añadidos</string>
+    <string name="snack_removed_count">%1$d quitados</string>
+    <string name="snack_moved_count">%1$d movidos</string>
+    <string name="snack_group_created">Grupo «%1$s» creado</string>
 </resources>

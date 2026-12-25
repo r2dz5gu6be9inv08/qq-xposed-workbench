@@ -1,36 +1,78 @@
 {
-  "title": "消息显示",
+  "title": {
+    "zh": "消息显示", "en": "Message display", "ru": "Отображение сообщений",
+    "ja": "メッセージ表示", "ko": "메시지 표시", "fr": "Affichage des messages",
+    "de": "Nachrichtenanzeige", "es": "Visualización de mensajes",
+    "it": "Visualizzazione messaggi", "pt": "Exibição de mensagens",
+    "nl": "Berichtweergave", "tr": "Mesaj görünümü", "vi": "Hiển thị tin nhắn",
+    "th": "การแสดงข้อความ", "id": "Tampilan pesan"
+  },
   "items": [
     {
       "type": "input",
       "key": "msg_format",
-      "label": "消息格式",
+      "label": {
+        "zh": "消息格式", "en": "Message format", "ru": "Формат сообщения",
+        "ja": "メッセージ書式", "ko": "메시지 형식", "fr": "Format du message",
+        "de": "Nachrichtenformat", "es": "Formato del mensaje", "it": "Formato messaggio",
+        "pt": "Formato da mensagem", "nl": "Berichtformaat", "tr": "Mesaj biçimi",
+        "vi": "Định dạng tin nhắn", "th": "รูปแบบข้อความ", "id": "Format pesan"
+      },
       "default": "${formatTime} ${shmsgseq}",
       "multiline": false
     },
     {
       "type": "input",
       "key": "time_format",
-      "label": "时间格式",
+      "label": {
+        "zh": "时间格式", "en": "Time format", "ru": "Формат времени",
+        "ja": "時刻書式", "ko": "시간 형식", "fr": "Format de l’heure",
+        "de": "Zeitformat", "es": "Formato de hora", "it": "Formato ora",
+        "pt": "Formato de hora", "nl": "Tijdformaat", "tr": "Saat biçimi",
+        "vi": "Định dạng thời gian", "th": "รูปแบบเวลา", "id": "Format waktu"
+      },
       "default": "yyyy-MM-dd HH:mm:ss",
       "multiline": false
     },
     {
       "type": "switch",
       "key": "gray_bg",
-      "label": "圆角灰底",
+      "label": {
+        "zh": "圆角灰底", "en": "Rounded gray background",
+        "ru": "Скруглённый серый фон", "ja": "角丸グレー背景",
+        "ko": "둥근 회색 배경", "fr": "Fond gris arrondi",
+        "de": "Grauer Hintergrund mit Ecken", "es": "Fondo gris redondeado",
+        "it": "Sfondo grigio arrotondato", "pt": "Fundo cinza arredondado",
+        "nl": "Afgeronde grijze achtergrond", "tr": "Yuvarlak gri arka plan",
+        "vi": "Nền xám bo góc", "th": "พื้นหลังเทามุมโค้ง", "id": "Latar abu-abu membulat"
+      },
       "default": true
     },
     {
       "type": "switch",
       "key": "detail_info",
-      "label": "点击显示消息详情",
+      "label": {
+        "zh": "点击显示消息详情", "en": "Tap to show message details",
+        "ru": "Нажмите, чтобы показать детали сообщения",
+        "ja": "タップでメッセージ詳細を表示", "ko": "탭하여 메시지 세부정보 표시",
+        "fr": "Appuyer pour afficher les détails", "de": "Tippen für Nachrichtendetails",
+        "es": "Tocar para ver detalles", "it": "Tocca per mostrare i dettagli",
+        "pt": "Toque para mostrar detalhes", "nl": "Tik voor berichtdetails",
+        "tr": "Mesaj ayrıntılarını göstermek için dokun", "vi": "Nhấn để xem chi tiết tin nhắn",
+        "th": "แตะเพื่อแสดงรายละเอียดข้อความ", "id": "Ketuk untuk menampilkan detail pesan"
+      },
       "default": true
     },
     {
       "type": "placeholders",
       "key": "_placeholders",
-      "label": "占位符：",
+      "label": {
+        "zh": "占位符：", "en": "Placeholders:", "ru": "Плейсхолдеры:",
+        "ja": "プレースホルダー：", "ko": "자리표시자:", "fr": "Variables :",
+        "de": "Platzhalter:", "es": "Marcadores:", "it": "Segnaposto:",
+        "pt": "Marcadores:", "nl": "Placeholders:", "tr": "Yer tutucular:",
+        "vi": "Biến giữ chỗ:", "th": "ตัวแทนข้อความ:", "id": "Placeholder:"
+      },
       "items": [
         "${senderuin}",
         "${frienduin}",

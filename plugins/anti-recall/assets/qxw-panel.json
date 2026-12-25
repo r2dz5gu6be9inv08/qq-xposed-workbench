@@ -1,24 +1,50 @@
 {
-  "title": "防撤回",
+  "title": {
+    "zh": "防撤回", "en": "Anti-recall", "ru": "Анти-удаление", "ja": "撤回防止",
+    "ko": "철회 방지", "fr": "Anti-suppression", "de": "Anti-Rückruf",
+    "es": "Anti-revocación", "it": "Anti-revoca", "pt": "Anti-revogação",
+    "nl": "Anti-intrekken", "tr": "Geri almayı engelle", "vi": "Chống thu hồi",
+    "th": "กันการเรียกคืนข้อความ", "id": "Anti-tarik"
+  },
   "items": [
     {
       "type": "input",
       "key": "tpl_ok",
-      "label": "成功拦截撤回",
+      "label": {
+        "zh": "成功拦截撤回", "en": "Intercepted recall", "ru": "Перехваченный отзыв",
+        "ja": "撤回を阻止", "ko": "철회 차단됨", "fr": "Révocation interceptée",
+        "de": "Rückruf abgefangen", "es": "Revocación interceptada",
+        "it": "Revoca intercettata", "pt": "Revogação interceptada",
+        "nl": "Intrekking onderschept", "tr": "Geri alma engellendi",
+        "vi": "Đã chặn thu hồi", "th": "สกัดการเรียกคืนแล้ว", "id": "Penarikan dicegat"
+      },
       "default": "${name}试图撤回一条消息 [ seq =${shmsgseq} ]",
       "multiline": true
     },
     {
       "type": "input",
       "key": "tpl_fail",
-      "label": "未成功拦截撤回",
+      "label": {
+        "zh": "未成功拦截撤回", "en": "Recall not intercepted", "ru": "Отзыв не перехвачен",
+        "ja": "撤回を阻止できず", "ko": "철회 차단 실패", "fr": "Révocation non interceptée",
+        "de": "Rückruf nicht abgefangen", "es": "Revocación no interceptada",
+        "it": "Revoca non intercettata", "pt": "Revogação não interceptada",
+        "nl": "Intrekking niet onderschept", "tr": "Geri alma engellenmedi",
+        "vi": "Chưa chặn được thu hồi", "th": "ไม่ได้สกัดการเรียกคืน", "id": "Penarikan tidak dicegat"
+      },
       "default": "${name}撤回了一条消息 [ seq =${shmsgseq} ]",
       "multiline": true
     },
     {
       "type": "placeholders",
       "key": "_placeholders",
-      "label": "占位符：",
+      "label": {
+        "zh": "占位符：", "en": "Placeholders:", "ru": "Плейсхолдеры:",
+        "ja": "プレースホルダー：", "ko": "자리표시자:", "fr": "Variables :",
+        "de": "Platzhalter:", "es": "Marcadores:", "it": "Segnaposto:",
+        "pt": "Marcadores:", "nl": "Placeholders:", "tr": "Yer tutucular:",
+        "vi": "Biến giữ chỗ:", "th": "ตัวแทนข้อความ:", "id": "Placeholder:"
+      },
       "items": [
         "${name}",
         "${senderuin}",

@@ -1,233 +1,213 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
-    android:fillViewport="true"
-    android:scrollbars="none"
-    android:clipToPadding="false">
+    android:background="@color/bg">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:paddingTop="0dp"
-        android:paddingBottom="32dp">
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:scrollbars="none"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:id="@+id/backBtn"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/cd_back"
-                android:padding="12dp"
-                android:src="@drawable/ic_arrow_back_24"
-                android:tint="@color/primary" />
-
-            <TextView
-                android:id="@+id/groupTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="4dp"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:singleLine="true"
-                android:text="@string/group_default"
-                android:textColor="@color/txt"
-                android:textSize="22sp"
-                android:fontFamily="sans-serif-medium" />
-
-            <ImageView
-                android:id="@+id/groupChooseBtn"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_select_circle"
-                android:contentDescription="@string/cd_select"
-                android:padding="12dp"
-                android:src="@drawable/ic_check_24"
-                android:tint="@color/primary" />
-        </LinearLayout>
-
-        <HorizontalScrollView
-            android:id="@+id/selectionBar"
-            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:scrollbars="none"
-            android:visibility="gone">
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="96dp">
 
             <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
+                <ImageView
+                    android:id="@+id/backBtn"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_back"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_arrow_back_24"
+                    android:tint="@color/primary" />
+
                 <TextView
-                    android:id="@+id/selCount"
+                    android:id="@+id/groupTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="4dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="@string/group_default"
+                    android:textColor="@color/txt"
+                    android:textSize="22sp"
+                    android:fontFamily="sans-serif-medium" />
+
+                <ImageView
+                    android:id="@+id/groupChooseBtn"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_select_circle"
+                    android:contentDescription="@string/cd_select"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_check_24"
+                    android:tint="@color/primary" />
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:id="@+id/selectionBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginRight="12dp"
-                    android:text=""
-                    android:textColor="@color/txt"
-                    android:textSize="13sp"
-                    android:fontFamily="sans-serif-medium" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/selAll"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_marginRight="8dp"
-                    android:background="@drawable/bg_chip"
-                    android:gravity="center"
-                    android:paddingLeft="16dp"
-                    android:paddingRight="16dp"
-                    android:text="@string/sel_all"
-                    android:textColor="@color/onSecondaryContainer"
-                    android:textSize="14sp"
-                    android:fontFamily="sans-serif-medium" />
+                    <TextView
+                        android:id="@+id/selCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="12dp"
+                        android:text=""
+                        android:textColor="@color/txt"
+                        android:textSize="13sp"
+                        android:fontFamily="sans-serif-medium" />
 
-                <TextView
-                    android:id="@+id/selInvert"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_marginRight="8dp"
-                    android:background="@drawable/bg_chip"
-                    android:gravity="center"
-                    android:paddingLeft="16dp"
-                    android:paddingRight="16dp"
-                    android:text="@string/sel_invert"
-                    android:textColor="@color/onSecondaryContainer"
-                    android:textSize="14sp"
-                    android:fontFamily="sans-serif-medium" />
+                    <TextView
+                        android:id="@+id/selAll"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginRight="8dp"
+                        android:background="@drawable/bg_chip"
+                        android:gravity="center"
+                        android:paddingLeft="16dp"
+                        android:paddingRight="16dp"
+                        android:text="@string/sel_all"
+                        android:textColor="@color/onSecondaryContainer"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-medium" />
 
-                <TextView
-                    android:id="@+id/selEnable"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_marginRight="8dp"
-                    android:background="@drawable/bg_chip"
-                    android:gravity="center"
-                    android:paddingLeft="16dp"
-                    android:paddingRight="16dp"
-                    android:text="@string/act_enable"
-                    android:textColor="@color/onSecondaryContainer"
-                    android:textSize="14sp"
-                    android:fontFamily="sans-serif-medium" />
+                    <TextView
+                        android:id="@+id/selInvert"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginRight="8dp"
+                        android:background="@drawable/bg_chip"
+                        android:gravity="center"
+                        android:paddingLeft="16dp"
+                        android:paddingRight="16dp"
+                        android:text="@string/sel_invert"
+                        android:textColor="@color/onSecondaryContainer"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-medium" />
 
-                <TextView
-                    android:id="@+id/selDisable"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_marginRight="8dp"
-                    android:background="@drawable/bg_chip"
-                    android:gravity="center"
-                    android:paddingLeft="16dp"
-                    android:paddingRight="16dp"
-                    android:text="@string/act_disable"
-                    android:textColor="@color/onSecondaryContainer"
-                    android:textSize="14sp"
-                    android:fontFamily="sans-serif-medium" />
+                    <TextView
+                        android:id="@+id/selEnable"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginRight="8dp"
+                        android:background="@drawable/bg_chip"
+                        android:gravity="center"
+                        android:paddingLeft="16dp"
+                        android:paddingRight="16dp"
+                        android:text="@string/act_enable"
+                        android:textColor="@color/onSecondaryContainer"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-medium" />
 
-                <TextView
-                    android:id="@+id/selRemove"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_marginRight="8dp"
-                    android:background="@drawable/bg_chip"
-                    android:gravity="center"
-                    android:paddingLeft="16dp"
-                    android:paddingRight="16dp"
-                    android:text="@string/act_remove_group"
-                    android:textColor="@color/onSecondaryContainer"
-                    android:textSize="14sp"
-                    android:fontFamily="sans-serif-medium" />
+                    <TextView
+                        android:id="@+id/selDisable"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginRight="8dp"
+                        android:background="@drawable/bg_chip"
+                        android:gravity="center"
+                        android:paddingLeft="16dp"
+                        android:paddingRight="16dp"
+                        android:text="@string/act_disable"
+                        android:textColor="@color/onSecondaryContainer"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-medium" />
 
-                <TextView
-                    android:id="@+id/selDelete"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_chip"
-                    android:gravity="center"
-                    android:paddingLeft="16dp"
-                    android:paddingRight="16dp"
-                    android:text="@string/act_delete"
-                    android:textColor="@color/danger"
-                    android:textSize="14sp"
-                    android:fontFamily="sans-serif-medium" />
-            </LinearLayout>
-        </HorizontalScrollView>
+                    <TextView
+                        android:id="@+id/selRemove"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginRight="8dp"
+                        android:background="@drawable/bg_chip"
+                        android:gravity="center"
+                        android:paddingLeft="16dp"
+                        android:paddingRight="16dp"
+                        android:text="@string/act_remove_group"
+                        android:textColor="@color/onSecondaryContainer"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-medium" />
 
-        <TextView
-            android:id="@+id/groupEmpty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:gravity="center"
-            android:lineSpacingExtra="4dp"
-            android:padding="24dp"
-            android:text="@string/group_empty"
-            android:textColor="@color/sub"
-            android:textSize="14sp"
-            android:visibility="gone" />
-
-        <com.operit.qqxposed.workbench.ReorderLayout
-            android:id="@+id/groupList"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@android:color/transparent" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/selDelete"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_chip"
+                        android:gravity="center"
+                        android:paddingLeft="16dp"
+                        android:paddingRight="16dp"
+                        android:text="@string/act_delete"
+                        android:textColor="@color/danger"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-medium" />
+                </LinearLayout>
+            </HorizontalScrollView>
 
             <TextView
-                android:id="@+id/btnRename"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_btn_tonal"
+                android:id="@+id/groupEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
                 android:gravity="center"
-                android:text="@string/act_rename"
-                android:textColor="@color/onSecondaryContainer"
+                android:lineSpacingExtra="4dp"
+                android:padding="24dp"
+                android:text="@string/group_empty"
+                android:textColor="@color/sub"
                 android:textSize="14sp"
-                android:fontFamily="sans-serif-medium" />
+                android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/btnAdd"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginLeft="12dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_btn_ripple"
-                android:gravity="center"
-                android:text="@string/dlg_add_plugin"
-                android:textColor="@color/onPrimary"
-                android:textSize="14sp"
-                android:fontFamily="sans-serif-medium" />
-
-            <TextView
-                android:id="@+id/btnDeleteGroup"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginLeft="8dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_chip"
-                android:gravity="center"
-                android:text="@string/dlg_delete_group"
-                android:textColor="@color/danger"
-                android:textSize="14sp"
-                android:fontFamily="sans-serif-medium" />
+            <com.operit.qqxposed.workbench.ReorderLayout
+                android:id="@+id/groupList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@android:color/transparent" />
         </LinearLayout>
-    </LinearLayout>
-</ScrollView>
+    </ScrollView>
+
+    <FrameLayout
+        android:id="@+id/fabAdd"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="20dp"
+        android:background="@drawable/bg_fab"
+        android:contentDescription="@string/dlg_add_plugin"
+        android:elevation="6dp">
+
+        <ImageView
+            android:id="@+id/fabIcon"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/dlg_add_plugin"
+            android:src="@drawable/ic_add_24"
+            android:tint="@color/onPrimary" />
+    </FrameLayout>
+</FrameLayout>

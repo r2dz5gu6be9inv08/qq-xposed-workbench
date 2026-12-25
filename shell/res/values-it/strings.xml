@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QQ Banco di lavoro</string>
+    <string name="xposed_description">QQ Banco di lavoro · host API Xposed legacy</string>
+
+    <string name="cd_back">Indietro</string>
+    <string name="cd_select">Seleziona</string>
+    <string name="cd_settings">Impostazioni</string>
+    <string name="cd_enter">Apri</string>
+    <string name="cd_enter_group">Apri gruppo</string>
+    <string name="cd_more">Altre impostazioni</string>
+
+    <string name="status_active">Modulo attivo</string>
+    <string name="status_inactive">Modulo inattivo</string>
+    <string name="stat_installed">Installati</string>
+    <string name="stat_enabled">Attivi</string>
+    <string name="stat_logs">Log</string>
+    <string name="logs_recent">Log recenti</string>
+    <string name="logs_all">Tutti</string>
+    <string name="logs_empty">Nessun log</string>
+    <string name="logs_title">Log</string>
+    <string name="empty_plugins">Nessun plugin\nTocca + in basso a destra per importare</string>
+    <string name="btn_new_group">Nuovo gruppo</string>
+    <string name="btn_import_plugin">Importa plugin</string>
+
+    <string name="sel_count">%1$d selezionati</string>
+    <string name="sel_all">Seleziona tutto</string>
+    <string name="sel_none">Deseleziona tutto</string>
+    <string name="sel_invert">Inverti</string>
+
+    <string name="act_rename">Rinomina</string>
+    <string name="act_enable">Attiva</string>
+    <string name="act_disable">Disattiva</string>
+    <string name="act_move">Sposta</string>
+    <string name="act_delete">Elimina</string>
+    <string name="act_move_group">Sposta nel gruppo</string>
+    <string name="act_remove_group">Rimuovi dal gruppo</string>
+    <string name="act_refetch">Ricarica</string>
+    <string name="act_save">Salva</string>
+    <string name="act_cancel">Annulla</string>
+    <string name="act_create">Crea</string>
+    <string name="act_close">Chiudi</string>
+    <string name="act_undo">Ripristina</string>
+    <string name="act_copy">Copia</string>
+    <string name="act_refresh">Aggiorna</string>
+    <string name="toast_refreshed">Aggiornato</string>
+    <string name="toast_copied_token">Copiato %1$s</string>
+
+    <string name="dlg_rename">Rinomina</string>
+    <string name="dlg_rename_group">Rinomina gruppo</string>
+    <string name="dlg_new_group">Nuovo gruppo</string>
+    <string name="hint_group_name">Nome del gruppo</string>
+    <string name="dlg_move_to">Sposta in</string>
+    <string name="move_to_root">Radice (esci dal gruppo)</string>
+
+    <string name="group_default">Gruppo</string>
+    <string name="group_new_default">Nuovo gruppo</string>
+    <string name="group_plugin_count">%1$d plugin</string>
+    <string name="group_empty">Questo gruppo non ha ancora plugin</string>
+    <string name="dlg_add_plugin">Aggiungi plugin</string>
+    <string name="dlg_delete_group">Elimina gruppo</string>
+    <string name="msg_delete_group">Eliminare il gruppo %1$s? I plugin tornano alla lista principale</string>
+
+    <string name="toast_no_group">Nessun gruppo — creane uno prima</string>
+    <string name="toast_pick_plugin">Seleziona prima un plugin</string>
+    <string name="toast_no_plugin_to_add">Nessun plugin da aggiungere</string>
+    <string name="deleted_item">%1$s eliminato</string>
+    <string name="deleted_group">Gruppo %1$s eliminato</string>
+    <string name="deleted_count">%1$d elementi eliminati</string>
+    <string name="deleted_plugins_count">%1$d plugin eliminati</string>
+
+    <string name="import_read_fail">Lettura non riuscita</string>
+    <string name="import_read_fail_msg">Lettura non riuscita: %1$s</string>
+    <string name="import_not_plugin">Non è un plugin QXW</string>
+    <string name="import_meta_incomplete">Metadati del plugin incompleti</string>
+    <string name="import_api_mismatch">Versione API non compatibile: %1$s</string>
+    <string name="import_ok">%1$s importato</string>
+    <string name="import_fail">Importazione non riuscita: %1$s</string>
+
+    <string name="plugin_btn_run">Esegui</string>
+    <string name="plugin_disabled_toast">Plugin disattivato — selezionalo e tocca Attiva</string>
+    <string name="plugin_sent_toast">Inviato, viene eseguito con QQ in esecuzione</string>
+    <string name="panel_no_config">Questo plugin non dichiara impostazioni</string>
+    <string name="panel_count">%1$d elementi</string>
+    <string name="panel_not_fetched">Non recuperato</string>
+    <string name="panel_subtitle">%1$s · API %2$s</string>
+
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_appearance">Aspetto</string>
+    <string name="settings_mode">Modalità tema</string>
+    <string name="mode_system">Segui sistema</string>
+    <string name="mode_light">Chiaro</string>
+    <string name="mode_dark">Scuro</string>
+    <string name="settings_accent">Colore accento</string>
+    <string name="settings_custom_color">Colore personalizzato</string>
+    <string name="settings_apply_color">Applica colore</string>
+    <string name="settings_language">Lingua</string>
+    <string name="language_title">Lingua</string>
+    <string name="lang_system">Segui sistema</string>
+    <string name="settings_runtime">Ambiente</string>
+    <string name="env_status">Stato: %1$s</string>
+    <string name="env_active">Attivo</string>
+    <string name="env_inactive">Inattivo</string>
+    <string name="env_target">App di destinazione: %1$s</string>
+    <string name="env_framework">Framework: %1$s</string>
+    <string name="env_framework_unknown">Nessuna iniezione rilevata</string>
+    <string name="env_framework_default">Framework compatibile con Xposed API</string>
+    <string name="env_api">API: Legacy Xposed API ≥82 · Plugin API v%1$s</string>
+
+    <string name="sign_title">Cronologia firme</string>
+    <string name="sign_title_uin">Cronologia firme · %1$s</string>
+    <string name="sign_sort_desc">Tempo ↓</string>
+    <string name="sign_sort_asc">Tempo ↑</string>
+    <string name="sign_count">%1$d elementi</string>
+    <string name="sign_no_data">Nessun dato</string>
+    <string name="sign_copied">Copiato</string>
+
+    <string name="accounts_hint_uin">Inserisci il numero QQ</string>
+    <string name="accounts_query">Cerca</string>
+    <string name="accounts_saved">QQ salvati</string>
+    <string name="accounts_empty">Inserisci un numero QQ per vedere la cronologia firme</string>
+    <string name="accounts_self">%1$s (io)</string>
+    <string name="accounts_count">%1$d firme</string>
+    <string name="accounts_no_data">Nessun dato · tocca Cerca</string>
+    <string name="accounts_bad_uin">Numero QQ non valido</string>
+    <string name="accounts_submitted">Richiesta inviata per %1$s</string>
+    <string name="accounts_remove_title">Rimuovi</string>
+    <string name="accounts_remove_msg">Rimuovere %1$s dall’elenco? (I dati restano)</string>
+    <string name="accounts_remove_ok">Rimuovi</string>
+    <string name="accounts_inactive_tip">Modulo inattivo — impossibile ottenere l’elenco</string>
+    <string name="stop_refresh">Stop</string>
+    <string name="ptr_cfg_title">Trascina per aggiornare</string>
+    <string name="ptr_cfg_style">Stile colore dell\'anello</string>
+    <string name="ptr_cfg_style_google">Colori Google</string>
+    <string name="ptr_cfg_style_theme">Colore del tema</string>
+    <string name="ptr_cfg_threshold">Soglia di aggiornamento</string>
+    <string name="ptr_cfg_resistance">Fattore di smorzamento</string>
+    <string name="ptr_cfg_follow">Modalità di spostamento del contenuto</string>
+    <string name="ptr_cfg_follow_float">Anello flottante</string>
+    <string name="ptr_cfg_follow_push">Sposta verso il basso</string>
+    <string name="sign_likes_all">Piace a %1$d persone</string>
+    <string name="sign_likes_more"> e ad altre %1$d persone</string>
+    <string name="sign_likes_one"> piace</string>
+    <string name="sign_comment_count"> · %1$d commenti</string>
+    <string name="fw_vector">Vector</string>
+    <string name="fw_lsposed">LSPosed / framework basato su LSPosed</string>
+    <string name="fw_edxposed">EdXposed</string>
+    <string name="fw_lspatch">LSPatch (compatibile con Legacy Xposed)</string>
+    <string name="fw_taichi">TaiChi / framework compatibile con Exposed</string>
+    <string name="fw_sandhook">SandHook · framework compatibile con Xposed</string>
+    <string name="fw_unknown">Framework compatibile con Xposed API (implementazione non identificata)</string>
+    <string name="act_confirm">OK</string>
+    <string name="cd_add">Aggiungi</string>
+    <string name="snack_added_count">%1$d aggiunti</string>
+    <string name="snack_removed_count">%1$d rimossi</string>
+    <string name="snack_moved_count">%1$d spostati</string>
+    <string name="snack_group_created">Gruppo “%1$s” creato</string>
+</resources>

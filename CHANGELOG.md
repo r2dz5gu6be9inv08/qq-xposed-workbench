@@ -1,5 +1,160 @@
 # 更新记录
 
+## 2026-12-25 · 第 41 轮：导入按钮箭头居中（对齐）
+
+- 反馈：「导入按钮不好看，它都没对齐」。截图像素实测：`+` 图标墨迹中心与按钮盒中心重合（1781 vs 1781），
+  `ic_return_24` 墨迹中心偏上 5.5px、偏左 5px（≈2dp / 1.8dp，density 2.75）。
+- 根因：path 照搬 Material keyboard_return（x 2..19 / y 4..16），在 24 视口里视觉中心是 (10.5,10)，不是 (12,12)。
+- 改 `shell/res/drawable/ic_return_24.xml`：path 整体平移 (x+1.5, y+2) → 包围盒 x 3.5..20.5 / y 6..18，中心 (12,12)。
+- 构建/部署：`tools/build.sh` → `apk_reverse_sign`(androidkey/android) → `dist/qqxw-shell.apk` sha256 497f7fdf…
+  → `ih_tools` Success → lspd modules enable → `tools/fix-perms.sh`；未重启 QQ（只改壳 UI）；
+  aapt2 dump 确认 pathData 已进 APK。已同步 `/storage/emulated/0/Download/qqxw-shell.apk`。
+- 未验证（UI 红线）：居中的实际观感需用户打开面板看。
+
+## 2026-12-25 · 第 40 轮：picker 收尾（自绘回车 / × 关面板 / 左下 + 新建分组 / snack 撤销 / 小白线拖动）
+
+- 新 drawable `ic_return_24.xml`：自绘回车箭头（Material keyboard_return 形 path），替换字体字符 `\u21B5`。
+- 分组 picker（`GroupPickerDialog`）：
+  - 左下角两个 44dp 圆角方按钮：**「+ 新建分组」**（`ic_add_24`）+ **「导入插件」**（`ic_return_24`）；
+    点 + → AlertDialog 输名 → 新组挂根级 → `reloadCfg()` 重读并重建列表；
+  - ADD 模式恒为多选（不能退出）；右上 × 直接 `dialog.dismiss()` 关掉整个面板；
+  - `cfg/groups` 改非 final，支持新建后重读。
+- 轻提示 + 撤销（Snack，4s 自动消失，撤销恢复 cfg 快照）：
+  - 分组页：加入分组（已添加 N项）/ 单条移出（已移出 1项）/ 多选移出（已移出 N项）；
+  - 主页：移入分组（已移入 N项）/ 移出分组（已移出 N项）/ 长按移入（已移入 1项）/ 新建分组（已新建分组「x」）。
+- 16 语言新增：`snack_added_count` / `snack_removed_count` / `snack_moved_count` / `snack_group_created`。
+- `ActionSheet` 小白线拖动重做：窗口改全屏（`lp.height=MATCH_PARENT`）+ 底部对齐 wrap；拖动改 `sheet.setTranslationY(dy)`
+  （不靠 window lp.y），>90dp 松手 dismiss，否则动画回弹；点面板外空白也关闭（wrap 点击）。
+- 构建/部署：`tools/build.sh` → `apk_reverse_sign`(androidkey/android) → `dist/qqxw-shell.apk` sha256 a9b79046…
+  → `ih_tools` Success → `tools/fix-perms.sh`；未重启 QQ（只改壳 UI）。
+- 未验证（UI 红线）：新按钮 / 新建分组 / × 关面板 / snack 撤销 / 小白线拖动 需用户开界面看。
+
+## 2026-12-25 · 第 39 轮：主页面 FAB + 分组 picker 勾选联动 / 树线 / 导入 / 去取消
+
+- 主页面：删掉底部「新建分组 / 导入插件」两个大按钮 → 右下角正方形圆角 + FAB（`fabMain`，`bg_fab` + `ic_add_24`，56dp）；
+  点 FAB 弹 ActionSheet「新建分组 / 导入插件」；多选模式下 FAB 隐藏。
+- 分组 picker（`GroupPickerDialog`）：
+  - 默认进入就是多选；右上多选按钮图标换成 ×（`ic_close_24`）；
+  - **勾选联动（单向）**：勾分组 → 其内插件 + 嵌套子组全部勾上；取消分组 → 一起取消；
+    取消勾某个插件 → 它的祖先分组跟着取消；手动把组内插件全勾上 → **不会**自动把分组勾上；
+  - 展开分组后，子级左侧按嵌套层数显示竖线（细白线，嵌套几层就几根）；
+  - 底部删掉「取消」按钮，只留右下「确定」；
+  - 左下角新增「↵」方块按钮 = 导入插件（`OnImport` 回调，GroupActivity 接 `PluginImport.start`；导入成功后重新打开 picker）。
+  - `selectable` 改由 config 全量构建（不受折叠影响），`confirm()` 折掉被父组覆盖的子键只交顶层 key。
+- 新增 `PluginImport`（SAF + 校验 + 落盘 + 启用 + 同步），MainActivity / GroupActivity 共用。
+- 16 语言新增 `cd_add`；`empty_plugins` 改为「点右下角 + 导入插件」。
+- 构建/部署：`tools/build.sh` → `apk_reverse_sign`(androidkey/android) → `dist/qqxw-shell.apk` sha256 059c68f0…
+  → `ih_tools` Success 0.4.0 → `tools/fix-perms.sh`；未重启 QQ（只改壳 UI）。
+- 未验证（UI 红线）：需用户开界面看 FAB / picker 联动 / 竖线 / 导入 / 无取消按钮。
+
+## 2026-12-25 · 第 37 轮：面板新增 `checklist` 控件（勾选列表）→ auto-signin 改勾选选群
+
+- 用户：「咱们非得自己手动输入群号吗？为啥不能勾选呀？？？」→ 面板 schema 没有多选控件，属 **SDK 缺口**，
+  给壳补一个通用 `checklist` 类型（**Api.VERSION 2 → 3**），auto-signin 面板改用它。
+- 壳（`shell/.../PluginPanelDialog.java`）新增 `type:"checklist"`：
+  - 读 `data/<dataKey>.json` 的条目（顶层数组 / items / list / data），逐行「○ 未选 / ● 已选 ✓」勾选；
+  - schema 字段：`key`(prefs 键)、`dataKey`、`valueField`、`titleField`、`subField`、`selectAll`、`invert`（后两个给了文案才出小号文字按钮）；
+  - 勾选集写回 prefs `key`（换行分隔），插件 `ctx.getConfig("selected")` 直接读；
+  - 每行 44dp 可点、checkbox 22dp 圆形（描边/实心 + ✓）；
+  - 头部 `已选 N / 总数`；数据文件被插件改写后 800ms 轮询 mtime 自动重画（弹窗关掉即停）。
+- api：`Api.VERSION = "3"`；docs/PLUGIN_API.md 补 checklist 一行 + 版本历史 v3。
+- 插件 `auto-signin`：
+  - `qxw-api-version` 2 → 3；面板 9 项：`enabled` → `mode` → `note` → 「签到」区（sign_now / 签到记录）→ 「群聊」区（刷新群列表 / **checklist 已选群聊**）；
+  - 删掉 `input selected`（手动敲群号）+ `sel_toggle` / `sel_invert` 按钮 + `data 群列表` 行；
+  - `AutoSigninPlugin.java` 删掉 4 条 `_act_sel_*` 命令轮询 + `selectKind()` + `joinLines()`（死代码，且每 400ms 少 4 次跨进程读）。
+- 构建/部署：`tools/build.sh` → sign → `dist/qqxw-shell.apk`(sha 83a8575e…) → ih_tools Success
+  → lspd cli modules enable → `sh tools/fix-perms.sh`（appops 两级 + 10008 + PingReceiver）
+  → `build-plugin.sh` → sign → `dist/auto-signin-plugin.apk`(sha a3135c89…) → cp 到 /sdcard/qqxw/plugins、壳 files/plugins(u0_a238 600)、Download
+  → silent_ops 静默重启 QQ → log `auto-signin loaded` / `host loaded ok=6 fail=0`；runtime_status 里 `plugin_api:"3"`。
+- 未验证（UI 红线）：勾选列表实际渲染与勾选交互需用户打开面板看一眼（无前台走查）。
+
+## 2026-12-25 · 第 36 轮：auto-signin 面板重排（分区 + 按钮瘦身）
+
+- 用户反馈「自动签到的 UI 懒得喷」→ 面板结构重做，**只改 `plugins/auto-signin/`，不动壳**。
+- 原问题：5 个 48dp 全宽主色按钮连排（刷新 / 全选 / 全不选 / 反选 / 立即签到）没有层级；
+  「已选群号」输入框排在按钮后面（改完看不到结果）；群列表入口在最底（选之前看不到有哪些群）；全篇无分区；标题与开关 label 重复「自动签到」。
+- 改 `assets/qxw-panel.json`：
+  - 顺序 → 开关 → 名单模式 → 说明 → 「群聊」分区（群列表 / 刷新群列表 / 已选群号 / 全选·全不选 / 反选）→ 「签到」分区（立即签到 / 签到记录）；
+  - 新增两个 `text` 分区标题（群聊 / 签到），15 语言；
+  - 全选 + 全不选 合并成一个切换按钮 `sel_toggle`（已全选 → 清空，否则 → 全选），按钮 5 → 4；
+  - 开关 label「自动签到」→「每天自动签到」，desc →「每天为已选群聊签到一次」（15 语言）。
+- 改 `AutoSigninPlugin.java`：新增命令 `_act_sel_toggle` / `_sel_toggle_seen` + `selectKind("toggle")`；旧 `sel_all` / `sel_none` 通道保留。
+- 构建/部署：build-plugin.sh → apk_reverse_sign(keystore androidkey/android) → `dist/auto-signin-plugin.apk`（sha256 cb7e230f…）
+  → cp `/sdcard/qqxw/plugins/auto-signin.apk` + 壳 `files/plugins/auto-signin.apk`（chown u0_a238 600）+ `Download/auto-signin-plugin.apk`
+  → silent_ops 静默重启 QQ → log「auto-signin loaded / host loaded ok=6 fail=0」。
+- 实测切换按钮：selected 33 群 → toggle → 0 → toggle → 33（log「select toggle -> 0 / 33」），已复原 33。
+- 面板 UI 即时生效：`PluginPanelDialog` 每次开面板都从插件 APK 重新读 schema，无需重启壳。
+
+## 2026-12-25 · 第 35 轮：新插件 auto-signin（QQ 群打卡自动签到）
+
+- 新插件 `plugins/auto-signin/`（id `auto-signin`，api v2，基准 QQ 9.3.95）。**只加插件，不动壳/API**。
+- 机制：`com.tencent.mobileqq.troop.clockin.handler.TroopClockInHandler.y0(groupUin, uid)` → `OidbSvc.0xeb7`（service_type 1）签到；
+  回包经 `BusinessHandler.notifyUI(type=1, ok, Object[]{troopUin, memberUin, StSignInWriteRsp})` 抓取 → `ret.code/msg`。
+  群列表 `QRoute.api(ITroopListRepoApi.class).getTroopListFromCache()` → `List<TroopInfo>`（troopuin / troopname）。
+- 面板：`enabled` 开关（每天自动一次）、`mode` 白名单/黑名单（默认白名单）、
+  `refresh` / `sel_all` / `sel_none` / `sel_invert` / `sign_now` 按钮、
+  `selected`（每行一个群号，按钮会改写它）、`data` 群列表 / 签到记录；15 语言。
+- 全反射，无 QQ 编译期依赖；worker 单线程串行签到（1.8s 间隔 / 12s 超时）；命令通道 `_act_*` + `*_seen` 游标。
+- 坑：未登录 / 后台冷启动时 `isTroopListInited()==false` 群缓存恒 0（用户登录后立刻 33 群），别为此改代码。
+- 沉淀：`shared/knowledge/qq/qq-group-signin-oidb-0xeb7.md`。
+
+## 2026-12-25 · 第 30 轮：修分组页漏多语言（语言=English 时快捷按钮还是原始 JSON）
+
+- 现象：分组页里插件行的快捷按钮显示成 `{"zh":"立即扫描","en":"Scan now","ru":"Сканировать сейчас"}` 原文，
+  行内插件名仍是中文（防撤回 / 批量撤回）——语言设置是 English，切不到。
+- 根因：第 29 轮的多语言只接了 `MainActivity` / `PluginPanelDialog` / `DataListActivity`，`GroupActivity` 是漏网之鱼：
+  - `buildRow` 的 quick button 用 `qItem.optString("label", …)` → 多语言对象被 toString 成 JSON 原文
+    （长文本还把 weight=1 的名字列压到 0 宽，看起来像名字没显示）；
+  - 插件名只 `customName → m.label → id`，没有 `PanelI18n.pick(schema,"title")`；
+  - quick options 读 `opts.optString(i)` 原始字符串、Dialog 标题 `optString("label")`；
+  - `addPlugins` 候选列表同样漏 title。
+- 修（只改 `shell/src/.../GroupActivity.java`，不动 api/插件）：
+  - `schemaOf(id)` 提到取名字之前；名字链 = customName → PanelI18n.pick(schema,"title") → meta.label → id；
+  - quick button → `PanelI18n.pick(qItem,"label", getString(R.string.plugin_btn_run))`；
+  - quick options → `PanelI18n.parseOptions` 拆 value/label，显示 labelOf、存 value，Dialog 标题 pick；
+  - `addPlugins` 标签补 title 回退。
+- 构建/部署：`tools/build.sh` → apk_reverse_sign(keystore androidkey/android) → `dist/qqxw-shell.apk` → ih_tools Success(vc4)
+  → pm grant ×2 + appops READ/WRITE/10008 allow → PingReceiver 广播（runtime_status.json 在）。
+- 未验证（UI 红线）：分组页渲染需用户实机看一眼：English 下 Other 组应显 "Scan now"，Recall 组应显 "Anti-recall" / "Batch recall"。
+
+## 2026-12-25 · 第 29 轮：插件面板多语言（随设置切语言）+ 壳扩到 16 种语言
+
+- 现象：设置里选 English / Deutsch / 其它语言，壳界面切了，但**插件面板（qxw-panel.json 里的 label / title）还是中文**——因为插件文案是各插件 assets 里写死的纯字符串，没有任何多语言机制。
+- 根因：`PluginPanelDialog` / `MainActivity` 直接 `it.optString("label")` 取原文；`qxw-panel.json` schema 也没有语言维度。
+- 壳（**加插件不动壳，只是补齐缺失的语言维度**）：
+  - 新增 `PanelI18n`：schema 字段值可为「纯字符串」（旧写法）或「语言表对象」`{"zh":"…","en":"…","ja":"…"}`；
+    解析顺序 `toLanguageTag → 语言码 → 语言-地区 → en → 表内第一个 → def`（大小写/`_`-`-` 归一）。
+    另含 `parseOptions`（options 元素可写 `{"value":存prefs的值,"label":语言表}`）与 `labelOf`。
+  - `PluginPanelDialog`：label / desc / hint / title / example title+hint+lines / note 的 `text` 字段 / options 全部走 PanelI18n；
+    options 的「存值」与「显示名」分离（`增量`/`全量`、`系统 TTS`/`AI TTS`、`OpenAI兼容` 这些值写 prefs 不变；中文值写死的 plugin 代码不受影响）。
+    顺手修：`note` 项以前只读 `label`，tts-read 写在 `text` 里 → 笔记一直是空白；现在 label 空则回落 `text`。
+    顺手修：`已复制 <token>` 的 toast 改字符串资源。
+  - `MainActivity`：插件列表显示名优先用 schema 的本地化 `title`（再退 meta.label / id）；quick button/options 的 label 也走 PanelI18n。
+  - `DataListActivity`：刷新/已刷新/复制/暂无数据/已复制/N条 等写死中文改走字符串资源。
+  - `SettingsActivity`：修语言弹窗的去重判断（原来拿 LANG_NAMES 跟 lang 码比，永远不相等）。
+  - 新增字符串 `act_refresh` / `toast_refreshed` / `toast_copied_token`；补齐 7 个旧语言缺的 `cd_more` / `accounts_inactive_tip`。
+- 语言扩到 **16 种**：新增 `values-zh-rTW`(繁體) / `values-pt` / `values-it` / `values-nl` / `values-tr` / `values-vi` / `values-th` / `values-id`；
+  `ThemeManager.LANGS/LANG_NAMES` 同步（3 张表顺序一致，Settings 语言单选里出现）。每种 117 条 key，全部对齐（脚本核对过）。
+- 插件：5 个 `plugins/*/assets/qxw-panel.json` 改多语言（每份 15 个语言：zh/en/ru/ja/ko/fr/de/es/it/pt/nl/tr/vi/th/id，共 40 处语言表；缺 zh-TW 时自然回落到 zh）。
+  版本：anti-recall 0.1.1 / batch-recall 0.1.1 / msg-display 0.1.2 / signature-history 0.2.1 / tts-read 0.3.3；壳 0.3.0→0.4.0。
+- 构建/部署：build.sh + 5 插件构建 → apk_reverse_sign(keystore androidkey) → ih_tools 装壳(vc4) → 插件 cp 到 /sdcard/qqxw/plugins + 壳 files/plugins(chown u0_a238 600) →
+  lspd modules enable → pm grant ×2 + appops set --uid READ/WRITE allow + appops 10008 allow → PingReceiver 广播 → silent_ops 静默重启 QQ。
+  验证：/sdcard/qqxw/log.txt `host loaded ok=5 fail=0`；aapt2 dump configurations 里出现 id/it/nl/pt/th/tr/vi/zh-rTW。
+- 未验证（UI 红线）：切语言后插件面板实际渲染需用户实机看；QQ 内插件 toast/弹窗文案（batch-recall / tts-read）本轮未接多语言，仍中文。
+- 沉淀：`shared/knowledge/android/panel-json-i18n-by-field.md`。
+
+## 2026-12-25 · msg-display 0.1.1：修尾注与表情回应重叠（锚点跟随最靠下兄弟）
+
+- 现象：群消息有「表情回应」时，尾注（时间戳+seq）与表情回应叠在同一行（截图为证）。
+- 根因：尾注 TOP 固定 `connect(TOP → 气泡 BOTTOM)`，表情回应（msgtail 容器）同样挂在气泡下方 → 同一行。
+- 修：`plugins/msg-display` 新增「锚点跟随」——
+  `pickBottomAnchor()` 挑底部最靠下的可见兄弟（排除尾注自己）→ `applyConstraints(root, rec, topAnchorId)` 把 TOP 挂到它 BOTTOM；
+  左右对齐仍跟气泡（位置不变）；`OnLayoutChangeListener` + `OnGlobalLayoutListener` 后重算，表情回应增删/展开会自动重锚；
+  锚点 id 不变则不重复 applyTo（`WeakHashMap<View,Integer>` 记录），避免 68/s 高频重排。
+- 中间还查了 QQ 9.3.95 dex：表情回应视图在 `com.tencent.mobileqq.aio.msglist.holder.component.msgtail`（`AIOGeneralMsgTailContentComponent` / `MsgTailFrameLayout` / `AIOEmoReplyAdapter`）。
+- versionCode 1→2 / 0.1.0→0.1.1。产物 `dist/msg-display-plugin.apk` sha256 6a9c6acd…，已置 `/sdcard/qqxw/plugins/msg-display.apk` + Download，静默重启 QQ → 5 插件 loaded。
+- 未验证（UI 红线）：需用户在群里滑到有表情回应的消息确认尾注已在表情回应下方。
+
 ## 2026-12-25 · tts-read 0.3.2：修语音点播放立刻停（silk 采样率只认 8/12/16/24k）
 
 - 现象：AI TTS 语音发出去了，但点播放立刻停。日志 `silk encode ok: sr=32000`。

@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QQ เวิร์กเบนช์</string>
+    <string name="xposed_description">QQ เวิร์กเบนช์ · โฮสต์ Xposed API แบบเดิม</string>
+
+    <string name="cd_back">กลับ</string>
+    <string name="cd_select">เลือก</string>
+    <string name="cd_settings">การตั้งค่า</string>
+    <string name="cd_enter">เปิด</string>
+    <string name="cd_enter_group">เปิดกลุ่ม</string>
+    <string name="cd_more">การตั้งค่าเพิ่มเติม</string>
+
+    <string name="status_active">โมดูลเปิดใช้งานอยู่</string>
+    <string name="status_inactive">โมดูลยังไม่เปิดใช้งาน</string>
+    <string name="stat_installed">ติดตั้งแล้ว</string>
+    <string name="stat_enabled">เปิดใช้งาน</string>
+    <string name="stat_logs">บันทึก</string>
+    <string name="logs_recent">บันทึกล่าสุด</string>
+    <string name="logs_all">ทั้งหมด</string>
+    <string name="logs_empty">ยังไม่มีบันทึก</string>
+    <string name="logs_title">บันทึก</string>
+    <string name="empty_plugins">ยังไม่มีปลั๊กอิน\nแตะ + ที่มุมขวาล่างเพื่อนำเข้า</string>
+    <string name="btn_new_group">กลุ่มใหม่</string>
+    <string name="btn_import_plugin">นำเข้าปลั๊กอิน</string>
+
+    <string name="sel_count">เลือกแล้ว %1$d รายการ</string>
+    <string name="sel_all">เลือกทั้งหมด</string>
+    <string name="sel_none">ไม่เลือกทั้งหมด</string>
+    <string name="sel_invert">กลับรายการเลือก</string>
+
+    <string name="act_rename">เปลี่ยนชื่อ</string>
+    <string name="act_enable">เปิดใช้งาน</string>
+    <string name="act_disable">ปิดใช้งาน</string>
+    <string name="act_move">ย้าย</string>
+    <string name="act_delete">ลบ</string>
+    <string name="act_move_group">ย้ายไปกลุ่ม</string>
+    <string name="act_remove_group">ย้ายออกจากกลุ่ม</string>
+    <string name="act_refetch">ดึงใหม่</string>
+    <string name="act_save">บันทึก</string>
+    <string name="act_cancel">ยกเลิก</string>
+    <string name="act_create">สร้าง</string>
+    <string name="act_close">ปิด</string>
+    <string name="act_undo">เลิกทำ</string>
+    <string name="act_copy">คัดลอก</string>
+    <string name="act_refresh">รีเฟรช</string>
+    <string name="toast_refreshed">รีเฟรชแล้ว</string>
+    <string name="toast_copied_token">คัดลอกแล้ว %1$s</string>
+
+    <string name="dlg_rename">เปลี่ยนชื่อ</string>
+    <string name="dlg_rename_group">เปลี่ยนชื่อกลุ่ม</string>
+    <string name="dlg_new_group">กลุ่มใหม่</string>
+    <string name="hint_group_name">ชื่อกลุ่ม</string>
+    <string name="dlg_move_to">ย้ายไปที่</string>
+    <string name="move_to_root">ระดับบนสุด (ออกจากกลุ่ม)</string>
+
+    <string name="group_default">กลุ่ม</string>
+    <string name="group_new_default">กลุ่มใหม่</string>
+    <string name="group_plugin_count">%1$d ปลั๊กอิน</string>
+    <string name="group_empty">กลุ่มนี้ยังไม่มีปลั๊กอิน</string>
+    <string name="dlg_add_plugin">เพิ่มปลั๊กอิน</string>
+    <string name="dlg_delete_group">ลบกลุ่ม</string>
+    <string name="msg_delete_group">ลบกลุ่ม %1$s? ปลั๊กอินในกลุ่มจะกลับไปยังรายการหลัก</string>
+
+    <string name="toast_no_group">ยังไม่มีกลุ่ม — สร้างกลุ่มก่อน</string>
+    <string name="toast_pick_plugin">เลือกปลั๊กอินก่อน</string>
+    <string name="toast_no_plugin_to_add">ไม่มีปลั๊กอินให้เพิ่ม</string>
+    <string name="deleted_item">ลบแล้ว %1$s</string>
+    <string name="deleted_group">ลบกลุ่ม %1$s แล้ว</string>
+    <string name="deleted_count">ลบแล้ว %1$d รายการ</string>
+    <string name="deleted_plugins_count">ลบแล้ว %1$d ปลั๊กอิน</string>
+
+    <string name="import_read_fail">อ่านไม่สำเร็จ</string>
+    <string name="import_read_fail_msg">อ่านไม่สำเร็จ: %1$s</string>
+    <string name="import_not_plugin">ไม่ใช่ปลั๊กอิน QXW</string>
+    <string name="import_meta_incomplete">ข้อมูลเมตาปลั๊กอินไม่ครบถ้วน</string>
+    <string name="import_api_mismatch">เวอร์ชัน API ไม่ตรงกัน: %1$s</string>
+    <string name="import_ok">นำเข้าแล้ว %1$s</string>
+    <string name="import_fail">นำเข้าไม่สำเร็จ: %1$s</string>
+
+    <string name="plugin_btn_run">เรียกใช้</string>
+    <string name="plugin_disabled_toast">ปลั๊กอินปิดอยู่ — เลือกแล้วแตะ เปิดใช้งาน</string>
+    <string name="plugin_sent_toast">ส่งแล้ว จะทำงานเมื่อ QQ ทำงาน</string>
+    <string name="panel_no_config">ปลั๊กอินนี้ไม่มีการตั้งค่า</string>
+    <string name="panel_count">%1$d รายการ</string>
+    <string name="panel_not_fetched">ยังไม่ดึง</string>
+    <string name="panel_subtitle">%1$s · API %2$s</string>
+
+    <string name="settings_title">การตั้งค่า</string>
+    <string name="settings_appearance">รูปลักษณ์</string>
+    <string name="settings_mode">โหมดธีม</string>
+    <string name="mode_system">ตามระบบ</string>
+    <string name="mode_light">สว่าง</string>
+    <string name="mode_dark">มืด</string>
+    <string name="settings_accent">สีเน้น</string>
+    <string name="settings_custom_color">สีกำหนดเอง</string>
+    <string name="settings_apply_color">ใช้สี</string>
+    <string name="settings_language">ภาษา</string>
+    <string name="language_title">ภาษา</string>
+    <string name="lang_system">ตามระบบ</string>
+    <string name="settings_runtime">สภาพแวดล้อม</string>
+    <string name="env_status">สถานะ: %1$s</string>
+    <string name="env_active">ใช้งานอยู่</string>
+    <string name="env_inactive">ไม่ได้ใช้งาน</string>
+    <string name="env_target">แอปเป้าหมาย: %1$s</string>
+    <string name="env_framework">Framework: %1$s</string>
+    <string name="env_framework_unknown">ยังไม่พบการฉีด</string>
+    <string name="env_framework_default">Framework ที่รองรับ Xposed API</string>
+    <string name="env_api">API: Legacy Xposed API ≥82 · Plugin API v%1$s</string>
+
+    <string name="sign_title">ประวัติลายเซ็น</string>
+    <string name="sign_title_uin">ประวัติลายเซ็น · %1$s</string>
+    <string name="sign_sort_desc">เวลา ↓</string>
+    <string name="sign_sort_asc">เวลา ↑</string>
+    <string name="sign_count">%1$d รายการ</string>
+    <string name="sign_no_data">ไม่มีข้อมูล</string>
+    <string name="sign_copied">คัดลอกแล้ว</string>
+
+    <string name="accounts_hint_uin">ป้อนหมายเลข QQ</string>
+    <string name="accounts_query">ค้นหา</string>
+    <string name="accounts_saved">QQ ที่บันทึกไว้</string>
+    <string name="accounts_empty">ป้อนหมายเลข QQ เพื่อดูประวัติลายเซ็น</string>
+    <string name="accounts_self">%1$s (ฉัน)</string>
+    <string name="accounts_count">%1$d ลายเซ็น</string>
+    <string name="accounts_no_data">ไม่มีข้อมูล · แตะ ค้นหา</string>
+    <string name="accounts_bad_uin">หมายเลข QQ ไม่ถูกต้อง</string>
+    <string name="accounts_submitted">ส่งคำขอดึงสำหรับ %1$s แล้ว</string>
+    <string name="accounts_remove_title">ลบออก</string>
+    <string name="accounts_remove_msg">ลบ %1$s ออกจากรายการ? (ข้อมูลที่ดึงแล้วจะถูกเก็บไว้)</string>
+    <string name="accounts_remove_ok">ลบออก</string>
+    <string name="accounts_inactive_tip">โมดูลยังไม่เปิดใช้งาน — ไม่สามารถดึงรายการลายเซ็นได้</string>
+    <string name="stop_refresh">หยุด</string>
+    <string name="ptr_cfg_title">ดึงเพื่อรีเฟรช</string>
+    <string name="ptr_cfg_style">สไตล์สีวงแหวน</string>
+    <string name="ptr_cfg_style_google">สี Google</string>
+    <string name="ptr_cfg_style_theme">สีธีม</string>
+    <string name="ptr_cfg_threshold">เกณฑ์รีเฟรช</string>
+    <string name="ptr_cfg_resistance">ค่าความหนืด</string>
+    <string name="ptr_cfg_follow">โหมดเลื่อนตามเนื้อหา</string>
+    <string name="ptr_cfg_follow_float">วงแหวนลอย</string>
+    <string name="ptr_cfg_follow_push">เลื่อนลง</string>
+    <string name="sign_likes_all">%1$d คนถูกใจ</string>
+    <string name="sign_likes_more"> และอีก %1$d คนถูกใจ</string>
+    <string name="sign_likes_one"> ถูกใจ</string>
+    <string name="sign_comment_count"> · %1$d ความคิดเห็น</string>
+    <string name="fw_vector">Vector</string>
+    <string name="fw_lsposed">LSPosed / เฟรมเวิร์กที่อิง LSPosed</string>
+    <string name="fw_edxposed">EdXposed</string>
+    <string name="fw_lspatch">LSPatch (เข้ากันได้กับ Legacy Xposed)</string>
+    <string name="fw_taichi">TaiChi / เฟรมเวิร์กที่เข้ากันได้กับ Exposed</string>
+    <string name="fw_sandhook">SandHook · เฟรมเวิร์กที่เข้ากันได้กับ Xposed</string>
+    <string name="fw_unknown">เฟรมเวิร์กที่เข้ากันได้กับ Xposed API (ไม่ทราบการนำไปใช้)</string>
+    <string name="act_confirm">ตกลง</string>
+    <string name="cd_add">เพิ่ม</string>
+    <string name="snack_added_count">เพิ่ม %1$d รายการ</string>
+    <string name="snack_removed_count">นำออก %1$d รายการ</string>
+    <string name="snack_moved_count">ย้าย %1$d รายการ</string>
+    <string name="snack_group_created">สร้างกลุ่ม “%1$s” แล้ว</string>
+</resources>

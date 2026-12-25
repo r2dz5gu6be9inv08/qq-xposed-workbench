@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
-    android:fillViewport="true"
-    android:scrollbars="none"
-    android:clipToPadding="false">
+    android:background="@color/bg">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/bg"
+        android:fillViewport="true"
+        android:scrollbars="none"
+        android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -14,7 +19,7 @@
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
         android:paddingTop="0dp"
-        android:paddingBottom="32dp">
+        android:paddingBottom="96dp">
 
         <!-- 顶栏：标题 + 多选 -->
         <LinearLayout
@@ -394,36 +399,25 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/btnNewGroup"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_btn_tonal"
-                android:gravity="center"
-                android:text="@string/btn_new_group"
-                android:textColor="@color/onSecondaryContainer"
-                android:textSize="14sp"
-                android:fontFamily="sans-serif-medium" />
-
-            <TextView
-                android:id="@+id/btnImportBig"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginLeft="12dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_btn_ripple"
-                android:gravity="center"
-                android:text="@string/btn_import_plugin"
-                android:textColor="@color/onPrimary"
-                android:textSize="14sp"
-                android:fontFamily="sans-serif-medium" />
-        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+
+    <FrameLayout
+        android:id="@+id/fabMain"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="20dp"
+        android:background="@drawable/bg_fab"
+        android:contentDescription="@string/cd_add"
+        android:elevation="6dp">
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/cd_add"
+            android:src="@drawable/ic_add_24"
+            android:tint="@color/onPrimary" />
+    </FrameLayout>
+</FrameLayout>

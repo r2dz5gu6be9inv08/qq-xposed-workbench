@@ -1,9 +1,53 @@
 {
-  "title": "历史个签",
-  "quick": {"type": "button", "key": "scan", "label": "扫描"},
+  "title": {
+    "zh": "历史个签", "en": "Signature history", "ru": "История подписей",
+    "ja": "サイン履歴", "ko": "서명 기록", "fr": "Historique des signatures",
+    "de": "Signaturverlauf", "es": "Historial de firmas", "it": "Cronologia firme",
+    "pt": "Histórico de assinaturas", "nl": "Handtekeninggeschiedenis",
+    "tr": "İmza geçmişi", "vi": "Lịch sử chữ ký", "th": "ประวัติลายเซ็น",
+    "id": "Riwayat tanda tangan"
+  },
+  "quick": {"type": "button", "key": "scan", "label": {
+    "zh": "扫描", "en": "Scan", "ru": "Сканировать", "ja": "スキャン",
+    "ko": "스캔", "fr": "Scanner", "de": "Scannen", "es": "Escanear",
+    "it": "Scansiona", "pt": "Verificar", "nl": "Scannen",
+    "tr": "Tara", "vi": "Quét", "th": "สแกน", "id": "Pindai"
+  }},
   "items": [
-    {"type": "button", "key": "scan", "label": "立即扫描"},
-    {"type": "options", "key": "mode", "label": "抓取模式", "options": ["增量", "全量"], "default": "增量"},
-    {"type": "data", "key": "signature_history", "label": "历史个签"}
+    {"type": "button", "key": "scan", "label": {
+      "zh": "扫描", "en": "Scan", "ru": "Сканировать",
+      "ja": "スキャン", "ko": "스캔", "fr": "Scanner",
+      "de": "Scannen", "es": "Escanear", "it": "Scansiona",
+      "pt": "Verificar", "nl": "Scannen", "tr": "Tara",
+      "vi": "Quét", "th": "สแกน", "id": "Pindai"
+    }},
+    {"type": "options", "key": "mode", "label": {
+      "zh": "抓取模式", "en": "Fetch mode", "ru": "Режим загрузки",
+      "ja": "取得モード", "ko": "가져오기 모드", "fr": "Mode de récupération",
+      "de": "Abrufmodus", "es": "Modo de descarga", "it": "Modalità recupero",
+      "pt": "Modo de busca", "nl": "Ophaalmodus", "tr": "Getirme modu",
+      "vi": "Chế độ lấy", "th": "โหมดดึงข้อมูล", "id": "Mode ambil"
+    }, "options": [
+      {"value": "增量", "label": {
+        "zh": "增量", "en": "Incremental", "ru": "Инкрементально", "ja": "差分",
+        "ko": "증분", "fr": "Incrémental", "de": "Inkrementell", "es": "Incremental",
+        "it": "Incrementale", "pt": "Incremental", "nl": "Incrementeel",
+        "tr": "Artımlı", "vi": "Tăng dần", "th": "แบบเพิ่มขึ้น", "id": "Bertahap"
+      }},
+      {"value": "全量", "label": {
+        "zh": "全量", "en": "Full", "ru": "Полностью", "ja": "全件",
+        "ko": "전체", "fr": "Complet", "de": "Vollständig", "es": "Completo",
+        "it": "Completo", "pt": "Completo", "nl": "Volledig",
+        "tr": "Tam", "vi": "Toàn bộ", "th": "แบบทั้งหมด", "id": "Penuh"
+      }}
+    ], "default": "增量"},
+    {"type": "data", "key": "signature_history", "label": {
+      "zh": "历史个签", "en": "Signature history", "ru": "История подписей",
+      "ja": "サイン履歴", "ko": "서명 기록", "fr": "Historique des signatures",
+      "de": "Signaturverlauf", "es": "Historial de firmas", "it": "Cronologia firme",
+      "pt": "Histórico de assinaturas", "nl": "Handtekeninggeschiedenis",
+      "tr": "İmza geçmişi", "vi": "Lịch sử chữ ký", "th": "ประวัติลายเซ็น",
+      "id": "Riwayat tanda tangan"
+    }}
   ]
 }

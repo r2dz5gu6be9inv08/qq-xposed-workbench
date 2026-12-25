@@ -1,10 +1,32 @@
 {
-  "title": "批量撤回",
+  "title": {
+    "zh": "批量撤回", "en": "Batch recall", "ru": "Массовый отзыв", "ja": "一括撤回",
+    "ko": "일괄 철회", "fr": "Révocation groupée", "de": "Massen-Rückruf",
+    "es": "Revocación masiva", "it": "Revoca in blocco", "pt": "Revogação em lote",
+    "nl": "Bulk intrekken", "tr": "Toplu geri alma", "vi": "Thu hồi hàng loạt",
+    "th": "เรียกคืนหลายข้อความ", "id": "Tarik massal"
+  },
   "items": [
     {
       "type": "text",
       "key": "_hint",
-      "label": "聊天中多选消息后，点击底部操作栏的紫色撤回图标即可批量撤回。"
+      "label": {
+        "zh": "聊天中多选消息后，点击底部操作栏的紫色撤回图标即可批量撤回。",
+        "en": "In chat, select multiple messages, then tap the purple recall icon in the bottom bar to recall them in batch.",
+        "ru": "В чате выберите несколько сообщений и нажмите фиолетовую иконку отзыва на нижней панели, чтобы отозвать их пакетно.",
+        "ja": "チャットでメッセージを複数選択し、下部バーの紫の撤回アイコンをタップすると一括撤回できます。",
+        "ko": "채팅에서 여러 메시지를 선택한 뒤 하단 막대의 보라색 철회 아이콘을 탭하면 일괄 철회됩니다.",
+        "fr": "Dans le chat, sélectionnez plusieurs messages puis appuyez sur l’icône violette de révocation en bas pour les révoquer en lot.",
+        "de": "Im Chat mehrere Nachrichten auswählen und dann auf das lila Rückruf-Symbol in der unteren Leiste tippen, um sie gesammelt zurückzurufen.",
+        "es": "En el chat, selecciona varios mensajes y toca el icono morado de revocación en la barra inferior para revocarlos en lote.",
+        "it": "In chat seleziona più messaggi e tocca l’icona viola di revoca nella barra in basso per revocarli in blocco.",
+        "pt": "No chat, selecione várias mensagens e toque no ícone roxo de revogação na barra inferior para revogá-las em lote.",
+        "nl": "Selecteer meerdere berichten in de chat en tik op het paarse intrekpictogram onderaan om ze in bulk in te trekken.",
+        "tr": "Sohbette birden fazla mesaj seçin, ardından toplu geri almak için alt çubuktaki mor geri alma simgesine dokunun.",
+        "vi": "Trong chat, chọn nhiều tin nhắn rồi nhấn biểu tượng thu hồi màu tím ở thanh dưới để thu hồi hàng loạt.",
+        "th": "ในแชท เลือกข้อความหลายข้อความ แล้วแตะไอคอนเรียกคืนสีม่วงที่แถบล่างเพื่อเรียกคืนเป็นชุด",
+        "id": "Di chat, pilih beberapa pesan lalu ketuk ikon tarik berwarna ungu di bilah bawah untuk menariknya secara massal."
+      }
     }
   ]
 }

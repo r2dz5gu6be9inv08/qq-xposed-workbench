@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QQ Werkbank</string>
+    <string name="xposed_description">QQ Werkbank · host voor de klassieke Xposed-API</string>
+
+    <string name="cd_back">Terug</string>
+    <string name="cd_select">Selecteren</string>
+    <string name="cd_settings">Instellingen</string>
+    <string name="cd_enter">Openen</string>
+    <string name="cd_enter_group">Groep openen</string>
+    <string name="cd_more">Meer instellingen</string>
+
+    <string name="status_active">Module actief</string>
+    <string name="status_inactive">Module niet actief</string>
+    <string name="stat_installed">Geïnstalleerd</string>
+    <string name="stat_enabled">Ingeschakeld</string>
+    <string name="stat_logs">Logs</string>
+    <string name="logs_recent">Recente logs</string>
+    <string name="logs_all">Alles</string>
+    <string name="logs_empty">Nog geen logs</string>
+    <string name="logs_title">Logs</string>
+    <string name="empty_plugins">Geen plugins\nTik rechtsonder op + om te importeren</string>
+    <string name="btn_new_group">Nieuwe groep</string>
+    <string name="btn_import_plugin">Plugin importeren</string>
+
+    <string name="sel_count">%1$d geselecteerd</string>
+    <string name="sel_all">Alles selecteren</string>
+    <string name="sel_none">Alles deselecteren</string>
+    <string name="sel_invert">Omkeren</string>
+
+    <string name="act_rename">Hernoemen</string>
+    <string name="act_enable">Inschakelen</string>
+    <string name="act_disable">Uitschakelen</string>
+    <string name="act_move">Verplaatsen</string>
+    <string name="act_delete">Verwijderen</string>
+    <string name="act_move_group">Naar groep verplaatsen</string>
+    <string name="act_remove_group">Uit groep halen</string>
+    <string name="act_refetch">Opnieuw ophalen</string>
+    <string name="act_save">Opslaan</string>
+    <string name="act_cancel">Annuleren</string>
+    <string name="act_create">Aanmaken</string>
+    <string name="act_close">Sluiten</string>
+    <string name="act_undo">Ongedaan maken</string>
+    <string name="act_copy">Kopiëren</string>
+    <string name="act_refresh">Vernieuwen</string>
+    <string name="toast_refreshed">Bijgewerkt</string>
+    <string name="toast_copied_token">Gekopieerd %1$s</string>
+
+    <string name="dlg_rename">Hernoemen</string>
+    <string name="dlg_rename_group">Groep hernoemen</string>
+    <string name="dlg_new_group">Nieuwe groep</string>
+    <string name="hint_group_name">Groepsnaam</string>
+    <string name="dlg_move_to">Verplaatsen naar</string>
+    <string name="move_to_root">Hoofdniveau (uit groep)</string>
+
+    <string name="group_default">Groep</string>
+    <string name="group_new_default">Nieuwe groep</string>
+    <string name="group_plugin_count">%1$d plug-ins</string>
+    <string name="group_empty">Deze groep heeft nog geen plug-ins</string>
+    <string name="dlg_add_plugin">Plugin toevoegen</string>
+    <string name="dlg_delete_group">Groep verwijderen</string>
+    <string name="msg_delete_group">Groep %1$s verwijderen? De plugins gaan terug naar de hoofdlijst</string>
+
+    <string name="toast_no_group">Nog geen groepen — maak er eerst een</string>
+    <string name="toast_pick_plugin">Selecteer eerst een plugin</string>
+    <string name="toast_no_plugin_to_add">Geen plugins om toe te voegen</string>
+    <string name="deleted_item">%1$s verwijderd</string>
+    <string name="deleted_group">Groep %1$s verwijderd</string>
+    <string name="deleted_count">%1$d items verwijderd</string>
+    <string name="deleted_plugins_count">%1$d plug-ins verwijderd</string>
+
+    <string name="import_read_fail">Lezen mislukt</string>
+    <string name="import_read_fail_msg">Lezen mislukt: %1$s</string>
+    <string name="import_not_plugin">Geen QXW-plugin</string>
+    <string name="import_meta_incomplete">Plugin-metagegevens onvolledig</string>
+    <string name="import_api_mismatch">API-versie komt niet overeen: %1$s</string>
+    <string name="import_ok">%1$s geïmporteerd</string>
+    <string name="import_fail">Importeren mislukt: %1$s</string>
+
+    <string name="plugin_btn_run">Uitvoeren</string>
+    <string name="plugin_disabled_toast">Plugin uitgeschakeld — selecteer en tik op Inschakelen</string>
+    <string name="plugin_sent_toast">Verzonden, wordt uitgevoerd zodra QQ draait</string>
+    <string name="panel_no_config">Deze plugin heeft geen instellingen</string>
+    <string name="panel_count">%1$d items</string>
+    <string name="panel_not_fetched">Niet opgehaald</string>
+    <string name="panel_subtitle">%1$s · API %2$s</string>
+
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_appearance">Weergave</string>
+    <string name="settings_mode">Themamodus</string>
+    <string name="mode_system">Systeem volgen</string>
+    <string name="mode_light">Licht</string>
+    <string name="mode_dark">Donker</string>
+    <string name="settings_accent">Accentkleur</string>
+    <string name="settings_custom_color">Eigen kleur</string>
+    <string name="settings_apply_color">Kleur toepassen</string>
+    <string name="settings_language">Taal</string>
+    <string name="language_title">Taal</string>
+    <string name="lang_system">Systeem volgen</string>
+    <string name="settings_runtime">Omgeving</string>
+    <string name="env_status">Status: %1$s</string>
+    <string name="env_active">Actief</string>
+    <string name="env_inactive">Niet actief</string>
+    <string name="env_target">Doel-app: %1$s</string>
+    <string name="env_framework">Framework: %1$s</string>
+    <string name="env_framework_unknown">Geen injectie gedetecteerd</string>
+    <string name="env_framework_default">Xposed-API-compatibel framework</string>
+    <string name="env_api">API: Legacy Xposed API ≥82 · Plugin API v%1$s</string>
+
+    <string name="sign_title">Handtekeninggeschiedenis</string>
+    <string name="sign_title_uin">Handtekeninggeschiedenis · %1$s</string>
+    <string name="sign_sort_desc">Tijd ↓</string>
+    <string name="sign_sort_asc">Tijd ↑</string>
+    <string name="sign_count">%1$d items</string>
+    <string name="sign_no_data">Geen gegevens</string>
+    <string name="sign_copied">Gekopieerd</string>
+
+    <string name="accounts_hint_uin">Voer QQ-nummer in</string>
+    <string name="accounts_query">Zoeken</string>
+    <string name="accounts_saved">Opgeslagen QQ</string>
+    <string name="accounts_empty">Voer een QQ-nummer in om de handtekeninggeschiedenis te zien</string>
+    <string name="accounts_self">%1$s (ik)</string>
+    <string name="accounts_count">%1$d handtekeningen</string>
+    <string name="accounts_no_data">Geen gegevens · tik op Zoeken</string>
+    <string name="accounts_bad_uin">Ongeldig QQ-nummer</string>
+    <string name="accounts_submitted">Ophalen aangevraagd voor %1$s</string>
+    <string name="accounts_remove_title">Verwijderen</string>
+    <string name="accounts_remove_msg">%1$s uit de lijst verwijderen? (Gegevens blijven behouden)</string>
+    <string name="accounts_remove_ok">Verwijderen</string>
+    <string name="accounts_inactive_tip">Module niet actief — kan de lijst niet ophalen</string>
+    <string name="stop_refresh">Stoppen</string>
+    <string name="ptr_cfg_title">Verversen door te trekken</string>
+    <string name="ptr_cfg_style">Kleurstijl van de ring</string>
+    <string name="ptr_cfg_style_google">Google-kleuren</string>
+    <string name="ptr_cfg_style_theme">Themakleur</string>
+    <string name="ptr_cfg_threshold">Verversdrempel</string>
+    <string name="ptr_cfg_resistance">Dempingsfactor</string>
+    <string name="ptr_cfg_follow">Wijze van inhoudsvervolg</string>
+    <string name="ptr_cfg_follow_float">Zwevende ring</string>
+    <string name="ptr_cfg_follow_push">Inhoud omlaag schuiven</string>
+    <string name="sign_likes_all">%1$d mensen vinden dit leuk</string>
+    <string name="sign_likes_more"> en nog %1$d mensen vinden dit leuk</string>
+    <string name="sign_likes_one"> vinden dit leuk</string>
+    <string name="sign_comment_count"> · %1$d reacties</string>
+    <string name="fw_vector">Vector</string>
+    <string name="fw_lsposed">LSPosed / LSPosed-gebaseerd framework</string>
+    <string name="fw_edxposed">EdXposed</string>
+    <string name="fw_lspatch">LSPatch (Legacy Xposed-compatibel)</string>
+    <string name="fw_taichi">TaiChi / Exposed-compatibel framework</string>
+    <string name="fw_sandhook">SandHook · Xposed-compatibel framework</string>
+    <string name="fw_unknown">Xposed-API-compatibel framework (implementatie onbekend)</string>
+    <string name="act_confirm">OK</string>
+    <string name="cd_add">Toevoegen</string>
+    <string name="snack_added_count">%1$d toegevoegd</string>
+    <string name="snack_removed_count">%1$d verwijderd</string>
+    <string name="snack_moved_count">%1$d verplaatst</string>
+    <string name="snack_group_created">Groep “%1$s” aangemaakt</string>
+</resources>

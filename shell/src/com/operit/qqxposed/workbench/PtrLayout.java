@@ -372,7 +372,7 @@ public class PtrLayout extends FrameLayout {
             box.setPadding(dp2(act, 18), dp2(act, 16), dp2(act, 18), dp2(act, 16));
 
             TextView title = new TextView(act);
-            title.setText("刷新交互");
+            title.setText(R.string.ptr_cfg_title);
             title.setTextSize(16);
             title.setTypeface(android.graphics.Typeface.create("sans-serif-medium",
                     android.graphics.Typeface.NORMAL));
@@ -380,12 +380,12 @@ public class PtrLayout extends FrameLayout {
             box.addView(title);
 
             // 圆环配色风格
-            addLabel(act, box, "圆环配色风格");
+            addLabel(act, box, act.getString(R.string.ptr_cfg_style));
             final LinearLayout styleRow = new LinearLayout(act);
             styleRow.setOrientation(LinearLayout.HORIZONTAL);
             final TextView[] styleChips = new TextView[2];
-            styleChips[0] = chip(act, "Google 四色", pal);
-            styleChips[1] = chip(act, "主题色", pal);
+            styleChips[0] = chip(act, act.getString(R.string.ptr_cfg_style_google), pal);
+            styleChips[1] = chip(act, act.getString(R.string.ptr_cfg_style_theme), pal);
             styleRow.addView(styleChips[0], chipLp(act));
             styleRow.addView(styleChips[1], chipLp(act));
             box.addView(styleRow);
@@ -407,13 +407,13 @@ public class PtrLayout extends FrameLayout {
             });
 
             // 触发刷新阈值
-            final TextView thVal = addLabel(act, box, "触发刷新阈值 · " + p.getInt(K_THRESHOLD, 76) + " dp");
+            final TextView thVal = addLabel(act, box, act.getString(R.string.ptr_cfg_threshold) + " · " + p.getInt(K_THRESHOLD, 76) + " dp");
             SeekBar th = new SeekBar(act);
             th.setMax(70); // 50..120
             th.setProgress(Math.max(0, p.getInt(K_THRESHOLD, 76) - 50));
             th.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override public void onProgressChanged(SeekBar s, int prog, boolean fromUser) {
-                    thVal.setText("触发刷新阈值 · " + (50 + prog) + " dp");
+                    thVal.setText(act.getString(R.string.ptr_cfg_threshold) + " · " + (50 + prog) + " dp");
                 }
                 @Override public void onStartTrackingTouch(SeekBar s) {}
                 @Override public void onStopTrackingTouch(SeekBar s) {
@@ -424,13 +424,13 @@ public class PtrLayout extends FrameLayout {
             box.addView(th);
 
             // 阻尼弹性系数
-            final TextView rsVal = addLabel(act, box, "阻尼弹性系数 · " + (p.getInt(K_RESISTANCE, 52) / 100f));
+            final TextView rsVal = addLabel(act, box, act.getString(R.string.ptr_cfg_resistance) + " · " + (p.getInt(K_RESISTANCE, 52) / 100f));
             SeekBar rs = new SeekBar(act);
             rs.setMax(50); // 30..80
             rs.setProgress(Math.max(0, p.getInt(K_RESISTANCE, 52) - 30));
             rs.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override public void onProgressChanged(SeekBar s, int prog, boolean fromUser) {
-                    rsVal.setText("阻尼弹性系数 · " + ((30 + prog) / 100f));
+                    rsVal.setText(act.getString(R.string.ptr_cfg_resistance) + " · " + ((30 + prog) / 100f));
                 }
                 @Override public void onStartTrackingTouch(SeekBar s) {}
                 @Override public void onStopTrackingTouch(SeekBar s) {
@@ -441,12 +441,12 @@ public class PtrLayout extends FrameLayout {
             box.addView(rs);
 
             // 内容跟随方式
-            addLabel(act, box, "内容跟随方式");
+            addLabel(act, box, act.getString(R.string.ptr_cfg_follow));
             final LinearLayout followRow = new LinearLayout(act);
             followRow.setOrientation(LinearLayout.HORIZONTAL);
             final TextView[] followChips = new TextView[2];
-            followChips[0] = chip(act, "悬浮圆环", pal);
-            followChips[1] = chip(act, "面板下移", pal);
+            followChips[0] = chip(act, act.getString(R.string.ptr_cfg_follow_float), pal);
+            followChips[1] = chip(act, act.getString(R.string.ptr_cfg_follow_push), pal);
             followRow.addView(followChips[0], chipLp(act));
             followRow.addView(followChips[1], chipLp(act));
             box.addView(followRow);

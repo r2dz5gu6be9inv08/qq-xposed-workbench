@@ -263,10 +263,10 @@ public class SignHistoryActivity extends ThemedActivity {
                 if (i > 0) sb.append(", ");
                 sb.append(likes.optString(i));
             }
-            if (total > 1) sb.append("等").append(total).append("人觉得很赞");
-            else sb.append("觉得很赞");
+            if (total > 1) sb.append(getString(R.string.sign_likes_more, total));
+            else sb.append(getString(R.string.sign_likes_one));
         } else {
-            sb.append(total).append("人觉得很赞");
+            sb.append(getString(R.string.sign_likes_all, total));
         }
         return sb.toString();
     }
@@ -367,7 +367,7 @@ public class SignHistoryActivity extends ThemedActivity {
                 long t = o.optLong("time", 0L);
                 String meta = t > 0 ? fmt.format(new Date(t * 1000L)) : "";
                 JSONArray cl = o.optJSONArray("comments");
-                if (cl != null && cl.length() > 0) meta += " · 评" + cl.length();
+                if (cl != null && cl.length() > 0) meta += getString(R.string.sign_comment_count, cl.length());
                 tvTime.setText(meta);
 
                 row.setOnClickListener(new View.OnClickListener() {

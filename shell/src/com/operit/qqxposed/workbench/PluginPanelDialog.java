@@ -79,6 +79,10 @@ public final class PluginPanelDialog {
         JSONObject cfg = WorkbenchData.cfg(act);
         String name = WorkbenchData.customName(cfg, id);
         if (name == null || name.isEmpty()) {
+            // schema 的 title 支持多语言（对象）→ 随设置里的语言切换
+            name = PanelI18n.pick(schema, "title", null);
+        }
+        if (name == null || name.isEmpty()) {
             name = (meta != null && meta.label != null && !meta.label.isEmpty())
                     ? meta.label : id;
         }
@@ -202,7 +206,10 @@ public final class PluginPanelDialog {
                                 final ThemeManager.Palette pal) {
         String type = it.optString("type", "text");
         String key = it.optString("key", "");
-        String label = it.optString("label", key);
+        // label 支持多语言对象；note 旧写法把正文写在 text 字段里，这里一并兜住
+        String labelRaw = PanelI18n.pick(it, "label", key);
+        if (labelRaw == null || labelRaw.isEmpty()) labelRaw = PanelI18n.pick(it, "text", "");
+        final String label = labelRaw;
 
         if ("switch".equals(type)) {
             LinearLayout box = card(act);
@@ -215,7 +222,7 @@ public final class PluginPanelDialog {
             TextView lab = tv(act, label, 15, R.color.txt);
             lab.setTypeface(medium());
             texts.addView(lab);
-            String desc = it.optString("desc", "");
+            String desc = PanelI18n.pick(it, "desc", "");
             if (!desc.isEmpty()) {
                 TextView d = tv(act, desc, 12, R.color.sub);
                 d.setPadding(0, dp(act, 3), 0, 0);
@@ -292,9 +299,12 @@ public final class PluginPanelDialog {
 
         if ("options".equals(type)) {
             final JSONArray opts = it.optJSONArray("options");
-            final List<String> list = new ArrayList<String>();
-            if (opts != null) for (int i = 0; i < opts.length(); i++) list.add(opts.optString(i));
-            final String def = it.optString("default", list.isEmpty() ? "" : list.get(0));
+            // values = 存 prefs 的值（保持原样），labels = 当前语言下的显示名
+            final List<String> values = new ArrayList<String>();
+            final List<String> labels = new ArrayList<String>();
+            PanelI18n.parseOptions(opts, values, labels);
+            final String def = PanelI18n.resolve(it.opt("default"),
+                    values.isEmpty() ? "" : values.get(0));
 
             LinearLayout box = card(act);
             LinearLayout row = new LinearLayout(act);
@@ -305,7 +315,8 @@ public final class PluginPanelDialog {
             TextView lab = tv(act, label, 15, R.color.txt);
             lab.setTypeface(medium());
             row.addView(lab, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            final TextView valView = tv(act, p.getString(key, def), 14, R.color.primary);
+            final TextView valView = tv(act,
+                    PanelI18n.labelOf(p.getString(key, def), values, labels), 14, R.color.primary);
             valView.setTextColor(pal.primary);
             valView.setTypeface(medium());
             row.addView(valView);
@@ -313,15 +324,15 @@ public final class PluginPanelDialog {
             box.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     final String cur = p.getString(key, def);
-                    int idx = list.indexOf(cur);
+                    int idx = values.indexOf(cur);
                     if (idx < 0) idx = 0;
                     AlertDialog dlg = new AlertDialog.Builder(act)
                             .setTitle(label)
-                            .setSingleChoiceItems(list.toArray(new String[0]), idx,
+                            .setSingleChoiceItems(labels.toArray(new String[0]), idx,
                                     new DialogInterface.OnClickListener() {
                                         @Override public void onClick(DialogInterface d, int which) {
-                                            p.edit().putString(key, list.get(which)).apply();
-                                            valView.setText(list.get(which));
+                                            p.edit().putString(key, values.get(which)).apply();
+                                            valView.setText(labels.get(which));
                                             d.dismiss();
                                         }
                                     })
@@ -357,6 +368,11 @@ public final class PluginPanelDialog {
             return;
         }
 
+        if ("checklist".equals(type)) {
+            addChecklist(act, root, p, it, label, pal);
+            return;
+        }
+
         if ("placeholders".equals(type)) {
             JSONArray arr = it.optJSONArray("items");
             LinearLayout col = card(act);
@@ -376,7 +392,8 @@ public final class PluginPanelDialog {
                             try {
                                 ClipboardManager cm = (ClipboardManager) act.getSystemService(Context.CLIPBOARD_SERVICE);
                                 if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("placeholder", token));
-                                Toast.makeText(act, "已复制 " + token, Toast.LENGTH_SHORT).show();
+                                Toast.makeText(act, act.getString(R.string.toast_copied_token, token),
+                                        Toast.LENGTH_SHORT).show();
                             } catch (Throwable ignored) {
                             }
                         }
@@ -405,8 +422,8 @@ public final class PluginPanelDialog {
             lab.setTypeface(medium());
             col.addView(lab);
             final EditText et = new EditText(act);
-            et.setText(p.getString(key, it.optString("default", "")));
-            if (it.has("hint")) et.setHint(it.optString("hint", ""));
+            et.setText(p.getString(key, PanelI18n.resolve(it.opt("default"), "")));
+            if (it.has("hint")) et.setHint(PanelI18n.pick(it, "hint", ""));
             et.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
             et.setSingleLine(!multiline);
             et.setGravity(multiline ? (Gravity.TOP | Gravity.START) : Gravity.CENTER_VERTICAL);
@@ -455,7 +472,7 @@ public final class PluginPanelDialog {
                     act.getResources().getColor(R.color.outlineVariant)));
             box.setPadding(dp(act, 14), dp(act, 12), dp(act, 14), dp(act, 12));
 
-            String title = it.optString("title", "");
+            String title = PanelI18n.pick(it, "title", "");
             if (!title.isEmpty()) {
                 TextView h = tv(act, title, 12, R.color.sub);
                 h.setTypeface(medium());
@@ -467,7 +484,7 @@ public final class PluginPanelDialog {
             if (lines != null) {
                 for (int i = 0; i < lines.length(); i++) {
                     if (i > 0) sb2.append('\n');
-                    sb2.append(lines.optString(i, ""));
+                    sb2.append(PanelI18n.resolve(lines.opt(i), lines.optString(i, "")));
                 }
             } else {
                 sb2.append(label);
@@ -479,7 +496,7 @@ public final class PluginPanelDialog {
             body.setPadding(0, dp(act, 6), 0, 0);
             box.addView(body);
 
-            String hint = it.optString("hint", "");
+            String hint = PanelI18n.pick(it, "hint", "");
             if (!hint.isEmpty()) {
                 TextView h2 = tv(act, hint, 12, R.color.sub);
                 h2.setPadding(0, dp(act, 8), 0, 0);
@@ -591,6 +608,320 @@ public final class PluginPanelDialog {
             return a == null ? 0 : a.length();
         } catch (Throwable ignored) {
             return 0;
+        }
+    }
+
+    // ------------------------------------------------------------ type=checklist
+
+    /**
+     * type=checklist：读 /sdcard/qqxw/data/<dataKey>.json 的条目，逐条勾选，
+     * 勾选集写回 prefs[key]（换行分隔，插件用 getConfig(key) 读）。
+     * schema 可选：valueField（条目里当值用的字段）、titleField、subField、
+     * selectAll / invert（两个文字按钮的文案，缺省不显示）。
+     * 数据文件被插件改写（putData）后自动重画（800ms 轮询 mtime，弹窗关掉即停）。
+     */
+    private static void addChecklist(final Activity act, final LinearLayout root,
+                                     final SharedPreferences p, final JSONObject it,
+                                     final String label, final ThemeManager.Palette pal) {
+        final String key = it.optString("key", "");
+        final String dataKey = it.optString("dataKey", key);
+        final String valueField = it.optString("valueField", "");
+        final String titleField = it.optString("titleField", "title");
+        final String subField = it.optString("subField", "");
+
+        final LinearLayout card = card(act);
+
+        LinearLayout head = new LinearLayout(act);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView lab = tv(act, label, 15, R.color.txt);
+        lab.setTypeface(medium());
+        head.addView(lab, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final TextView countView = tv(act, "", 12, R.color.sub);
+        head.addView(countView);
+        card.addView(head);
+
+        final LinearLayout rows = new LinearLayout(act);
+        rows.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = dp(act, 4);
+        card.addView(rows, rlp);
+
+        final Checklist ck = new Checklist(act, p, key, dataKey, valueField,
+                titleField, subField, pal, rows, countView);
+
+        // 动作行（小号文字按钮）：「全选」当全部勾上时变「全不选」 · 反选
+        final String allLabel = PanelI18n.pick(it, "selectAll", "");
+        final String noneLabel = PanelI18n.pick(it, "selectNone", "");
+        final String invLabel = PanelI18n.pick(it, "invert", "");
+        if (!allLabel.isEmpty() || !invLabel.isEmpty()) {
+            LinearLayout bar = new LinearLayout(act);
+            bar.setOrientation(LinearLayout.HORIZONTAL);
+            bar.setGravity(Gravity.CENTER_VERTICAL);
+            if (!allLabel.isEmpty()) {
+                TextView b = checkAction(act, allLabel, pal);
+                ck.allBtn = b;
+                ck.allLabel = allLabel;
+                ck.noneLabel = noneLabel.isEmpty() ? act.getString(R.string.sel_none) : noneLabel;
+                b.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { ck.toggleAll(); }
+                });
+                bar.addView(b);
+            }
+            if (!invLabel.isEmpty()) {
+                TextView b = checkAction(act, invLabel, pal);
+                b.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { ck.invert(); }
+                });
+                bar.addView(b);
+            }
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            blp.topMargin = dp(act, 2);
+            card.addView(bar, 1, blp);
+        }
+
+        ck.reload();
+        ck.render();
+
+        final long[] lastM = { dataMtime(act, dataKey) };
+        card.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (card.getWindowToken() == null) return;
+                long m = dataMtime(act, dataKey);
+                if (m != lastM[0]) {
+                    lastM[0] = m;
+                    ck.reload();
+                    ck.render();
+                }
+                card.postDelayed(this, 800L);
+            }
+        }, 800L);
+
+        root.addView(card, cardLp(act));
+    }
+
+    private static TextView checkAction(Activity act, String text, ThemeManager.Palette pal) {
+        TextView t = tv(act, text, 13, R.color.primary);
+        t.setTextColor(pal.primary);
+        t.setTypeface(medium());
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(dp(act, 12), 0, dp(act, 12), 0);
+        t.setBackground(ThemeTint.touchBg(pal));
+        t.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(act, 44)));
+        return t;
+    }
+
+    /** 取条目里当值/标题用的字段（主字段 → 兜底字段 → 常用字段名）。 */
+    private static String pickField(JSONObject o, String primary, String fallback) {
+        if (primary != null && !primary.isEmpty()) {
+            String v = o.optString(primary, "");
+            if (!v.isEmpty()) return v;
+        }
+        if (fallback != null && !fallback.isEmpty()) {
+            String v = o.optString(fallback, "");
+            if (!v.isEmpty()) return v;
+        }
+        String[] alts = {"value", "id", "uin", "text", "title", "name", "content", "msg"};
+        for (String a : alts) {
+            String v = o.optString(a, "");
+            if (!v.isEmpty()) return v;
+        }
+        return "";
+    }
+
+    private static JSONArray readDataArray(Context c, String key) {
+        try {
+            String safe = key == null ? "_" : key.replaceAll("[^a-zA-Z0-9_-]", "_");
+            String raw = readDataRaw(c, safe);
+            if (raw == null) return null;
+            String t = raw.trim();
+            if (t.startsWith("[")) return new JSONArray(t);
+            JSONObject o = new JSONObject(t);
+            JSONArray a = o.optJSONArray("items");
+            if (a == null) a = o.optJSONArray("list");
+            if (a == null) a = o.optJSONArray("data");
+            return a;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static long dataMtime(Context c, String key) {
+        try {
+            String safe = key == null ? "_" : key.replaceAll("[^a-zA-Z0-9_-]", "_");
+            java.io.File f = HostChannel.file("data", safe + ".json");
+            if (f.exists()) return f.lastModified() * 1000L + f.length();
+            java.io.File f2 = new java.io.File(new java.io.File(c.getFilesDir(), "data"), safe + ".json");
+            return f2.exists() ? f2.lastModified() * 1000L + f2.length() : 0L;
+        } catch (Throwable ignored) {
+            return 0L;
+        }
+    }
+
+    /** checklist 状态机：勾选集 ↔ prefs[key]（换行分隔）。 */
+    private static final class Checklist {
+        final Activity act;
+        final SharedPreferences p;
+        final String key, dataKey, valueField, titleField, subField;
+        final ThemeManager.Palette pal;
+        final LinearLayout rows;
+        final TextView countView;
+        final java.util.LinkedHashSet<String> sel = new java.util.LinkedHashSet<String>();
+        JSONArray data;
+        TextView allBtn;
+        String allLabel = "", noneLabel = "";
+
+        /** 全选按钮文案随状态变：全勾上→全不选，否则→全选。 */
+        void updateAllLabel() {
+            if (allBtn == null) return;
+            List<String> all = values();
+            boolean covers = !all.isEmpty();
+            for (String v : all) { if (!sel.contains(v)) { covers = false; break; } }
+            allBtn.setText(covers ? noneLabel : allLabel);
+        }
+
+        Checklist(Activity act, SharedPreferences p, String key, String dataKey, String valueField,
+                  String titleField, String subField, ThemeManager.Palette pal,
+                  LinearLayout rows, TextView countView) {
+            this.act = act;
+            this.p = p;
+            this.key = key;
+            this.dataKey = dataKey;
+            this.valueField = valueField;
+            this.titleField = titleField;
+            this.subField = subField;
+            this.pal = pal;
+            this.rows = rows;
+            this.countView = countView;
+        }
+
+        void reload() {
+            sel.clear();
+            String cur = p.getString(key, "");
+            if (cur != null) {
+                for (String s : cur.split("[\\s,;，；]+")) {
+                    String t = s.trim();
+                    if (!t.isEmpty()) sel.add(t);
+                }
+            }
+            data = readDataArray(act, dataKey);
+        }
+
+        void persist() {
+            StringBuilder sb = new StringBuilder();
+            for (String s : sel) {
+                if (sb.length() > 0) sb.append('\n');
+                sb.append(s);
+            }
+            p.edit().putString(key, sb.toString()).apply();
+        }
+
+        List<String> values() {
+            List<String> out = new ArrayList<String>();
+            if (data == null) return out;
+            for (int i = 0; i < data.length(); i++) {
+                JSONObject o = data.optJSONObject(i);
+                if (o == null) continue;
+                String v = pickField(o, valueField, "");
+                if (!v.isEmpty() && !out.contains(v)) out.add(v);
+            }
+            return out;
+        }
+
+        void toggleAll() {
+            List<String> all = values();
+            if (all.isEmpty()) return;
+            boolean covers = true;
+            for (String v : all) {
+                if (!sel.contains(v)) { covers = false; break; }
+            }
+            sel.clear();
+            if (!covers) sel.addAll(all);
+            persist();
+            render();
+        }
+
+        void invert() {
+            for (String v : values()) {
+                if (sel.contains(v)) sel.remove(v); else sel.add(v);
+            }
+            persist();
+            render();
+        }
+
+        void render() {
+            rows.removeAllViews();
+            updateAllLabel();
+            if (data == null || data.length() == 0) {
+                TextView e = tv(act, act.getString(R.string.panel_not_fetched), 12, R.color.sub);
+                e.setPadding(dp(act, 2), dp(act, 8), 0, dp(act, 2));
+                rows.addView(e);
+                countView.setText("");
+                return;
+            }
+            int n = 0;
+            for (int i = 0; i < data.length(); i++) {
+                final JSONObject o = data.optJSONObject(i);
+                if (o == null) continue;
+                final String v = pickField(o, valueField, "");
+                if (v.isEmpty()) continue;
+                String title = pickField(o, titleField, "title");
+                String sub = subField.isEmpty() ? "" : o.optString(subField, "");
+                final boolean on = sel.contains(v);
+
+                LinearLayout row = new LinearLayout(act);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setMinimumHeight(dp(act, 44));
+                row.setPadding(dp(act, 2), dp(act, 4), dp(act, 2), dp(act, 4));
+                row.setBackground(ThemeTint.touchBg(pal));
+                row.setClickable(true);
+
+                TextView box = new TextView(act);
+                box.setText(on ? "✓" : "");
+                box.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
+                box.setTextColor(pal.onPrimary);
+                box.setGravity(Gravity.CENTER);
+                android.graphics.drawable.GradientDrawable gd =
+                        new android.graphics.drawable.GradientDrawable();
+                gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                if (on) {
+                    gd.setColor(pal.primary);
+                } else {
+                    gd.setColor(Color.TRANSPARENT);
+                    gd.setStroke(Math.max(1, dp(act, 2)), pal.primary);
+                }
+                box.setBackground(gd);
+                row.addView(box, new LinearLayout.LayoutParams(dp(act, 22), dp(act, 22)));
+
+                TextView t = tv(act, title, 14, R.color.txt);
+                t.setSingleLine(true);
+                t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                tlp.leftMargin = dp(act, 12);
+                row.addView(t, tlp);
+
+                if (!sub.isEmpty()) {
+                    TextView st = tv(act, sub, 12, R.color.sub);
+                    st.setPadding(dp(act, 8), 0, 0, 0);
+                    row.addView(st);
+                }
+
+                row.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View w) {
+                        if (sel.contains(v)) sel.remove(v); else sel.add(v);
+                        persist();
+                        render();
+                    }
+                });
+                rows.addView(row);
+                n++;
+            }
+            countView.setText(sel.size() + " / " + n);
         }
     }
 }

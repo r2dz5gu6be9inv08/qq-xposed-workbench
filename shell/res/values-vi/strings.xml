@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QQ Bàn làm việc</string>
+    <string name="xposed_description">QQ Bàn làm việc · host API Xposed kiểu cũ</string>
+
+    <string name="cd_back">Quay lại</string>
+    <string name="cd_select">Chọn</string>
+    <string name="cd_settings">Cài đặt</string>
+    <string name="cd_enter">Mở</string>
+    <string name="cd_enter_group">Mở nhóm</string>
+    <string name="cd_more">Thêm cài đặt</string>
+
+    <string name="status_active">Mô-đun đang bật</string>
+    <string name="status_inactive">Mô-đun chưa bật</string>
+    <string name="stat_installed">Đã cài</string>
+    <string name="stat_enabled">Đã bật</string>
+    <string name="stat_logs">Nhật ký</string>
+    <string name="logs_recent">Nhật ký gần đây</string>
+    <string name="logs_all">Tất cả</string>
+    <string name="logs_empty">Chưa có nhật ký</string>
+    <string name="logs_title">Nhật ký</string>
+    <string name="empty_plugins">Chưa có plugin\nNhấn + ở góc dưới bên phải để nhập</string>
+    <string name="btn_new_group">Nhóm mới</string>
+    <string name="btn_import_plugin">Nhập plugin</string>
+
+    <string name="sel_count">Đã chọn %1$d mục</string>
+    <string name="sel_all">Chọn tất cả</string>
+    <string name="sel_none">Bỏ chọn tất cả</string>
+    <string name="sel_invert">Đảo chọn</string>
+
+    <string name="act_rename">Đổi tên</string>
+    <string name="act_enable">Bật</string>
+    <string name="act_disable">Tắt</string>
+    <string name="act_move">Di chuyển</string>
+    <string name="act_delete">Xóa</string>
+    <string name="act_move_group">Chuyển vào nhóm</string>
+    <string name="act_remove_group">Chuyển ra khỏi nhóm</string>
+    <string name="act_refetch">Lấy lại</string>
+    <string name="act_save">Lưu</string>
+    <string name="act_cancel">Hủy</string>
+    <string name="act_create">Tạo</string>
+    <string name="act_close">Đóng</string>
+    <string name="act_undo">Hoàn tác</string>
+    <string name="act_copy">Sao chép</string>
+    <string name="act_refresh">Làm mới</string>
+    <string name="toast_refreshed">Đã làm mới</string>
+    <string name="toast_copied_token">Đã sao chép %1$s</string>
+
+    <string name="dlg_rename">Đổi tên</string>
+    <string name="dlg_rename_group">Đổi tên nhóm</string>
+    <string name="dlg_new_group">Nhóm mới</string>
+    <string name="hint_group_name">Tên nhóm</string>
+    <string name="dlg_move_to">Chuyển đến</string>
+    <string name="move_to_root">Gốc (ra khỏi nhóm)</string>
+
+    <string name="group_default">Nhóm</string>
+    <string name="group_new_default">Nhóm mới</string>
+    <string name="group_plugin_count">%1$d plugin</string>
+    <string name="group_empty">Nhóm này chưa có plugin</string>
+    <string name="dlg_add_plugin">Thêm plugin</string>
+    <string name="dlg_delete_group">Xóa nhóm</string>
+    <string name="msg_delete_group">Xóa nhóm %1$s? Plugin trong nhóm sẽ trở về danh sách chính</string>
+
+    <string name="toast_no_group">Chưa có nhóm — hãy tạo nhóm trước</string>
+    <string name="toast_pick_plugin">Hãy chọn plugin trước</string>
+    <string name="toast_no_plugin_to_add">Không có plugin để thêm</string>
+    <string name="deleted_item">Đã xóa %1$s</string>
+    <string name="deleted_group">Đã xóa nhóm %1$s</string>
+    <string name="deleted_count">Đã xóa %1$d mục</string>
+    <string name="deleted_plugins_count">Đã xóa %1$d plugin</string>
+
+    <string name="import_read_fail">Đọc thất bại</string>
+    <string name="import_read_fail_msg">Đọc thất bại: %1$s</string>
+    <string name="import_not_plugin">Không phải plugin QXW</string>
+    <string name="import_meta_incomplete">Thiếu siêu dữ liệu plugin</string>
+    <string name="import_api_mismatch">Phiên bản API không khớp: %1$s</string>
+    <string name="import_ok">Đã nhập %1$s</string>
+    <string name="import_fail">Nhập thất bại: %1$s</string>
+
+    <string name="plugin_btn_run">Chạy</string>
+    <string name="plugin_disabled_toast">Plugin đang tắt — chọn rồi nhấn Bật</string>
+    <string name="plugin_sent_toast">Đã gửi, sẽ chạy khi QQ đang chạy</string>
+    <string name="panel_no_config">Plugin này không khai báo cấu hình</string>
+    <string name="panel_count">%1$d mục</string>
+    <string name="panel_not_fetched">Chưa lấy</string>
+    <string name="panel_subtitle">%1$s · API %2$s</string>
+
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_appearance">Giao diện</string>
+    <string name="settings_mode">Chế độ tema</string>
+    <string name="mode_system">Theo hệ thống</string>
+    <string name="mode_light">Sáng</string>
+    <string name="mode_dark">Tối</string>
+    <string name="settings_accent">Màu nhấn</string>
+    <string name="settings_custom_color">Màu tùy chỉnh</string>
+    <string name="settings_apply_color">Áp dụng màu</string>
+    <string name="settings_language">Ngôn ngữ</string>
+    <string name="language_title">Ngôn ngữ</string>
+    <string name="lang_system">Theo hệ thống</string>
+    <string name="settings_runtime">Môi trường chạy</string>
+    <string name="env_status">Trạng thái: %1$s</string>
+    <string name="env_active">Đang bật</string>
+    <string name="env_inactive">Chưa bật</string>
+    <string name="env_target">Ứng dụng đích: %1$s</string>
+    <string name="env_framework">Framework: %1$s</string>
+    <string name="env_framework_unknown">Chưa phát hiện tiêm</string>
+    <string name="env_framework_default">Framework tương thích Xposed API</string>
+    <string name="env_api">API: Legacy Xposed API ≥82 · Plugin API v%1$s</string>
+
+    <string name="sign_title">Lịch sử chữ ký</string>
+    <string name="sign_title_uin">Lịch sử chữ ký · %1$s</string>
+    <string name="sign_sort_desc">Thời gian ↓</string>
+    <string name="sign_sort_asc">Thời gian ↑</string>
+    <string name="sign_count">%1$d mục</string>
+    <string name="sign_no_data">Không có dữ liệu</string>
+    <string name="sign_copied">Đã sao chép</string>
+
+    <string name="accounts_hint_uin">Nhập số QQ</string>
+    <string name="accounts_query">Truy vấn</string>
+    <string name="accounts_saved">QQ đã lưu</string>
+    <string name="accounts_empty">Nhập số QQ để xem lịch sử chữ ký</string>
+    <string name="accounts_self">%1$s (tôi)</string>
+    <string name="accounts_count">%1$d chữ ký</string>
+    <string name="accounts_no_data">Không có dữ liệu · nhấn Truy vấn</string>
+    <string name="accounts_bad_uin">Số QQ không hợp lệ</string>
+    <string name="accounts_submitted">Đã gửi yêu cầu lấy cho %1$s</string>
+    <string name="accounts_remove_title">Xóa</string>
+    <string name="accounts_remove_msg">Xóa %1$s khỏi danh sách? (Dữ liệu đã lấy được giữ nguyên)</string>
+    <string name="accounts_remove_ok">Xóa</string>
+    <string name="accounts_inactive_tip">Mô-đun chưa bật — không thể lấy danh sách chữ ký</string>
+    <string name="stop_refresh">Dừng</string>
+    <string name="ptr_cfg_title">Kéo để làm mới</string>
+    <string name="ptr_cfg_style">Kiểu màu vòng</string>
+    <string name="ptr_cfg_style_google">Màu Google</string>
+    <string name="ptr_cfg_style_theme">Màu chủ đề</string>
+    <string name="ptr_cfg_threshold">Ngưỡng làm mới</string>
+    <string name="ptr_cfg_resistance">Hệ số giảm chấn</string>
+    <string name="ptr_cfg_follow">Kiểu di chuyển nội dung</string>
+    <string name="ptr_cfg_follow_float">Vòng nổi</string>
+    <string name="ptr_cfg_follow_push">Dịch xuống</string>
+    <string name="sign_likes_all">%1$d người đã thích</string>
+    <string name="sign_likes_more"> và %1$d người khác đã thích</string>
+    <string name="sign_likes_one"> đã thích</string>
+    <string name="sign_comment_count"> · %1$d bình luận</string>
+    <string name="fw_vector">Vector</string>
+    <string name="fw_lsposed">LSPosed / framework dựa trên LSPosed</string>
+    <string name="fw_edxposed">EdXposed</string>
+    <string name="fw_lspatch">LSPatch (tương thích Legacy Xposed)</string>
+    <string name="fw_taichi">TaiChi / framework tương thích Exposed</string>
+    <string name="fw_sandhook">SandHook · framework tương thích Xposed</string>
+    <string name="fw_unknown">Framework tương thích Xposed API (chưa xác định bản triển khai)</string>
+    <string name="act_confirm">OK</string>
+    <string name="cd_add">Thêm</string>
+    <string name="snack_added_count">Đã thêm %1$d</string>
+    <string name="snack_removed_count">Đã gỡ %1$d</string>
+    <string name="snack_moved_count">Đã chuyển %1$d</string>
+    <string name="snack_group_created">Đã tạo nhóm “%1$s”</string>
+</resources>

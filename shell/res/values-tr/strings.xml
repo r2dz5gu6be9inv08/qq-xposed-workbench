@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QQ Tezgâh</string>
+    <string name="xposed_description">QQ Tezgâh · eski Xposed API konağı</string>
+
+    <string name="cd_back">Geri</string>
+    <string name="cd_select">Seç</string>
+    <string name="cd_settings">Ayarlar</string>
+    <string name="cd_enter">Aç</string>
+    <string name="cd_enter_group">Grubu aç</string>
+    <string name="cd_more">Diğer ayarlar</string>
+
+    <string name="status_active">Modül etkin</string>
+    <string name="status_inactive">Modül etkin değil</string>
+    <string name="stat_installed">Yüklü</string>
+    <string name="stat_enabled">Etkin</string>
+    <string name="stat_logs">Günlükler</string>
+    <string name="logs_recent">Son günlükler</string>
+    <string name="logs_all">Tümü</string>
+    <string name="logs_empty">Henüz günlük yok</string>
+    <string name="logs_title">Günlükler</string>
+    <string name="empty_plugins">Henüz eklenti yok\nİçe aktarmak için sağ alttaki + düğmesine dokunun</string>
+    <string name="btn_new_group">Yeni grup</string>
+    <string name="btn_import_plugin">Eklenti içe aktar</string>
+
+    <string name="sel_count">%1$d seçildi</string>
+    <string name="sel_all">Tümünü seç</string>
+    <string name="sel_none">Seçimi kaldır</string>
+    <string name="sel_invert">Tersine çevir</string>
+
+    <string name="act_rename">Yeniden adlandır</string>
+    <string name="act_enable">Etkinleştir</string>
+    <string name="act_disable">Devre dışı bırak</string>
+    <string name="act_move">Taşı</string>
+    <string name="act_delete">Sil</string>
+    <string name="act_move_group">Gruba taşı</string>
+    <string name="act_remove_group">Gruptan çıkar</string>
+    <string name="act_refetch">Yeniden al</string>
+    <string name="act_save">Kaydet</string>
+    <string name="act_cancel">İptal</string>
+    <string name="act_create">Oluştur</string>
+    <string name="act_close">Kapat</string>
+    <string name="act_undo">Geri al</string>
+    <string name="act_copy">Kopyala</string>
+    <string name="act_refresh">Yenile</string>
+    <string name="toast_refreshed">Yenilendi</string>
+    <string name="toast_copied_token">Kopyalandı %1$s</string>
+
+    <string name="dlg_rename">Yeniden adlandır</string>
+    <string name="dlg_rename_group">Grubu yeniden adlandır</string>
+    <string name="dlg_new_group">Yeni grup</string>
+    <string name="hint_group_name">Grup adı</string>
+    <string name="dlg_move_to">Şuraya taşı</string>
+    <string name="move_to_root">Kök (gruptan çık)</string>
+
+    <string name="group_default">Grup</string>
+    <string name="group_new_default">Yeni grup</string>
+    <string name="group_plugin_count">%1$d eklenti</string>
+    <string name="group_empty">Bu grupta henüz eklenti yok</string>
+    <string name="dlg_add_plugin">Eklenti ekle</string>
+    <string name="dlg_delete_group">Grubu sil</string>
+    <string name="msg_delete_group">%1$s grubu silinsin mi? Eklentiler ana listeye döner</string>
+
+    <string name="toast_no_group">Henüz grup yok — önce bir tane oluşturun</string>
+    <string name="toast_pick_plugin">Önce bir eklenti seçin</string>
+    <string name="toast_no_plugin_to_add">Eklenecek eklenti yok</string>
+    <string name="deleted_item">%1$s silindi</string>
+    <string name="deleted_group">%1$s grubu silindi</string>
+    <string name="deleted_count">%1$d öğe silindi</string>
+    <string name="deleted_plugins_count">%1$d eklenti silindi</string>
+
+    <string name="import_read_fail">Okuma başarısız</string>
+    <string name="import_read_fail_msg">Okuma başarısız: %1$s</string>
+    <string name="import_not_plugin">QXW eklentisi değil</string>
+    <string name="import_meta_incomplete">Eklenti meta verileri eksik</string>
+    <string name="import_api_mismatch">API sürümü uyumsuz: %1$s</string>
+    <string name="import_ok">%1$s içe aktarıldı</string>
+    <string name="import_fail">İçe aktarma başarısız: %1$s</string>
+
+    <string name="plugin_btn_run">Çalıştır</string>
+    <string name="plugin_disabled_toast">Eklenti devre dışı — seçip Etkinleştir düğmesine dokunun</string>
+    <string name="plugin_sent_toast">Gönderildi, QQ çalışırken uygulanır</string>
+    <string name="panel_no_config">Bu eklenti ayar tanımlamıyor</string>
+    <string name="panel_count">%1$d öğe</string>
+    <string name="panel_not_fetched">Alınmadı</string>
+    <string name="panel_subtitle">%1$s · API %2$s</string>
+
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_appearance">Görünüm</string>
+    <string name="settings_mode">Tema modu</string>
+    <string name="mode_system">Sistemi izle</string>
+    <string name="mode_light">Açık</string>
+    <string name="mode_dark">Koyu</string>
+    <string name="settings_accent">Vurgu rengi</string>
+    <string name="settings_custom_color">Özel renk</string>
+    <string name="settings_apply_color">Rengi uygula</string>
+    <string name="settings_language">Dil</string>
+    <string name="language_title">Dil</string>
+    <string name="lang_system">Sistemi izle</string>
+    <string name="settings_runtime">Çalışma ortamı</string>
+    <string name="env_status">Durum: %1$s</string>
+    <string name="env_active">Etkin</string>
+    <string name="env_inactive">Etkin değil</string>
+    <string name="env_target">Hedef uygulama: %1$s</string>
+    <string name="env_framework">Çerçeve: %1$s</string>
+    <string name="env_framework_unknown">Enjeksiyon algılanmadı</string>
+    <string name="env_framework_default">Xposed API uyumlu çerçeve</string>
+    <string name="env_api">API: Legacy Xposed API ≥82 · Eklenti API v%1$s</string>
+
+    <string name="sign_title">İmza geçmişi</string>
+    <string name="sign_title_uin">İmza geçmişi · %1$s</string>
+    <string name="sign_sort_desc">Zaman ↓</string>
+    <string name="sign_sort_asc">Zaman ↑</string>
+    <string name="sign_count">%1$d öğe</string>
+    <string name="sign_no_data">Veri yok</string>
+    <string name="sign_copied">Kopyalandı</string>
+
+    <string name="accounts_hint_uin">QQ numarası girin</string>
+    <string name="accounts_query">Sorgula</string>
+    <string name="accounts_saved">Kayıtlı QQ</string>
+    <string name="accounts_empty">İmza geçmişini görmek için bir QQ numarası girin</string>
+    <string name="accounts_self">%1$s (ben)</string>
+    <string name="accounts_count">%1$d imza</string>
+    <string name="accounts_no_data">Veri yok · Sorgula düğmesine dokunun</string>
+    <string name="accounts_bad_uin">Geçersiz QQ numarası</string>
+    <string name="accounts_submitted">%1$s için alma isteği gönderildi</string>
+    <string name="accounts_remove_title">Kaldır</string>
+    <string name="accounts_remove_msg">%1$s listeden kaldırılsın mı? (Veriler korunur)</string>
+    <string name="accounts_remove_ok">Kaldır</string>
+    <string name="accounts_inactive_tip">Modül etkin değil — imza listesi alınamıyor</string>
+    <string name="stop_refresh">Durdur</string>
+    <string name="ptr_cfg_title">Yenilemek için çek</string>
+    <string name="ptr_cfg_style">Halka renk stili</string>
+    <string name="ptr_cfg_style_google">Google renkleri</string>
+    <string name="ptr_cfg_style_theme">Tema rengi</string>
+    <string name="ptr_cfg_threshold">Yenileme eşiği</string>
+    <string name="ptr_cfg_resistance">Sönümleme katsayısı</string>
+    <string name="ptr_cfg_follow">İçerik takip modu</string>
+    <string name="ptr_cfg_follow_float">Yüzen halka</string>
+    <string name="ptr_cfg_follow_push">İçeriği aşağı kaydır</string>
+    <string name="sign_likes_all">%1$d kişi beğendi</string>
+    <string name="sign_likes_more"> ve %1$d kişi daha beğendi</string>
+    <string name="sign_likes_one"> beğendi</string>
+    <string name="sign_comment_count"> · %1$d yorum</string>
+    <string name="fw_vector">Vector</string>
+    <string name="fw_lsposed">LSPosed / LSPosed tabanlı çerçeve</string>
+    <string name="fw_edxposed">EdXposed</string>
+    <string name="fw_lspatch">LSPatch (Legacy Xposed uyumlu)</string>
+    <string name="fw_taichi">TaiChi / Exposed uyumlu çerçeve</string>
+    <string name="fw_sandhook">SandHook · Xposed uyumlu çerçeve</string>
+    <string name="fw_unknown">Xposed API uyumlu çerçeve (uygulama belirlenemedi)</string>
+    <string name="act_confirm">Tamam</string>
+    <string name="cd_add">Ekle</string>
+    <string name="snack_added_count">%1$d eklendi</string>
+    <string name="snack_removed_count">%1$d çıkarıldı</string>
+    <string name="snack_moved_count">%1$d taşındı</string>
+    <string name="snack_group_created">“%1$s” grubu oluşturuldu</string>
+</resources>

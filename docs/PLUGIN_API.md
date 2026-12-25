@@ -89,7 +89,8 @@ interface HookParam {
 | `options` | `key`,`label`,`options:[]`,`default` | 单选列表 |
 | `button` | `key`,`label` | 写 `_act_<key>`=时间戳 → 插件轮询命令通道 |
 | `placeholders` | `label`,`items:[]` | 蓝字占位符，点击复制 |
-| `data` | `key`,`label`,可选 `titleField` `timeField` `subField` `copyField` | 一行入口，显示条数；点击进通用数据列表页 `DataListActivity`（带「刷新」与「复制」） |
+| `data` | `key`,`label`, 可选 `titleField` `timeField` `subField` `copyField` | 一行入口，显示条数；点击进通用数据列表页 `DataListActivity`（带「刷新」与「复制」） |
+| `checklist` | `key`,`label`,`dataKey`, 可选 `valueField` `titleField` `subField` `selectAll` `selectNone` `invert` | 读 `data/<dataKey>.json` 的条目，逐行勾选；勾选集写回 prefs `key`（换行分隔）。`selectAll`/`invert` 给了文案才显示这两个小号文字按钮；`selectAll` 当全部勾上时自动切成 `selectNone`（没给 `selectNone` 用壳的 `sel_none`）。数据文件被改后自动重画（800ms 轮询 mtime，弹窗关闭即停）。v3+ |
 
 `data` 的数据来自 `ctx.putData(key, json)`（存 `/sdcard/qqxw/data/<key>.json`，兼容旧 `files/data/`），JSON 形状：顶层数组 / `{"items":[…]}` / `{"list":[…]}` / `{"data":[…]}`。
 默认标题字段自动探（`text`/`title`/`name`/`content`/`msg`/`value`/`id`）；点击复制该条，右上「复制」复制全部。
@@ -98,9 +99,36 @@ interface HookParam {
 
 **新插件想要自定义全屏页，不需要改壳**：写 `putData` + schema `data` 即可。
 
+### 3.1 面板多语言（随设置里的语言切换）
+
+schema 里任何「显示文案」字段（`title` / `label` / `desc` / `hint` / `text` / `lines[]` / `options[]`）都可以写两种形式：
+
+```json
+"label": "防撤回"                                       // 旧写法：任何语言都显示这一份
+"label": {"zh": "防撤回", "en": "Anti-recall", "de": "Anti-Rückruf"}
+```
+
+取值顺序：`toLanguageTag`（zh-TW）→ 语言码（zh）→ 语言-地区（zh-CN）→ `en` → 表内第一个非空值 → 默认。
+大小写与 `_`/`-` 归一。**语言表缺某个语言时回落 en，不会白屏**；`zh-TW` 缺省份回落到 `zh`。
+
+`options` 的元素要「存值不变、显示名可翻」时写成对象：
+
+```json
+"options": [
+  {"value": "增量", "label": {"zh": "增量", "en": "Incremental"}},
+  {"value": "全量", "label": {"zh": "全量", "en": "Full"}}
+]
+```
+
+`value` 就是写进 prefs 的值（插件代码里 `ctx.getConfig(key)` 拿到的仍是它，**中文值不用改**），`label` 只用于显示。
+纯字符串元素沿用旧行为（值 = 显示名）。
+
+插件在列表里的显示名也优先取这个 schema 的本地化 `title`（再退 `meta.label` / `id`）。
+
 ## 4. 版本历史
 
 | 版本 | 内容 |
 |---|---|
 | 1 | 初始：hookMethod/hookMethodEx/hookMethodExResult，面板 switch/slider/options/button/input/placeholders/data |
 | 2 | `hook/hookConstructor/hookAllMethods/hookAllConstructors` + `HookParam`；`findClass`；`data` 通用 `DataListActivity`（已对齐 `/sdcard/qqxw/data`、支持顶层数组计数与手动刷新）；`note`/`example`/`desc` 卡片控件；`Api.compatible`；Hook 异常统一打日志 |
+| 3 | 面板新增 `checklist` 控件：读 `data/<dataKey>.json` 逐行勾选，勾选集写回 prefs `key`（换行分隔）；可选 `selectAll`/`invert` 小号文字按钮；数据文件变更自动重画 |

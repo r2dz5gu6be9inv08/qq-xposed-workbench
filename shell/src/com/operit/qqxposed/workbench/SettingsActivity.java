@@ -189,7 +189,7 @@ public class SettingsActivity extends ThemedActivity {
                         .setSingleChoiceItems(items, checked, new DialogInterface.OnClickListener() {
                             @Override public void onClick(DialogInterface d, int which) {
                                 d.dismiss();
-                                if (ThemeManager.LANG_NAMES[which].equals(
+                                if (ThemeManager.LANGS[which].equals(
                                         ThemeManager.lang(SettingsActivity.this))) return;
                                 ThemeManager.setLang(SettingsActivity.this, ThemeManager.LANGS[which]);
                                 recreate();
@@ -238,7 +238,8 @@ public class SettingsActivity extends ThemedActivity {
         TextView fw = findViewById(R.id.envFramework);
         String framework = active
                 ? (rt.framework == null || rt.framework.isEmpty()
-                        ? getString(R.string.env_framework_default) : rt.framework)
+                        ? getString(R.string.env_framework_default)
+                        : FrameworkDetector.localize(this, rt.framework))
                 : getString(R.string.env_framework_unknown);
         fw.setText(getString(R.string.env_framework, framework));
 

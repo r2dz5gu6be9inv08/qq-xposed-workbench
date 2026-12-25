@@ -94,6 +94,47 @@ final class FrameworkDetector {
         return "";
     }
 
+    /** 把 detect()/runtime_status.json 里的框架串（可能含中文）按当前语言输出。 */
+    static String localize(android.content.Context c, String raw) {
+        return c.getString(kindOf(raw));
+    }
+
+    /** 短名（用于首页状态卡 pill，如 "Vector · QQ 9.3.95"）；未知返回 ""。 */
+    static String shortName(String raw) {
+        switch (kind(raw)) {
+            case "vector": return "Vector";
+            case "lsposed": return "LSPosed";
+            case "edxposed": return "EdXposed";
+            case "lspatch": return "LSPatch";
+            case "taichi": return "TaiChi";
+            case "sandhook": return "SandHook";
+            default: return "";
+        }
+    }
+
+    private static int kindOf(String raw) {
+        switch (kind(raw)) {
+            case "vector": return R.string.fw_vector;
+            case "lsposed": return R.string.fw_lsposed;
+            case "edxposed": return R.string.fw_edxposed;
+            case "lspatch": return R.string.fw_lspatch;
+            case "taichi": return R.string.fw_taichi;
+            case "sandhook": return R.string.fw_sandhook;
+            default: return R.string.fw_unknown;
+        }
+    }
+
+    private static String kind(String raw) {
+        String l = raw == null ? "" : raw.toLowerCase(java.util.Locale.ROOT);
+        if (l.contains("vector") || l.contains("matrix")) return "vector";
+        if (l.contains("lsposed") || l.contains("lspd")) return "lsposed";
+        if (l.contains("edxposed")) return "edxposed";
+        if (l.contains("lspatch")) return "lspatch";
+        if (l.contains("taichi") || l.contains("exposed")) return "taichi";
+        if (l.contains("sandhook")) return "sandhook";
+        return "unknown";
+    }
+
     static int engineVersion() {
         try {
             Object value = XposedBridge.class.getMethod("getXposedVersion").invoke(null);

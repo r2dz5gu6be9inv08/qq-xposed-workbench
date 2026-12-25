@@ -1,29 +1,169 @@
 {
-  "title": "文字转语音",
+  "title": {
+    "zh": "文字转语音",
+    "en": "Text-to-speech",
+    "ru": "Синтез речи",
+    "ja": "テキスト読み上げ",
+    "ko": "텍스트 음성 변환",
+    "fr": "Synthèse vocale",
+    "de": "Text-to-Speech",
+    "es": "Texto a voz",
+    "it": "Testo in voce",
+    "pt": "Texto para fala",
+    "nl": "Tekst-naar-spraak",
+    "tr": "Metinden sese",
+    "vi": "Chuyển văn bản thành giọng nói",
+    "th": "แปลงข้อความเป็นเสียง",
+    "id": "Teks ke suara"
+  },
   "items": [
     {
       "type": "switch",
       "key": "send_enabled",
-      "label": "语音发送（#tts）",
-      "desc": "长按“发送”按钮发送",
+      "label": {
+        "zh": "语音发送（#tts）",
+        "en": "Voice sending (#tts)",
+        "ru": "Отправка голоса (#tts)",
+        "ja": "音声送信（#tts）",
+        "ko": "음성 전송(#tts)",
+        "fr": "Envoi vocal (#tts)",
+        "de": "Sprachversand (#tts)",
+        "es": "Envío de voz (#tts)",
+        "it": "Invio vocale (#tts)",
+        "pt": "Envio de voz (#tts)",
+        "nl": "Stem verzenden (#tts)",
+        "tr": "Ses gönderme (#tts)",
+        "vi": "Gửi giọng nói (#tts)",
+        "th": "ส่งเสียง (#tts)",
+        "id": "Kirim suara (#tts)"
+      },
+      "desc": {
+        "zh": "长按“发送”按钮发送",
+        "en": "Long-press the Send button to send",
+        "ru": "Удерживайте кнопку «Отправить»",
+        "ja": "「送信」ボタンを長押しして送信",
+        "ko": "'보내기' 버튼을 길게 눌러 전송",
+        "fr": "Appui long sur Envoyer pour envoyer",
+        "de": "Senden-Taste lange drücken",
+        "es": "Mantén pulsado Enviar para enviar",
+        "it": "Tieni premuto Invia per inviare",
+        "pt": "Pressione e segure Enviar para enviar",
+        "nl": "Houd Verzenden lang ingedrukt",
+        "tr": "Göndermek için Gönder düğmesine basılı tutun",
+        "vi": "Nhấn giữ nút Gửi để gửi",
+        "th": "กดปุ่มส่งค้างไว้เพื่อส่ง",
+        "id": "Tekan lama tombol Kirim untuk mengirim"
+      },
       "default": true
     },
     {
       "type": "example",
-      "title": "使用示例",
-      "lines": ["#tts", "[内容]"]
+      "title": {
+        "zh": "使用示例",
+        "en": "Usage example",
+        "ru": "Пример использования",
+        "ja": "使用例",
+        "ko": "사용 예",
+        "fr": "Exemple d’utilisation",
+        "de": "Anwendungsbeispiel",
+        "es": "Ejemplo de uso",
+        "it": "Esempio d’uso",
+        "pt": "Exemplo de uso",
+        "nl": "Voorbeeld",
+        "tr": "Kullanım örneği",
+        "vi": "Ví dụ sử dụng",
+        "th": "ตัวอย่างการใช้งาน",
+        "id": "Contoh penggunaan"
+      },
+      "lines": [
+        "#tts",
+        {
+          "zh": "[内容]",
+          "en": "[content]",
+          "ru": "[текст]",
+          "ja": "[内容]",
+          "ko": "[내용]",
+          "fr": "[contenu]",
+          "de": "[Inhalt]",
+          "es": "[contenido]",
+          "it": "[contenuto]",
+          "pt": "[conteúdo]",
+          "nl": "[inhoud]",
+          "tr": "[içerik]",
+          "vi": "[nội dung]",
+          "th": "[เนื้อหา]",
+          "id": "[konten]"
+        }
+      ]
     },
     {
       "type": "options",
       "key": "tts_engine",
-      "label": "TTS 引擎",
-      "options": ["系统 TTS", "AI TTS"],
+      "label": {
+        "zh": "TTS 引擎",
+        "en": "TTS engine",
+        "ru": "TTS-движок",
+        "ja": "TTSエンジン",
+        "ko": "TTS 엔진",
+        "fr": "Moteur TTS",
+        "de": "TTS-Engine",
+        "es": "Motor TTS",
+        "it": "Motore TTS",
+        "pt": "Mecanismo TTS",
+        "nl": "TTS-engine",
+        "tr": "TTS motoru",
+        "vi": "Bộ máy TTS",
+        "th": "เอนจิน TTS",
+        "id": "Mesin TTS"
+      },
+      "options": [
+        {
+          "value": "系统 TTS",
+          "label": {
+            "zh": "系统 TTS",
+            "en": "System TTS",
+            "ru": "Системный TTS",
+            "ja": "システム TTS",
+            "ko": "시스템 TTS",
+            "fr": "TTS du système",
+            "de": "System-TTS",
+            "es": "TTS del sistema",
+            "it": "TTS di sistema",
+            "pt": "TTS do sistema",
+            "nl": "Systeem-TTS",
+            "tr": "Sistem TTS",
+            "vi": "TTS hệ thống",
+            "th": "TTS ของระบบ",
+            "id": "TTS sistem"
+          }
+        },
+        {
+          "value": "AI TTS",
+          "label": "AI TTS"
+        }
+      ],
       "default": "系统 TTS"
     },
     {
       "type": "slider",
       "key": "sys_rate",
-      "label": "系统语速",
+      "label": {
+        "zh": "系统语速",
+        "en": "System speed",
+        "ru": "Скорость системы",
+        "ja": "システム速度",
+        "ko": "시스템 속도",
+        "fr": "Vitesse système",
+        "de": "Systemgeschwindigkeit",
+        "es": "Velocidad del sistema",
+        "it": "Velocità di sistema",
+        "pt": "Velocidade do sistema",
+        "nl": "Systeemsnelheid",
+        "tr": "Sistem hızı",
+        "vi": "Tốc độ hệ thống",
+        "th": "ความเร็วระบบ",
+        "id": "Kecepatan sistem"
+      },
       "min": 50,
       "max": 200,
       "step": 10,
@@ -33,7 +173,23 @@
     {
       "type": "slider",
       "key": "sys_pitch",
-      "label": "系统音调",
+      "label": {
+        "zh": "系统音调",
+        "en": "System pitch",
+        "ru": "Тон системы",
+        "ja": "システム音程",
+        "ko": "시스템 음높이",
+        "fr": "Hauteur système",
+        "de": "Systemtonhöhe",
+        "es": "Tono del sistema",
+        "it": "Tono di sistema",
+        "pt": "Tom do sistema",
+        "nl": "Systeemtoonhoogte",
+        "tr": "Sistem tonu",
+        "vi": "Cao độ hệ thống",
+        "th": "ระดับเสียงระบบ",
+        "id": "Nada sistem"
+      },
       "min": 50,
       "max": 200,
       "step": 10,
@@ -42,23 +198,92 @@
     },
     {
       "type": "text",
-      "label": "AI TTS 接口"
+      "label": {
+        "zh": "AI TTS 接口",
+        "en": "AI TTS endpoint",
+        "ru": "Интерфейс AI TTS",
+        "ja": "AI TTSインターフェース",
+        "ko": "AI TTS 인터페이스",
+        "fr": "Interface AI TTS",
+        "de": "AI-TTS-Schnittstelle",
+        "es": "Interfaz AI TTS",
+        "it": "Interfaccia AI TTS",
+        "pt": "Interface AI TTS",
+        "nl": "AI-TTS-interface",
+        "tr": "AI TTS arayüzü",
+        "vi": "Giao diện AI TTS",
+        "th": "อินเทอร์เฟซ AI TTS",
+        "id": "Antarmuka AI TTS"
+      }
     },
     {
       "type": "options",
       "key": "ai_protocol",
-      "label": "接口协议",
-      "options": ["OpenAI兼容", "MiniMax T2A v2"],
+      "label": {
+        "zh": "接口协议",
+        "en": "Protocol",
+        "ru": "Протокол",
+        "ja": "プロトコル",
+        "ko": "프로토콜",
+        "fr": "Protocole",
+        "de": "Protokoll",
+        "es": "Protocolo",
+        "it": "Protocollo",
+        "pt": "Protocolo",
+        "nl": "Protocol",
+        "tr": "Protokol",
+        "vi": "Giao thức",
+        "th": "โปรโตคอล",
+        "id": "Protokol"
+      },
+      "options": [
+        {
+          "value": "OpenAI兼容",
+          "label": {
+            "zh": "OpenAI兼容",
+            "en": "OpenAI compatible",
+            "ru": "Совместимо с OpenAI",
+            "ja": "OpenAI互換",
+            "ko": "OpenAI 호환",
+            "fr": "Compatible OpenAI",
+            "de": "OpenAI-kompatibel",
+            "es": "Compatible con OpenAI",
+            "it": "Compatibile OpenAI",
+            "pt": "Compatível com OpenAI",
+            "nl": "OpenAI-compatibel",
+            "tr": "OpenAI uyumlu",
+            "vi": "Tương thích OpenAI",
+            "th": "รองรับ OpenAI",
+            "id": "Kompatibel OpenAI"
+          }
+        },
+        {
+          "value": "MiniMax T2A v2",
+          "label": "MiniMax T2A v2"
+        }
+      ],
       "default": "OpenAI兼容"
-    },
-    {
-      "type": "note",
-      "text": "OpenAI兼容 → 地址填 .../v1/audio/speech；MiniMax → 地址填 https://api.minimaxi.com/v1/t2a_v2（地址里含 t2a_v2 会自动按 MiniMax 走）。"
     },
     {
       "type": "input",
       "key": "ai_url",
-      "label": "接口地址",
+      "label": {
+        "zh": "接口地址",
+        "en": "Endpoint URL",
+        "ru": "Адрес API",
+        "ja": "API の URL",
+        "ko": "API 주소",
+        "fr": "URL de l’API",
+        "de": "API-URL",
+        "es": "URL de la API",
+        "it": "URL API",
+        "pt": "URL da API",
+        "nl": "API-URL",
+        "tr": "API adresi",
+        "vi": "Địa chỉ API",
+        "th": "URL ของ API",
+        "id": "URL API"
+      },
       "default": "https://api.openai.com/v1/audio/speech"
     },
     {
@@ -70,30 +295,97 @@
     {
       "type": "input",
       "key": "ai_model",
-      "label": "模型",
+      "label": {
+        "zh": "模型",
+        "en": "Model",
+        "ru": "Модель",
+        "ja": "モデル",
+        "ko": "모델",
+        "fr": "Modèle",
+        "de": "Modell",
+        "es": "Modelo",
+        "it": "Modello",
+        "pt": "Modelo",
+        "nl": "Model",
+        "tr": "Model",
+        "vi": "Mô hình",
+        "th": "โมเดล",
+        "id": "Model"
+      },
       "default": "tts-1"
     },
     {
       "type": "input",
       "key": "ai_voice",
-      "label": "音色",
+      "label": {
+        "zh": "音色",
+        "en": "Voice",
+        "ru": "Голос",
+        "ja": "音色",
+        "ko": "음색",
+        "fr": "Voix",
+        "de": "Stimme",
+        "es": "Voz",
+        "it": "Voce",
+        "pt": "Voz",
+        "nl": "Stem",
+        "tr": "Ses",
+        "vi": "Giọng",
+        "th": "เสียง",
+        "id": "Suara"
+      },
       "default": "alloy"
     },
     {
       "type": "options",
       "key": "ai_format",
-      "label": "音频格式",
-      "options": ["mp3", "wav", "opus", "aac", "flac", "pcm"],
+      "label": {
+        "zh": "音频格式",
+        "en": "Audio format",
+        "ru": "Формат аудио",
+        "ja": "音声形式",
+        "ko": "오디오 형식",
+        "fr": "Format audio",
+        "de": "Audioformat",
+        "es": "Formato de audio",
+        "it": "Formato audio",
+        "pt": "Formato de áudio",
+        "nl": "Audioformaat",
+        "tr": "Ses biçimi",
+        "vi": "Định dạng âm thanh",
+        "th": "รูปแบบเสียง",
+        "id": "Format audio"
+      },
+      "options": [
+        "mp3",
+        "wav",
+        "opus",
+        "aac",
+        "flac",
+        "pcm"
+      ],
       "default": "mp3"
-    },
-    {
-      "type": "note",
-      "text": "发送语音时任何格式都会自动解码成 PCM 再发送；pcm 为 24kHz 单声道。"
     },
     {
       "type": "slider",
       "key": "ai_speed",
-      "label": "AI 语速",
+      "label": {
+        "zh": "AI 语速",
+        "en": "AI speed",
+        "ru": "Скорость AI",
+        "ja": "AI 速度",
+        "ko": "AI 속도",
+        "fr": "Vitesse IA",
+        "de": "KI-Geschwindigkeit",
+        "es": "Velocidad de IA",
+        "it": "Velocità IA",
+        "pt": "Velocidade da IA",
+        "nl": "AI-snelheid",
+        "tr": "AI hızı",
+        "vi": "Tốc độ AI",
+        "th": "ความเร็ว AI",
+        "id": "Kecepatan AI"
+      },
       "min": 50,
       "max": 200,
       "step": 10,
@@ -103,13 +395,45 @@
     {
       "type": "input",
       "key": "ai_instructions",
-      "label": "风格指令（可选）",
+      "label": {
+        "zh": "风格指令（可选）",
+        "en": "Style instructions (optional)",
+        "ru": "Инструкции по стилю (необязательно)",
+        "ja": "スタイル指示（任意）",
+        "ko": "스타일 지시(선택)",
+        "fr": "Instructions de style (facultatif)",
+        "de": "Stilvorgaben (optional)",
+        "es": "Instrucciones de estilo (opcional)",
+        "it": "Istruzioni di stile (opzionale)",
+        "pt": "Instruções de estilo (opcional)",
+        "nl": "Stijlinstructies (optioneel)",
+        "tr": "Stil talimatları (isteğe bağlı)",
+        "vi": "Hướng dẫn phong cách (tùy chọn)",
+        "th": "คำแนะนำสไตล์ (ไม่บังคับ)",
+        "id": "Instruksi gaya (opsional)"
+      },
       "default": ""
     },
     {
       "type": "input",
       "key": "ai_extra",
-      "label": "额外请求体 JSON（可选）",
+      "label": {
+        "zh": "额外请求体 JSON（可选）",
+        "en": "Extra request body JSON (optional)",
+        "ru": "Дополнительное тело запроса JSON (необязательно)",
+        "ja": "追加リクエストボディ JSON（任意）",
+        "ko": "추가 요청 본문 JSON(선택)",
+        "fr": "Corps de requête JSON supplémentaire (facultatif)",
+        "de": "Zusätzlicher Request-Body JSON (optional)",
+        "es": "Cuerpo de solicitud JSON extra (opcional)",
+        "it": "Corpo richiesta JSON extra (opzionale)",
+        "pt": "Corpo extra da solicitação JSON (opcional)",
+        "nl": "Extra request-body JSON (optioneel)",
+        "tr": "Ek istek gövdesi JSON (isteğe bağlı)",
+        "vi": "Nội dung yêu cầu JSON bổ sung (tùy chọn)",
+        "th": "เนื้อหาคำขอ JSON เพิ่มเติม (ไม่บังคับ)",
+        "id": "Isi permintaan JSON tambahan (opsional)"
+      },
       "default": "",
       "multiline": true
     }

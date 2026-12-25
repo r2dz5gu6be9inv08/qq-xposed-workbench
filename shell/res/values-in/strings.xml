@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QQ Meja Kerja</string>
+    <string name="xposed_description">QQ Meja Kerja · host API Xposed legacy</string>
+
+    <string name="cd_back">Kembali</string>
+    <string name="cd_select">Pilih</string>
+    <string name="cd_settings">Pengaturan</string>
+    <string name="cd_enter">Buka</string>
+    <string name="cd_enter_group">Buka grup</string>
+    <string name="cd_more">Pengaturan lainnya</string>
+
+    <string name="status_active">Modul aktif</string>
+    <string name="status_inactive">Modul tidak aktif</string>
+    <string name="stat_installed">Terpasang</string>
+    <string name="stat_enabled">Aktif</string>
+    <string name="stat_logs">Log</string>
+    <string name="logs_recent">Log terbaru</string>
+    <string name="logs_all">Semua</string>
+    <string name="logs_empty">Belum ada log</string>
+    <string name="logs_title">Log</string>
+    <string name="empty_plugins">Belum ada plugin\nKetuk + di kanan bawah untuk mengimpor</string>
+    <string name="btn_new_group">Grup baru</string>
+    <string name="btn_import_plugin">Impor plugin</string>
+
+    <string name="sel_count">%1$d dipilih</string>
+    <string name="sel_all">Pilih semua</string>
+    <string name="sel_none">Batal pilih semua</string>
+    <string name="sel_invert">Balik pilihan</string>
+
+    <string name="act_rename">Ganti nama</string>
+    <string name="act_enable">Aktifkan</string>
+    <string name="act_disable">Nonaktifkan</string>
+    <string name="act_move">Pindahkan</string>
+    <string name="act_delete">Hapus</string>
+    <string name="act_move_group">Pindah ke grup</string>
+    <string name="act_remove_group">Keluar dari grup</string>
+    <string name="act_refetch">Ambil ulang</string>
+    <string name="act_save">Simpan</string>
+    <string name="act_cancel">Batal</string>
+    <string name="act_create">Buat</string>
+    <string name="act_close">Tutup</string>
+    <string name="act_undo">Urungkan</string>
+    <string name="act_copy">Salin</string>
+    <string name="act_refresh">Segarkan</string>
+    <string name="toast_refreshed">Diperbarui</string>
+    <string name="toast_copied_token">Disalin %1$s</string>
+
+    <string name="dlg_rename">Ganti nama</string>
+    <string name="dlg_rename_group">Ganti nama grup</string>
+    <string name="dlg_new_group">Grup baru</string>
+    <string name="hint_group_name">Nama grup</string>
+    <string name="dlg_move_to">Pindah ke</string>
+    <string name="move_to_root">Akar (keluar dari grup)</string>
+
+    <string name="group_default">Grup</string>
+    <string name="group_new_default">Grup baru</string>
+    <string name="group_plugin_count">%1$d plugin</string>
+    <string name="group_empty">Grup ini belum punya plugin</string>
+    <string name="dlg_add_plugin">Tambah plugin</string>
+    <string name="dlg_delete_group">Hapus grup</string>
+    <string name="msg_delete_group">Hapus grup %1$s? Plugin di dalamnya kembali ke daftar utama</string>
+
+    <string name="toast_no_group">Belum ada grup — buat dulu satu</string>
+    <string name="toast_pick_plugin">Pilih plugin dulu</string>
+    <string name="toast_no_plugin_to_add">Tidak ada plugin untuk ditambahkan</string>
+    <string name="deleted_item">%1$s dihapus</string>
+    <string name="deleted_group">Grup %1$s dihapus</string>
+    <string name="deleted_count">%1$d item dihapus</string>
+    <string name="deleted_plugins_count">%1$d plugin dihapus</string>
+
+    <string name="import_read_fail">Gagal membaca</string>
+    <string name="import_read_fail_msg">Gagal membaca: %1$s</string>
+    <string name="import_not_plugin">Bukan plugin QXW</string>
+    <string name="import_meta_incomplete">Metadata plugin tidak lengkap</string>
+    <string name="import_api_mismatch">Versi API tidak cocok: %1$s</string>
+    <string name="import_ok">%1$s diimpor</string>
+    <string name="import_fail">Gagal mengimpor: %1$s</string>
+
+    <string name="plugin_btn_run">Jalankan</string>
+    <string name="plugin_disabled_toast">Plugin nonaktif — pilih lalu ketuk Aktifkan</string>
+    <string name="plugin_sent_toast">Terkirim, dijalankan saat QQ berjalan</string>
+    <string name="panel_no_config">Plugin ini tidak punya pengaturan</string>
+    <string name="panel_count">%1$d item</string>
+    <string name="panel_not_fetched">Belum diambil</string>
+    <string name="panel_subtitle">%1$s · API %2$s</string>
+
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_appearance">Tampilan</string>
+    <string name="settings_mode">Mode tema</string>
+    <string name="mode_system">Ikuti sistem</string>
+    <string name="mode_light">Terang</string>
+    <string name="mode_dark">Gelap</string>
+    <string name="settings_accent">Warna aksen</string>
+    <string name="settings_custom_color">Warna khusus</string>
+    <string name="settings_apply_color">Terapkan warna</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="language_title">Bahasa</string>
+    <string name="lang_system">Ikuti sistem</string>
+    <string name="settings_runtime">Lingkungan</string>
+    <string name="env_status">Status: %1$s</string>
+    <string name="env_active">Aktif</string>
+    <string name="env_inactive">Tidak aktif</string>
+    <string name="env_target">Aplikasi target: %1$s</string>
+    <string name="env_framework">Framework: %1$s</string>
+    <string name="env_framework_unknown">Belum ada injeksi terdeteksi</string>
+    <string name="env_framework_default">Framework kompatibel Xposed API</string>
+    <string name="env_api">API: Legacy Xposed API ≥82 · Plugin API v%1$s</string>
+
+    <string name="sign_title">Riwayat tanda tangan</string>
+    <string name="sign_title_uin">Riwayat tanda tangan · %1$s</string>
+    <string name="sign_sort_desc">Waktu ↓</string>
+    <string name="sign_sort_asc">Waktu ↑</string>
+    <string name="sign_count">%1$d item</string>
+    <string name="sign_no_data">Tidak ada data</string>
+    <string name="sign_copied">Disalin</string>
+
+    <string name="accounts_hint_uin">Masukkan nomor QQ</string>
+    <string name="accounts_query">Cari</string>
+    <string name="accounts_saved">QQ tersimpan</string>
+    <string name="accounts_empty">Masukkan nomor QQ untuk melihat riwayat tanda tangan</string>
+    <string name="accounts_self">%1$s (saya)</string>
+    <string name="accounts_count">%1$d tanda tangan</string>
+    <string name="accounts_no_data">Tidak ada data · ketuk Cari</string>
+    <string name="accounts_bad_uin">Nomor QQ tidak valid</string>
+    <string name="accounts_submitted">Permintaan ambil dikirim untuk %1$s</string>
+    <string name="accounts_remove_title">Hapus</string>
+    <string name="accounts_remove_msg">Hapus %1$s dari daftar? (Data tetap disimpan)</string>
+    <string name="accounts_remove_ok">Hapus</string>
+    <string name="accounts_inactive_tip">Modul tidak aktif — tidak bisa mengambil daftar tanda tangan</string>
+    <string name="stop_refresh">Hentikan</string>
+    <string name="ptr_cfg_title">Tarik untuk menyegarkan</string>
+    <string name="ptr_cfg_style">Gaya warna cincin</string>
+    <string name="ptr_cfg_style_google">Warna Google</string>
+    <string name="ptr_cfg_style_theme">Warna tema</string>
+    <string name="ptr_cfg_threshold">Ambang penyegaran</string>
+    <string name="ptr_cfg_resistance">Faktor redaman</string>
+    <string name="ptr_cfg_follow">Mode ikut konten</string>
+    <string name="ptr_cfg_follow_float">Cincin melayang</string>
+    <string name="ptr_cfg_follow_push">Geser ke bawah</string>
+    <string name="sign_likes_all">%1$d orang menyukai ini</string>
+    <string name="sign_likes_more"> dan %1$d lainnya menyukai ini</string>
+    <string name="sign_likes_one"> menyukai ini</string>
+    <string name="sign_comment_count"> · %1$d komentar</string>
+    <string name="fw_vector">Vector</string>
+    <string name="fw_lsposed">LSPosed / framework berbasis LSPosed</string>
+    <string name="fw_edxposed">EdXposed</string>
+    <string name="fw_lspatch">LSPatch (kompatibel Legacy Xposed)</string>
+    <string name="fw_taichi">TaiChi / framework kompatibel Exposed</string>
+    <string name="fw_sandhook">SandHook · framework kompatibel Xposed</string>
+    <string name="fw_unknown">Framework kompatibel Xposed API (implementasi tidak dikenali)</string>
+    <string name="act_confirm">OK</string>
+    <string name="cd_add">Tambah</string>
+    <string name="snack_added_count">%1$d ditambahkan</string>
+    <string name="snack_removed_count">%1$d dihapus</string>
+    <string name="snack_moved_count">%1$d dipindahkan</string>
+    <string name="snack_group_created">Grup “%1$s” dibuat</string>
+</resources>
