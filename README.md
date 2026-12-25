@@ -33,7 +33,7 @@
 - `api/` 插件 API（v3）
 - `plugins/` 插件
 - `docs/PLUGIN_API.md` 插件开发文档。
-**加插件只写 `plugins/<id>/`，不动 `shell/` 和 `api/`**
+- **加插件写 `plugins/<id>/`，不动 `shell/` 和 `api/`**
 - `tools/` 构建脚本（不用 Gradle）
 - `dist/` 预编译 APK
 
