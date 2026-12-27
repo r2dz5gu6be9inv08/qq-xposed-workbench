@@ -52,12 +52,13 @@
             android:textColor="@color/sub"
             android:textSize="12sp" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/act_copy"
-            android:textColor="@color/primary"
-            android:textSize="14sp"
-            android:fontFamily="sans-serif-medium" />
+        <ImageView
+            android:id="@+id/signCopyIcon"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:contentDescription="@string/act_copy"
+            android:padding="4dp"
+            android:src="@drawable/ic_copy_24"
+            android:tint="@color/primary" />
     </LinearLayout>
 </LinearLayout>

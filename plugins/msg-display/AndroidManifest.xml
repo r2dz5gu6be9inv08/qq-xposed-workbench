@@ -12,6 +12,6 @@
         <meta-data android:name="qxw-entry" android:value="com.operit.qqxposed.plugin.msgdisplay.MsgDisplayPlugin" />
         <meta-data android:name="qxw-api-version" android:value="2" />
         <meta-data android:name="qxw-tested-target-package" android:value="com.tencent.mobileqq" />
-        <meta-data android:name="qxw-tested-target-version" android:value="9.3.95" />
+        <meta-data android:name="qxw-target-versions" android:value="9.3.95" />
     </application>
 </manifest>

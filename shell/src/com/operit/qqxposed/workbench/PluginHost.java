@@ -17,6 +17,10 @@ final class PluginHost {
                                    final String framework, final int engineVersion) {
         if (started) return;
         started = true;
+        if (new java.io.File("/sdcard/qqxw/.no_host").exists()) {
+            Log.i(TAG, "no_host flag set: skip PluginHost");
+            return;
+        }
         Log.i(TAG, "PluginHost.start framework=" + framework + " proc=" + lp.processName);
         // 心跳（运行时激活状态）：独立线程 + 1.5s 间隔。
         // 原来挂在 QQ 主线程、400ms 一次，每次都是一次跨进程 ContentResolver.call——

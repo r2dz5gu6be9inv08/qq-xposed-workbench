@@ -64,7 +64,7 @@ public final class AntiRecallPlugin implements QqPlugin {
 
     private final Map<String, Long> recentKeys = new LinkedHashMap<String, Long>() {
         @Override protected boolean removeEldestEntry(Map.Entry<String, Long> e) {
-            return size() > 128;
+            return size() > 512;
         }
     };
 
@@ -312,13 +312,24 @@ public final class AntiRecallPlugin implements QqPlugin {
         String source = "";
     }
 
+    /**
+     * 同一条撤回会被 QQ 反复推送：InfoSyncPush 被本插件吞掉（未交给 native → 无 ack）后，
+     * 服务端约每 8 秒重发一次，实测同一 seq 6 分钟内重复 25 次。
+     * 所以去重键不再带 operatorUid（各解析路径可能不一致），
+     * 窗口从 3s 放大到 24h（LRU 512），同一条撤回只提示一次。
+     */
+    private static final long DEDUP_WINDOW_MS = 24L * 60L * 60L * 1000L;
+
     private void schedule(final Recall r) {
         if (r == null || r.msgSeq <= 0) return;
-        String key = r.chatType + "|" + r.peerUid + "|" + r.msgSeq + "|" + r.operatorUid;
+        String peerKey = (r.peerUid != null && !r.peerUid.isEmpty())
+                ? r.peerUid
+                : ((r.operatorUid == null ? "" : r.operatorUid) + ":" + (r.toUid == null ? "" : r.toUid));
+        String key = r.chatType + "|" + peerKey + "|" + r.msgSeq;
         long now = System.currentTimeMillis();
         synchronized (recentKeys) {
             Long last = recentKeys.get(key);
-            if (last != null && now - last < 3000L) return;
+            if (last != null && now - last < DEDUP_WINDOW_MS) return;
             recentKeys.put(key, now);
         }
         exec.execute(new Runnable() {

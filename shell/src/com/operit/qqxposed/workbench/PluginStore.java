@@ -66,6 +66,8 @@ public final class PluginStore {
         public String label;
         public String testedTargetPackage;
         public String testedTargetVersion;
+        /** 支持的 QQ 版本区间（qxw-target-versions；没写则回退到旧的 tested-target-version） */
+        public String targetVersions = "";
     }
 
     /** 原子写 config.json（tmp + rename）。同时镜像一份到 /sdcard/qqxw/config.json 给 QQ 进程读。 */
@@ -151,6 +153,13 @@ public final class PluginStore {
             m.testedTargetPackage = testedPackage == null ? null : String.valueOf(testedPackage);
             Object testedVersion = md.get("qxw-tested-target-version");
             m.testedTargetVersion = testedVersion == null ? null : String.valueOf(testedVersion);
+            // 支持的 QQ 版本：新键优先，没写就回退到旧的测试基准版本（单个精确版本）
+            Object targetVersions = md.get(QqCompat.META_VERSIONS);
+            String tv = targetVersions == null ? null : String.valueOf(targetVersions).trim();
+            if (tv == null || tv.isEmpty()) {
+                tv = m.testedTargetVersion == null ? "" : m.testedTargetVersion.trim();
+            }
+            m.targetVersions = tv == null ? "" : tv;
             if (m.id == null || m.entry == null) return null;
             return m;
         } catch (Throwable t) {

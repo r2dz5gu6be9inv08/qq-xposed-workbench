@@ -4,8 +4,13 @@ package com.operit.qqxposed.api;
 public final class Api {
     private Api() {}
 
-    /** 当前壳提供的 API 版本。只增不删：v2 加入统一 hook 契约（HookParam/Hook）；v3 加入面板 checklist 控件。 */
-    public static final String VERSION = "3";
+    /**
+     * 当前壳提供的 API 版本。只增不删：
+     * v2 加入统一 hook 契约（HookParam/Hook）；
+     * v3 加入面板 checklist 控件；
+     * v4 加入声明式 collection 集合原语（indexKey/dataPrefix/commands/detail）与自适应轮询。
+     */
+    public static final String VERSION = "4";
 
     /**
      * 插件声明的 api 版本是否被当前壳兼容。
@@ -32,4 +37,6 @@ public final class Api {
     public static final String META_ID = "qxw-plugin-id";
     public static final String META_ENTRY = "qxw-entry";
     public static final String META_API_VERSION = "qxw-api-version";
+    public static final String META_TARGET_VERSIONS = "qxw-target-versions";
+    public static final String META_TESTED_TARGET_VERSION = "qxw-tested-target-version";
 }

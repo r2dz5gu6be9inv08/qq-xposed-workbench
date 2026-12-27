@@ -159,30 +159,103 @@ public class MainActivity extends ThemedActivity {
         statusTicker.removeCallbacks(statusTickerRun);
     }
 
-    /** 每 1 秒只刷 hero 状态（实时跟 QQ 心跳，不重建列表）。 */
+    /** 自适应轮询：状态变化或刚回到前台时 500ms，稳定后降频至 2000ms，降低主线程与磁盘 IO。 */
     private final android.os.Handler statusTicker = new android.os.Handler(android.os.Looper.getMainLooper());
+    private boolean lastRuntimeActive;
+    private String lastRuntimeTitle = "";
+    private String lastRuntimeMeta = "";
+    private int stableStatusTicks;
     private final Runnable statusTickerRun = new Runnable() {
         @Override public void run() {
-            updateRuntimeStatus();
-            statusTicker.postDelayed(this, 200L);
+            boolean changed = updateRuntimeStatus();
+            boolean anyTaskRunning = updatePluginTaskIndicators();
+            if (changed || anyTaskRunning) stableStatusTicks = 0;
+            else if (stableStatusTicks < 4) stableStatusTicks++;
+            long delay = (anyTaskRunning || stableStatusTicks < 3) ? 500L : 2000L;
+            statusTicker.postDelayed(this, delay);
         }
     };
 
-    private void updateRuntimeStatus() {
+    /** 在首页插件行实时展示后台运行中任务状态（基于 _queue / _progress，完全插件无关）。 */
+    private boolean updatePluginTaskIndicators() {
+        if (rootList == null) return false;
+        boolean anyRunning = false;
+        ThemeManager.Palette pal = ThemeManager.palette(this);
+        int dangerColor = getResources().getColor(R.color.danger);
+        for (int i = 0; i < rootList.getChildCount(); i++) {
+            View row = rootList.getChildAt(i);
+            Object tag = row.getTag();
+            if (!(tag instanceof String)) continue;
+            String key = (String) tag;
+            if (!key.startsWith("p:")) continue;
+            String id = key.substring(2);
+            TextView desc = row.findViewById(R.id.pluginDesc);
+            if (desc == null) continue;
+            SharedPreferences sp = SharePrefs.of(this, "plugin_" + id);
+            String queue = sp.getString("_queue", "").trim();
+            if (!queue.isEmpty()) {
+                anyRunning = true;
+                String[] qParts = queue.split("[,\\s]+");
+                int qCount = 0;
+                for (String qp : qParts) if (!qp.isEmpty()) qCount++;
+                String prog = sp.getString("_progress", "").trim();
+                String badge = qCount > 1
+                        ? getString(R.string.home_task_queued, qCount)
+                        : getString(R.string.home_task_running);
+                if (!prog.isEmpty()) {
+                    String[] pp = prog.split(":", 4);
+                    if (pp.length >= 2 && !pp[1].isEmpty()) {
+                        badge += getString(R.string.home_task_count, pp[1]);
+                    }
+                }
+                if (desc.getVisibility() != View.VISIBLE) desc.setVisibility(View.VISIBLE);
+                if (!badge.contentEquals(desc.getText())) desc.setText(badge);
+                desc.setTextColor(pal.primary);
+            } else {
+                PluginStore.Meta m = metas.get(id);
+                String compatNote = m != null ? QqCompat.unverifiedNote(this, m) : null;
+                if (compatNote == null) {
+                    if (desc.getVisibility() != View.GONE) desc.setVisibility(View.GONE);
+                } else {
+                    if (desc.getVisibility() != View.VISIBLE) desc.setVisibility(View.VISIBLE);
+                    if (!compatNote.contentEquals(desc.getText())) desc.setText(compatNote);
+                    desc.setTextColor(dangerColor);
+                }
+            }
+        }
+        return anyRunning;
+    }
+
+    private boolean updateRuntimeStatus() {
         RuntimeInfo.Snapshot runtime = RuntimeInfo.read(this);
         boolean runtimeActive = runtime.isActive();
         TargetSummary target = readTargetSummary();
         String currentTargetVersion = runtimeActive && !TextUtils.isEmpty(runtime.targetVersion)
                 ? runtime.targetVersion : target.version;
-        statusTitle.setText(runtimeActive ? getString(R.string.status_active) : getString(R.string.status_inactive));
-        statusDot.setBackgroundResource(runtimeActive ? R.drawable.bg_dot_on : R.drawable.bg_dot_off);
+        String title = runtimeActive ? getString(R.string.status_active) : getString(R.string.status_inactive);
         String version = TextUtils.isEmpty(currentTargetVersion) ? "" : " " + currentTargetVersion;
         String meta = "QQ" + version;
         if (runtimeActive) {
             String fw = FrameworkDetector.shortName(runtime.framework);
             if (!fw.isEmpty()) meta = fw + " · " + meta;
         }
-        statusMeta.setText(meta);
+        boolean changed = false;
+        if (!title.equals(lastRuntimeTitle)) {
+            lastRuntimeTitle = title;
+            statusTitle.setText(title);
+            changed = true;
+        }
+        if (runtimeActive != lastRuntimeActive) {
+            lastRuntimeActive = runtimeActive;
+            statusDot.setBackgroundResource(runtimeActive ? R.drawable.bg_dot_on : R.drawable.bg_dot_off);
+            changed = true;
+        }
+        if (!meta.equals(lastRuntimeMeta)) {
+            lastRuntimeMeta = meta;
+            statusMeta.setText(meta);
+            changed = true;
+        }
+        return changed;
     }
 
     // ------------------------------------------------------------ data
@@ -340,7 +413,14 @@ public class MainActivity extends ThemedActivity {
             ThemeTint.avatar(icon, R.drawable.ic_plugin_24, pal);
         }
         name.setText(label);
-        desc.setVisibility(View.GONE);
+        String compatNote = QqCompat.unverifiedNote(this, m);
+        if (compatNote == null) {
+            desc.setVisibility(View.GONE);
+        } else {
+            desc.setVisibility(View.VISIBLE);
+            desc.setText(compatNote);
+            desc.setTextColor(getResources().getColor(R.color.danger));
+        }
 
         final SharedPreferences p = SharePrefs.of(this, "plugin_" + id);
         JSONObject schema = schemaOf(id);

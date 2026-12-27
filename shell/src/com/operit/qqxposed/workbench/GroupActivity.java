@@ -268,7 +268,14 @@ public class GroupActivity extends ThemedActivity {
             ThemeTint.avatar(icon, R.drawable.ic_plugin_24, pal);
         }
         name.setText(label);
-        desc.setVisibility(View.GONE);
+        String compatNote = QqCompat.unverifiedNote(this, m);
+        if (compatNote == null) {
+            desc.setVisibility(View.GONE);
+        } else {
+            desc.setVisibility(View.VISIBLE);
+            desc.setText(compatNote);
+            desc.setTextColor(getResources().getColor(R.color.danger));
+        }
 
         final SharedPreferences p = SharePrefs.of(this, "plugin_" + id);
         String quickType = "switch";

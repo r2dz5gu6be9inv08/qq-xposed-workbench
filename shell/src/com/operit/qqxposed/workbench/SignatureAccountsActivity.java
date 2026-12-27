@@ -35,9 +35,21 @@ import java.util.Set;
  */
 public class SignatureAccountsActivity extends ThemedActivity {
 
-    private static final String PREF_PLUGIN = "plugin_signature-history";
+    /** 页面配置（按 extra "page" 选择：signature 默认 / qzone）。 */
+    private String pluginId = "signature-history";
+    private String accountsKey = SignStore.ACCOUNTS;
+    private String dataPrefix = SignStore.LEGACY;
+    private int resTitle = R.string.sign_title;
+    private int resCount = R.string.accounts_count;
+    private int resEmpty = R.string.accounts_empty;
+    private String customTitle;
+    private String customEmpty;
     /** 读真实条数的节奏：60ms 一次，每次显示值最多 +1 → 匀速、每个数字都过一遍 */
-    private static final long POLL_MS = 60L;
+    private static final long POLL_MS_ACTIVE = 250L;
+    private static final long POLL_MS_IDLE = 1500L;
+    private String cmdFetchOne = "fetch_uin";
+    private String cmdFetchAll = "batch";
+    private String cmdStop = "stop";
     /** 数据文件 stat 比较贵，每 5 个 tick 做一次（500ms） */
     private static final int STAMP_EVERY = 5;
     /** 下拉后插件最多 1.2s 才读到命令，这段空窗里别急着把「刷新中」判成结束 */
@@ -74,7 +86,8 @@ public class SignatureAccountsActivity extends ThemedActivity {
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             tick();
-            handler.postDelayed(this, POLL_MS);
+            boolean busy = !refreshing.isEmpty() || System.currentTimeMillis() < stopGuardUntil;
+            handler.postDelayed(this, busy ? POLL_MS_ACTIVE : POLL_MS_IDLE);
         }
     };
 
@@ -96,10 +109,54 @@ public class SignatureAccountsActivity extends ThemedActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sign_accounts);
-        uinInput = findViewById(R.id.uinInput);
+        String pg = getIntent() == null ? null : getIntent().getStringExtra("page");
+        if ("qzone".equals(pg)) {
+            pluginId = "qzone-dump";
+            accountsKey = "qzone_accounts";
+            dataPrefix = "qzone_mood";
+            resTitle = R.string.qzone_title;
+            resCount = R.string.qzone_count;
+            resEmpty = R.string.qzone_empty;
+        } else if ("anonymous".equals(pg)) {
+            pluginId = "anonymous-qa";
+            accountsKey = "anonymous_accounts";
+            dataPrefix = "anonymous_qa";
+            resTitle = R.string.anon_title;
+            resCount = R.string.anon_count;
+            resEmpty = R.string.anon_empty;
+        }
+        if (getIntent() != null) {
+            String exPid = getIntent().getStringExtra("pluginId");
+            String exAcc = getIntent().getStringExtra("accountsKey");
+            String exDp = getIntent().getStringExtra("dataPrefix");
+            String exTitle = getIntent().getStringExtra("titleText");
+            String exEmpty = getIntent().getStringExtra("emptyText");
+            String exHint = getIntent().getStringExtra("idLabel");
+            String exCmdOne = getIntent().getStringExtra("cmdFetchOne");
+            String exCmdAll = getIntent().getStringExtra("cmdFetchAll");
+            String exCmdStop = getIntent().getStringExtra("cmdStop");
+            if (exCmdOne != null && !exCmdOne.isEmpty()) cmdFetchOne = exCmdOne;
+            if (exCmdAll != null && !exCmdAll.isEmpty()) cmdFetchAll = exCmdAll;
+            if (exCmdStop != null && !exCmdStop.isEmpty()) cmdStop = exCmdStop;
+            if (exPid != null && !exPid.isEmpty()) pluginId = exPid;
+            if (exAcc != null && !exAcc.isEmpty()) accountsKey = exAcc;
+            if (exDp != null && !exDp.isEmpty()) dataPrefix = exDp;
+            if (exTitle != null && !exTitle.isEmpty()) customTitle = exTitle;
+            if (exEmpty != null && !exEmpty.isEmpty()) customEmpty = exEmpty;
+            uinInput = findViewById(R.id.uinInput);
+            if (uinInput != null && exHint != null && !exHint.isEmpty()) uinInput.setHint(exHint);
+        }
+        TextView acctTitle = findViewById(R.id.acctTitle);
+        if (acctTitle != null) {
+            if (customTitle != null) acctTitle.setText(customTitle);
+            else acctTitle.setText(resTitle);
+        }
+        if (uinInput == null) uinInput = findViewById(R.id.uinInput);
         uinInput.setBackground(ThemeTint.fieldBackground(this, ThemeManager.palette(this)));
         accountList = findViewById(R.id.accountList);
         accountEmpty = findViewById(R.id.accountEmpty);
+        if (customEmpty != null) accountEmpty.setText(customEmpty);
+        else accountEmpty.setText(resEmpty);
 
         // 把 XML 里的 ScrollView 塞进下拉刷新容器
         FrameLayout ptrHost = findViewById(R.id.ptrHost);
@@ -149,7 +206,7 @@ public class SignatureAccountsActivity extends ThemedActivity {
         if (ptr != null) ptr.loadConfig();
         load();
         tick();
-        handler.postDelayed(poll, POLL_MS);
+        handler.postDelayed(poll, refreshing.isEmpty() ? POLL_MS_IDLE : POLL_MS_ACTIVE);
     }
 
     @Override
@@ -164,11 +221,11 @@ public class SignatureAccountsActivity extends ThemedActivity {
 
     private void load() {
         accounts.clear();
-        accounts.addAll(SignStore.accounts(this));
-        selfUin = SignStore.selfUin(this);
+        accounts.addAll(SignStore.accountsOf(this, accountsKey));
+        selfUin = SignStore.selfUinOf(this, dataPrefix);
         if (accounts.isEmpty() && !selfUin.isEmpty()) {
             accounts.add(selfUin);
-            SignStore.saveAccounts(this, accounts);
+            SignStore.saveAccountsOf(this, accountsKey, accounts);
         }
         rebuildList();
     }
@@ -182,7 +239,7 @@ public class SignatureAccountsActivity extends ThemedActivity {
 
     private void reloadCounts() {
         for (String u : accounts) {
-            storedCount.put(u, SignStore.count(SignStore.readUin(this, u)));
+            storedCount.put(u, SignStore.count(SignStore.readUinOf(this, dataPrefix, u)));
         }
     }
 
@@ -220,7 +277,7 @@ public class SignatureAccountsActivity extends ThemedActivity {
                 h.slot.addView(h.spinner,
                         new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER));
             }
-            tvUin.setText(uin.equals(selfUin) ? getString(R.string.accounts_self, uin) : uin);
+            tvUin.setText(uin);   // 不再给当前登录号加「（我）」后缀
             rows.put(uin, h);
 
             ThemeTint.apply(row, ThemeManager.palette(this));
@@ -229,6 +286,10 @@ public class SignatureAccountsActivity extends ThemedActivity {
                 @Override public void onClick(View v) {
                     Intent i = new Intent(SignatureAccountsActivity.this, SignHistoryActivity.class);
                     i.putExtra("uin", uin);
+                    i.putExtra("page", pluginId);
+                    i.putExtra("dataPrefix", dataPrefix);
+                    i.putExtra("pluginId", pluginId);
+                    if (customTitle != null && !customTitle.isEmpty()) i.putExtra("titleText", customTitle);
                     startActivity(i);
                 }
             });
@@ -277,7 +338,7 @@ public class SignatureAccountsActivity extends ThemedActivity {
     }
 
     private CharSequence countText(int count, boolean busy) {
-        if (count > 0 || busy) return getString(R.string.accounts_count, count);
+        if (count > 0 || busy) return getString(resCount, count);
         return getString(R.string.accounts_no_data);
     }
 
@@ -319,7 +380,7 @@ public class SignatureAccountsActivity extends ThemedActivity {
         }
         if (!accounts.contains(uin)) {
             accounts.add(uin);
-            SignStore.saveAccounts(this, accounts);
+            SignStore.saveAccountsOf(this, accountsKey, accounts);
             rebuildList();
         }
         uinInput.setText("");
@@ -338,10 +399,10 @@ public class SignatureAccountsActivity extends ThemedActivity {
         pullAt = now;
         lastBeatAt = now;
         sawQueue = false;
-        SharedPreferences p = SharePrefs.of(this, PREF_PLUGIN);
+        SharedPreferences p = SharePrefs.of(this, "plugin_" + pluginId);
         p.edit()
                 .putString("_act_target_uin", uin)
-                .putString("_act_fetch_uin", String.valueOf(now))
+                .putString("_act_" + cmdFetchOne, String.valueOf(now))
                 .apply();
         toast(getString(R.string.accounts_submitted, uin));
         syncRows();
@@ -370,10 +431,10 @@ public class SignatureAccountsActivity extends ThemedActivity {
         pullAt = now;
         lastBeatAt = now;
         sawQueue = false;
-        SharedPreferences p = SharePrefs.of(this, PREF_PLUGIN);
+        SharedPreferences p = SharePrefs.of(this, "plugin_" + pluginId);
         p.edit()
                 .putString("_act_batch_uins", sb.toString())
-                .putString("_act_batch", String.valueOf(now))
+                .putString("_act_" + cmdFetchAll, String.valueOf(now))
                 .apply();
         syncRows();
     }
@@ -396,7 +457,7 @@ public class SignatureAccountsActivity extends ThemedActivity {
      *   _progress  → 当前 job 已抓到第几条（驱动数字匀速爬升）
      */
     private void tick() {
-        SharedPreferences p = SharePrefs.of(this, PREF_PLUGIN);
+        SharedPreferences p = SharePrefs.of(this, "plugin_" + pluginId);
         long now = System.currentTimeMillis();
         boolean beat = false;
 
@@ -468,8 +529,8 @@ public class SignatureAccountsActivity extends ThemedActivity {
 
     /** 停止刷新：通知插件清空队列 + 立刻收起本地刷新状态。 */
     private void stopRefresh() {
-        SharePrefs.of(this, PREF_PLUGIN).edit()
-                .putString("_act_stop", String.valueOf(System.currentTimeMillis()))
+        SharePrefs.of(this, "plugin_" + pluginId).edit()
+                .putString("_act_" + cmdStop, String.valueOf(System.currentTimeMillis()))
                 .apply();
         stopGuardUntil = System.currentTimeMillis() + 1500L;
         refreshing.clear();
@@ -487,7 +548,7 @@ public class SignatureAccountsActivity extends ThemedActivity {
                 .setPositiveButton(R.string.accounts_remove_ok, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
                         accounts.remove(uin);
-                        SignStore.saveAccounts(SignatureAccountsActivity.this, accounts);
+                        SignStore.saveAccountsOf(SignatureAccountsActivity.this, accountsKey, accounts);
                         rebuildList();
                     }
                 })

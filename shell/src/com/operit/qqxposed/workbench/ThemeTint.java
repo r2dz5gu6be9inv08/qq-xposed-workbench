@@ -122,7 +122,7 @@ public final class ThemeTint {
             if (c == 0xFFD8E3F8) return p.onSecondaryContainer;
             if (c == 0xFF17293E) return p.heroStart;
             if (c == 0xFF1B344F) return p.heroEnd;
-            if (c == (int) 0xFF33A8C7FAL) return p.ripple;
+            if (c == 0x33A8C7FA) return p.ripple;
         } else {
             if (c == 0xFF0B57D0) return p.primary;
             if (c == 0xFFFFFFFF) return p.onPrimary;

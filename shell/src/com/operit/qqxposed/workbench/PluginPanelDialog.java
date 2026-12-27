@@ -125,6 +125,15 @@ public final class PluginPanelDialog {
         TextView sub = tv(act, subText, 12, R.color.sub);
         sub.setPadding(0, dp(act, 2), 0, 0);
         root.addView(sub);
+
+        // QQ 版本适配行：已验证「适配 QQ x.y.z」，未验证「未验证 ·支持 …」（danger 色）
+        String compatNote = QqCompat.panelNote(act, meta);
+        if (compatNote != null && !compatNote.isEmpty()) {
+            boolean ok = QqCompat.unverifiedNote(act, meta) == null;
+            TextView compat = tv(act, compatNote, 12, ok ? R.color.sub : R.color.danger);
+            compat.setPadding(0, dp(act, 3), 0, 0);
+            root.addView(compat);
+        }
         View divider = new View(act);
         divider.setBackgroundColor(act.getResources().getColor(R.color.line));
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
@@ -132,6 +141,60 @@ public final class PluginPanelDialog {
         dlp.topMargin = dp(act, 14);
         dlp.bottomMargin = dp(act, 4);
         root.addView(divider, dlp);
+
+        // API v4 通用运行状态栏：任意插件只要写了 _queue / _progress，弹窗顶部即实时显示进度与一键停止
+        final String stopCmdKey = resolveStopCommand(schema);
+        final LinearLayout taskBar = new LinearLayout(act);
+        taskBar.setOrientation(LinearLayout.HORIZONTAL);
+        taskBar.setGravity(Gravity.CENTER_VERTICAL);
+        taskBar.setBackground(roundBg(act, pal.primaryContainer, 0));
+        taskBar.setPadding(dp(act, 12), dp(act, 10), dp(act, 10), dp(act, 10));
+        taskBar.setVisibility(View.GONE);
+
+        RingSpinner taskSpin = new RingSpinner(act);
+        LinearLayout.LayoutParams tSpinLp = new LinearLayout.LayoutParams(dp(act, 18), dp(act, 18));
+        tSpinLp.rightMargin = dp(act, 10);
+        taskBar.addView(taskSpin, tSpinLp);
+
+        LinearLayout taskTexts = new LinearLayout(act);
+        taskTexts.setOrientation(LinearLayout.VERTICAL);
+        final TextView taskTitle = tv(act, "", 13, R.color.onPrimaryContainer);
+        taskTitle.setTypeface(medium());
+        taskTitle.setSingleLine(true);
+        taskTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        taskTitle.setTextColor(pal.onPrimaryContainer);
+        final TextView taskSub = tv(act, "", 12, R.color.onPrimaryContainer);
+        taskSub.setSingleLine(true);
+        taskSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        taskSub.setTextColor(pal.onPrimaryContainer);
+        taskSub.setAlpha(0.85f);
+        taskTexts.addView(taskTitle);
+        taskTexts.addView(taskSub);
+        taskBar.addView(taskTexts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        final TextView taskStop = tv(act, act.getString(R.string.stop_refresh), 12, R.color.onPrimary);
+        taskStop.setTypeface(medium());
+        taskStop.setGravity(Gravity.CENTER);
+        taskStop.setPadding(dp(act, 12), dp(act, 6), dp(act, 12), dp(act, 6));
+        ThemeTint.primaryButton(taskStop, pal);
+        taskStop.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                p.edit().putString("_act_" + stopCmdKey, String.valueOf(System.currentTimeMillis())).apply();
+                Toast.makeText(act, act.getString(R.string.panel_stop_sent), Toast.LENGTH_SHORT).show();
+                taskStop.setEnabled(false);
+                taskStop.setAlpha(0.55f);
+                v.postDelayed(() -> { taskStop.setEnabled(true); taskStop.setAlpha(1f); }, 1200L);
+            }
+        });
+        LinearLayout.LayoutParams stopLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        stopLp.leftMargin = dp(act, 8);
+        taskBar.addView(taskStop, stopLp);
+
+        LinearLayout.LayoutParams tbLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tbLp.topMargin = dp(act, 10);
+        root.addView(taskBar, tbLp);
 
         // 插件的控件（schema）
         JSONArray items = schema != null ? schema.optJSONArray("items") : null;
@@ -151,8 +214,24 @@ public final class PluginPanelDialog {
         sv.addView(root);
         dialog.setContentView(sv);
         ThemeTint.apply(sv, pal);
-        // 面板里改过的值要同步回列表行
-        dialog.setOnDismissListener(d -> { if (onChanged != null) onChanged.run(); });
+        // 弹窗内实时轮询 _queue / _progress（活跃 300ms / 空闲 1500ms），关闭即停
+        final android.os.Handler taskHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+        final boolean[] dialogOpen = {true};
+        final Runnable taskPoll = new Runnable() {
+            @Override public void run() {
+                if (!dialogOpen[0]) return;
+                boolean running = updateTaskBanner(p, taskBar, taskTitle, taskSub);
+                taskHandler.postDelayed(this, running ? 300L : 1500L);
+            }
+        };
+        taskHandler.post(taskPoll);
+
+        // 面板里改过的值要同步回列表行，并停止轮询
+        dialog.setOnDismissListener(d -> {
+            dialogOpen[0] = false;
+            taskHandler.removeCallbacks(taskPoll);
+            if (onChanged != null) onChanged.run();
+        });
         dialog.setCanceledOnTouchOutside(true);
         dialog.show();
         Window w = dialog.getWindow();
@@ -198,6 +277,74 @@ public final class PluginPanelDialog {
 
     private static android.graphics.Typeface medium() {
         return android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL);
+    }
+
+    private static String resolveStopCommand(JSONObject schema) {
+        if (schema == null) return "stop";
+        JSONArray items = schema.optJSONArray("items");
+        if (items == null) return "stop";
+        for (int i = 0; i < items.length(); i++) {
+            JSONObject it = items.optJSONObject(i);
+            if (it == null) continue;
+            JSONObject cmds = it.optJSONObject("commands");
+            if (cmds != null) {
+                String s = cmds.optString("stop", "");
+                if (!s.isEmpty()) return s;
+            }
+        }
+        return "stop";
+    }
+
+    private static boolean updateTaskBanner(SharedPreferences p, LinearLayout bar,
+                                            TextView title, TextView sub) {
+        String queue = p.getString("_queue", "").trim();
+        if (queue.isEmpty()) {
+            if (bar.getVisibility() != View.GONE) bar.setVisibility(View.GONE);
+            return false;
+        }
+        String[] parts = queue.split("[,\\s]+");
+        int qCount = 0;
+        String first = "";
+        for (String s : parts) {
+            if (!s.isEmpty()) {
+                if (first.isEmpty()) first = s;
+                qCount++;
+            }
+        }
+        if (qCount == 0) {
+            if (bar.getVisibility() != View.GONE) bar.setVisibility(View.GONE);
+            return false;
+        }
+        String prog = p.getString("_progress", "").trim();
+        android.content.Context c = title.getContext();
+        String tText = qCount > 1
+                ? c.getString(R.string.panel_task_queued, qCount)
+                : c.getString(R.string.panel_task_single, first);
+        String sText = c.getString(R.string.panel_task_working);
+        if (!prog.isEmpty()) {
+            String[] pp = prog.split(":", 4);
+            if (pp.length >= 3) {
+                String who = pp[0];
+                String cur = pp[1];
+                String tot = pp[2];
+                String stg = pp.length >= 4 ? pp[3] : "";
+                StringBuilder sb = new StringBuilder();
+                if (!who.isEmpty()) sb.append(who).append(" · ");
+                if (!tot.isEmpty() && !"0".equals(tot)) {
+                    sb.append(c.getString(R.string.panel_task_count_total, cur, tot));
+                } else {
+                    sb.append(c.getString(R.string.panel_task_count, cur));
+                }
+                if (!stg.isEmpty()) sb.append(" · ").append(stg);
+                sText = sb.toString();
+            } else {
+                sText = prog;
+            }
+        }
+        if (bar.getVisibility() != View.VISIBLE) bar.setVisibility(View.VISIBLE);
+        if (!tText.contentEquals(title.getText())) title.setText(tText);
+        if (!sText.contentEquals(sub.getText())) sub.setText(sText);
+        return true;
     }
 
     private static void addItem(final Activity act, LinearLayout root,
@@ -363,8 +510,8 @@ public final class PluginPanelDialog {
             return;
         }
 
-        if ("data".equals(type)) {
-            addData(act, root, label, key, it, dialog);
+        if ("data".equals(type) || "collection".equals(type)) {
+            addData(act, root, id, label, key, it, dialog);
             return;
         }
 
@@ -418,11 +565,35 @@ public final class PluginPanelDialog {
         if ("input".equals(type)) {
             boolean multiline = it.optBoolean("multiline", false);
             LinearLayout col = card(act);
+            LinearLayout headRow = new LinearLayout(act);
+            headRow.setOrientation(LinearLayout.HORIZONTAL);
+            headRow.setGravity(Gravity.CENTER_VERTICAL);
             TextView lab = tv(act, label, 15, R.color.txt);
             lab.setTypeface(medium());
-            col.addView(lab);
+            headRow.addView(lab, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            final TextView clearBtn = tv(act, act.getString(R.string.panel_clear), 12, R.color.primary);
+            clearBtn.setTextColor(pal.primary);
+            clearBtn.setPadding(dp(act, 8), dp(act, 2), dp(act, 2), dp(act, 2));
+            clearBtn.setBackground(ThemeTint.touchBg(pal));
+            headRow.addView(clearBtn);
+            col.addView(headRow);
+
             final EditText et = new EditText(act);
             et.setText(p.getString(key, PanelI18n.resolve(it.opt("default"), "")));
+            // 声明了 accountsKey：输入框回填「已存 QQ 列表」，与账户页保持一致
+            String accKeyIn = it.optString("accountsKey", "");
+            if (!accKeyIn.isEmpty()) {
+                String joined = accountsJoined(act, accKeyIn);
+                if (!joined.isEmpty()) {
+                    et.setText(joined);
+                    p.edit().putString(key, joined).apply();
+                }
+            }
+            clearBtn.setVisibility(et.getText().length() > 0 ? View.VISIBLE : View.GONE);
+            clearBtn.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { et.setText(""); }
+            });
             if (it.has("hint")) et.setHint(PanelI18n.pick(it, "hint", ""));
             et.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
             et.setSingleLine(!multiline);
@@ -437,7 +608,9 @@ public final class PluginPanelDialog {
                 @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
                 @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
                 @Override public void afterTextChanged(Editable s) {
-                    p.edit().putString(key, s.toString()).apply();
+                    String val = s == null ? "" : s.toString();
+                    clearBtn.setVisibility(val.isEmpty() ? View.GONE : View.VISIBLE);
+                    p.edit().putString(key, val).apply();
                 }
             });
             LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(
@@ -520,12 +693,19 @@ public final class PluginPanelDialog {
     }
 
     /** type=data：不铺条目，只渲染一行（标签 + 条数 + >），点击进通用全屏数据页。 */
-    private static void addData(final Activity act, LinearLayout root, String label, String key,
+    private static void addData(final Activity act, LinearLayout root, final String pluginId,
+                                final String label, String key,
                                 final JSONObject it, final Dialog dialog) {
         String safe = key.replaceAll("[^a-zA-Z0-9_-]", "_");
         int count = 0;
         try {
-            count = countDataItems(readDataRaw(act, safe));
+            // 声明了 accountsKey 的数据项：条数 = 所有已存 QQ 的条数之和
+            String accKey = it.optString("indexKey", it.optString("accountsKey", ""));
+            if (!accKey.isEmpty()) {
+                count = countUinData(act, accKey, it.optString("dataPrefix", key));
+            } else {
+                count = countDataItems(readDataRaw(act, safe));
+            }
         } catch (Throwable ignored) {
         }
 
@@ -553,9 +733,35 @@ public final class PluginPanelDialog {
         row.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 dialog.dismiss();
-                // 老约定：signature_history 走账户页（多 uin 分文件）；其余任意插件走通用数据列表页
-                if ("signature_history".equals(key)) {
-                    act.startActivity(new Intent(act, SignatureAccountsActivity.class));
+                // 通用 collection / 声明式 accounts → 任意插件无需改壳即可复用多实体列表页
+                String type = it.optString("type", "data");
+                String page = it.optString("accounts", "");
+                String indexKey = it.optString("indexKey", it.optString("accountsKey", ""));
+                boolean isGenericCollection = "collection".equals(type) || !indexKey.isEmpty();
+                if (isGenericCollection || !page.isEmpty() || "signature_history".equals(key)) {
+                    Intent ai = new Intent(act, SignatureAccountsActivity.class);
+                    if (!page.isEmpty()) ai.putExtra("page", page);
+                    if (isGenericCollection) {
+                        String pid = it.optString("pluginId", pluginId);
+                        String dp = it.optString("dataPrefix", key);
+                        if (pid != null && !pid.isEmpty()) ai.putExtra("pluginId", pid);
+                        if (!indexKey.isEmpty()) ai.putExtra("accountsKey", indexKey);
+                        if (dp != null && !dp.isEmpty()) ai.putExtra("dataPrefix", dp);
+                        putOpt(ai, "titleText", label);
+                        if (it.has("emptyText")) putOpt(ai, "emptyText", PanelI18n.pick(it, "emptyText", ""));
+                        if (it.has("idLabel")) putOpt(ai, "idLabel", PanelI18n.pick(it, "idLabel", ""));
+                        JSONObject cmds = it.optJSONObject("commands");
+                        if (cmds != null) {
+                            putOpt(ai, "cmdFetchOne", cmds.optString("fetchOne", ""));
+                            putOpt(ai, "cmdFetchAll", cmds.optString("fetchAll", ""));
+                            putOpt(ai, "cmdStop", cmds.optString("stop", ""));
+                        }
+                        JSONObject detail = it.optJSONObject("detail");
+                        if (detail != null) {
+                            putOpt(ai, "detailConfig", detail.toString());
+                        }
+                    }
+                    act.startActivity(ai);
                     return;
                 }
                 Intent i = new Intent(act, DataListActivity.class);
@@ -606,6 +812,69 @@ public final class PluginPanelDialog {
             if (a == null) a = o.optJSONArray("list");
             if (a == null) a = o.optJSONArray("data");
             return a == null ? 0 : a.length();
+        } catch (Throwable ignored) {
+            return 0;
+        }
+    }
+
+    /** 读 accountsKey 声明的已存 QQ 列表（data/&lt;accountsKey&gt;.json 的 uins 数组）。 */
+    private static java.util.List<String> accountsUinsOf(Context c, String accountsKey) {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        String raw = readDataRaw(c, accountsKey);
+        if (raw == null || raw.isEmpty()) return out;
+        try {
+            JSONArray a = new JSONObject(raw.trim()).optJSONArray("uins");
+            if (a == null) return out;
+            for (int i = 0; i < a.length(); i++) {
+                String s = a.optString(i, "");
+                if (!s.isEmpty() && !out.contains(s)) out.add(s);
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    /** accountsKey 的已存 QQ 列表，逗号连接（用于回填 input）。 */
+    private static String accountsJoined(Context c, String accountsKey) {
+        StringBuilder sb = new StringBuilder();
+        for (String u : accountsUinsOf(c, accountsKey)) {
+            if (sb.length() > 0) sb.append(',');
+            sb.append(u);
+        }
+        return sb.toString();
+    }
+
+    /** 单个 uin 的数据条数：优先 &lt;prefix&gt;_&lt;uin&gt;.json；缺失时回退 legacy（uin 字段吻合才算）。 */
+    private static int countOfUin(Context c, String prefix, String uin) {
+        String raw = readDataRaw(c, prefix + "_" + uin);
+        if (raw != null) return jsonCount(raw);
+        String leg = readDataRaw(c, prefix);
+        if (leg != null) {
+            try {
+                if (uin.equals(new JSONObject(leg.trim()).optString("uin", ""))) return jsonCount(leg);
+            } catch (Throwable ignored) {
+            }
+        }
+        return 0;
+    }
+
+    /** 多个 uin 的数据条数之和。 */
+    private static int countUinData(Context c, String accountsKey, String prefix) {
+        int sum = 0;
+        for (String u : accountsUinsOf(c, accountsKey)) sum += countOfUin(c, prefix, u);
+        return sum;
+    }
+
+    /** 数 data json 的条目数：优先顶层 count，其次 items / list / data 数组长度。 */
+    private static int jsonCount(String raw) {
+        if (raw == null || raw.isEmpty()) return 0;
+        try {
+            String trim = raw.trim();
+            if (trim.startsWith("[")) return new JSONArray(trim).length();
+            JSONObject o = new JSONObject(trim);
+            int n = o.optInt("count", -1);
+            if (n >= 0) return n;
+            return countDataItems(trim);
         } catch (Throwable ignored) {
             return 0;
         }

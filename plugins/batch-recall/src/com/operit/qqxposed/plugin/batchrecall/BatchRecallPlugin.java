@@ -550,6 +550,10 @@ public final class BatchRecallPlugin implements QqPlugin {
             sf.setAccessible(true);
             Object s = sf.get(null);
             if (s == null) return null;
+            try {
+                Object rt = s.getClass().getMethod("peekAppRuntime").invoke(s);
+                if (rt != null) return rt;
+            } catch (Throwable ignored) {}
             Field f = mq.getDeclaredField("mAppRuntime");
             f.setAccessible(true);
             return f.get(s);
@@ -568,7 +572,11 @@ public final class BatchRecallPlugin implements QqPlugin {
                 Activity act = (Activity) c;
                 act.runOnUiThread(new Runnable() {
                     @Override public void run() {
-                        try { act.onBackPressed(); } catch (Throwable ignored) {}
+                        try {
+                            if (!act.isFinishing() && !act.isDestroyed()) {
+                                act.onBackPressed();
+                            }
+                        } catch (Throwable ignored) {}
                     }
                 });
             }

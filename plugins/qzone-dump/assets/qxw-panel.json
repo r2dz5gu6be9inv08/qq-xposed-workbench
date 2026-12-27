@@ -1,0 +1,63 @@
+{
+  "title": {
+    "zh": "QQ空间",
+    "en": "QZone"
+  },
+  "quick": {
+    "type": "button",
+    "key": "dump",
+    "label": {
+      "zh": "下载",
+      "en": "Download"
+    }
+  },
+  "items": [
+    {
+      "type": "input",
+      "key": "target_uin",
+      "label": {
+        "zh": "QQ号",
+        "en": "QQ number"
+      },
+      "hint": {
+        "zh": "多个用逗号或换行分隔",
+        "en": "Separate multiple with commas or newlines"
+      },
+      "multiline": true,
+      "accountsKey": "qzone_accounts"
+    },
+    {
+      "type": "button",
+      "key": "dump",
+      "label": {
+        "zh": "下载",
+        "en": "Download"
+      }
+    },
+    {
+      "type": "collection",
+      "key": "qzone_mood",
+      "label": {
+        "zh": "QQ空间",
+        "en": "QZone"
+      },
+      "accounts": "qzone",
+      "indexKey": "qzone_accounts",
+      "accountsKey": "qzone_accounts",
+      "dataPrefix": "qzone_mood",
+      "idLabel": {
+        "zh": "输入 QQ 号",
+        "en": "Enter QQ number"
+      },
+      "emptyText": {
+        "zh": "输入 QQ号，查询对方的说说",
+        "en": "Enter a QQ number to fetch QZone posts"
+      },
+      "commands": {
+        "fetchOne": "fetch_uin",
+        "fetchAll": "batch",
+        "stop": "stop"
+      }
+    }
+  ]
+}

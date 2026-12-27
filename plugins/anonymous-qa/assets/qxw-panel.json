@@ -1,0 +1,63 @@
+{
+  "title": {
+    "zh": "匿问我答",
+    "en": "Anonymous Q&A"
+  },
+  "quick": {
+    "type": "button",
+    "key": "dump",
+    "label": {
+      "zh": "下载",
+      "en": "Download"
+    }
+  },
+  "items": [
+    {
+      "type": "input",
+      "key": "target_uin",
+      "label": {
+        "zh": "QQ号",
+        "en": "QQ number"
+      },
+      "hint": {
+        "zh": "多个用逗号或换行分隔",
+        "en": "Separate multiple with commas or newlines"
+      },
+      "multiline": true,
+      "accountsKey": "anonymous_accounts"
+    },
+    {
+      "type": "button",
+      "key": "dump",
+      "label": {
+        "zh": "下载",
+        "en": "Download"
+      }
+    },
+    {
+      "type": "collection",
+      "key": "anonymous_qa",
+      "label": {
+        "zh": "匿问我答",
+        "en": "Anonymous Q&A"
+      },
+      "accounts": "anonymous",
+      "indexKey": "anonymous_accounts",
+      "accountsKey": "anonymous_accounts",
+      "dataPrefix": "anonymous_qa",
+      "idLabel": {
+        "zh": "输入 QQ 号",
+        "en": "Enter QQ number"
+      },
+      "emptyText": {
+        "zh": "输入 QQ号，查询对方的匿问我答",
+        "en": "Enter a QQ number to fetch Anonymous Q&A"
+      },
+      "commands": {
+        "fetchOne": "fetch_uin",
+        "fetchAll": "batch",
+        "stop": "stop"
+      }
+    }
+  ]
+}

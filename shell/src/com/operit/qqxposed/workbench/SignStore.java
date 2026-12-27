@@ -6,7 +6,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -36,30 +35,32 @@ final class SignStore {
 
     /** 当前登录的 QQ（由插件写进 legacy 数据文件的 uin 字段）。 */
     static String selfUin(Context c) {
-        JSONObject legacy = readJson(c, LEGACY);
-        return legacy == null ? "" : legacy.optString("uin", "");
+        return selfUinOf(c, LEGACY);
     }
 
     /** 取某个 QQ 的个签数据：优先 per-uin 文件，其次 legacy（仅当它就是自己）。 */
     static JSONObject readUin(Context c, String uin) {
-        if (uin == null || uin.isEmpty()) return readJson(c, LEGACY);
-        JSONObject o = readJson(c, LEGACY + "_" + uin);
+        return readUinOf(c, LEGACY, uin);
+    }
+
+    // ------------------------------------------------------------ 通用版本（prefix / accountsKey 由页面传）
+
+    static String selfUinOf(Context c, String prefix) {
+        JSONObject legacy = readJson(c, prefix);
+        return legacy == null ? "" : legacy.optString("uin", "");
+    }
+
+    static JSONObject readUinOf(Context c, String prefix, String uin) {
+        if (uin == null || uin.isEmpty()) return readJson(c, prefix);
+        JSONObject o = readJson(c, prefix + "_" + uin);
         if (o != null) return o;
-        if (uin.equals(selfUin(c))) return readJson(c, LEGACY);
+        if (uin.equals(selfUinOf(c, prefix))) return readJson(c, prefix);
         return null;
     }
 
-    static int count(JSONObject root) {
-        if (root == null) return 0;
-        int n = root.optInt("count", -1);
-        JSONArray items = root.optJSONArray("items");
-        if (items != null && items.length() > n) n = items.length();
-        return Math.max(0, n);
-    }
-
-    static List<String> accounts(Context c) {
+    static List<String> accountsOf(Context c, String accountsKey) {
         List<String> out = new ArrayList<String>();
-        JSONObject o = readJson(c, ACCOUNTS);
+        JSONObject o = readJson(c, accountsKey);
         if (o != null) {
             JSONArray a = o.optJSONArray("uins");
             if (a != null) {
@@ -72,7 +73,7 @@ final class SignStore {
         return out;
     }
 
-    static void saveAccounts(Context c, List<String> uins) {
+    static void saveAccountsOf(Context c, String accountsKey, List<String> uins) {
         try {
             File dir = dataDir(c);
             if (!dir.exists()) dir.mkdirs();
@@ -80,16 +81,37 @@ final class SignStore {
             JSONArray a = new JSONArray();
             for (String s : uins) a.put(s);
             o.put("uins", a);
-            File f = new File(dir, ACCOUNTS + ".json");
-            File tmp = new File(dir, ACCOUNTS + ".json.tmp");
+            File f = new File(dir, accountsKey + ".json");
+            File tmp = new File(dir, accountsKey + ".json.tmp");
+            byte[] bytes = o.toString().getBytes(StandardCharsets.UTF_8);
             try (FileOutputStream out = new FileOutputStream(tmp)) {
-                out.write(o.toString().getBytes(StandardCharsets.UTF_8));
+                out.write(bytes);
             }
             if (!tmp.renameTo(f)) {
+                // Android /sdcard FUSE 在目标已存在时可能拒绝 renameTo，退回直写避免静默丢数据
+                try (FileOutputStream out = new FileOutputStream(f)) {
+                    out.write(bytes);
+                }
                 //noinspection ResultOfMethodCallIgnored
                 tmp.delete();
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    static int count(JSONObject root) {
+        if (root == null) return 0;
+        int n = root.optInt("count", -1);
+        JSONArray items = root.optJSONArray("items");
+        if (items != null && items.length() > n) n = items.length();
+        return Math.max(0, n);
+    }
+
+    static List<String> accounts(Context c) {
+        return accountsOf(c, ACCOUNTS);
+    }
+
+    static void saveAccounts(Context c, List<String> uins) {
+        saveAccountsOf(c, ACCOUNTS, uins);
     }
 }

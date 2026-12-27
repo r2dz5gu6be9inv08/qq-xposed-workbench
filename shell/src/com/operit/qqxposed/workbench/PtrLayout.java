@@ -118,10 +118,16 @@ public class PtrLayout extends FrameLayout {
     private boolean canScrollUp() {
         if (!(content instanceof ViewGroup)) return false;
         ScrollView sv = findScrollView((ViewGroup) content);
-        return sv != null && sv.getScrollY() > 0 && sv.canScrollVertically(-1);
+        // 只看能不能往上滚即可：canScrollVertically(-1) 已包含 scrollY > 0 的语义
+        return sv != null && sv.canScrollVertically(-1);
     }
 
     private static ScrollView findScrollView(ViewGroup g) {
+        // content 本身就是 ScrollView 的情况（SignHistoryActivity / SignatureAccountsActivity
+        // 都是 ptr.setContentView(scroll) 直接塞 ScrollView）：必须先把 g 自己算进去，
+        // 否则只遍历 children 永远返回 null → canScrollUp() 恒为 false →
+        // 滚到下面往回滑（手指向下）时被当成下拉刷新拦掉，看不到上面的个签。
+        if (g instanceof ScrollView) return (ScrollView) g;
         for (int i = 0; i < g.getChildCount(); i++) {
             View c = g.getChildAt(i);
             if (c instanceof ScrollView) return (ScrollView) c;

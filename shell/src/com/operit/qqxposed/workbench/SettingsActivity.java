@@ -161,6 +161,62 @@ public class SettingsActivity extends ThemedActivity {
                 recreate();
             }
         });
+
+        if (customHex != null) {
+            customHex.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { showHexColorDialog(); }
+            });
+            customHex.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override public boolean onLongClick(View v) {
+                    String hex = String.format("#%06X", 0xFFFFFF & Color.rgb(rVal, gVal, bVal));
+                    android.content.ClipboardManager cm =
+                            (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("hex", hex));
+                    }
+                    android.widget.Toast.makeText(SettingsActivity.this,
+                            getString(R.string.toast_copied_token, hex),
+                            android.widget.Toast.LENGTH_SHORT).show();
+                    return true;
+                }
+            });
+        }
+    }
+
+    private void showHexColorDialog() {
+        final android.widget.EditText et = new android.widget.EditText(this);
+        et.setSingleLine(true);
+        et.setHint("#0B57D0");
+        et.setText(String.format("#%06X", 0xFFFFFF & Color.rgb(rVal, gVal, bVal)));
+        int pad = dp(16);
+        et.setPadding(pad, dp(12), pad, dp(12));
+        AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_hex_title)
+                .setView(et)
+                .setPositiveButton(R.string.act_confirm, new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        String raw = et.getText().toString().trim();
+                        if (!raw.startsWith("#")) raw = "#" + raw;
+                        try {
+                            int parsed = Color.parseColor(raw);
+                            ThemeManager.setSeed(SettingsActivity.this, parsed);
+                            recreate();
+                        } catch (Throwable t) {
+                            android.widget.Toast.makeText(SettingsActivity.this,
+                                    getString(R.string.settings_hex_invalid),
+                                    android.widget.Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                })
+                .setNeutralButton(R.string.settings_hex_default, new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        ThemeManager.setSeed(SettingsActivity.this, ThemeManager.PRESET_COLORS[0]);
+                        recreate();
+                    }
+                })
+                .setNegativeButton(R.string.act_cancel, null)
+                .show();
+        ThemeTint.tintDialog(dlg, this);
     }
 
     private void updateCustomPreview() {

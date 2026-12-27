@@ -88,7 +88,13 @@ public final class PluginImport {
                 }
                 tmp.delete();
             }
-            toast(act, act.getString(R.string.import_ok, id));
+            // 支持的 QQ 版本必须声明：没写也能装，但导入时提醒一句（列表里会显示未验证）
+            Object declaredVersions = md.get(QqCompat.META_VERSIONS);
+            if (declaredVersions == null) declaredVersions = md.get(QqCompat.META_VERSIONS_LEGACY);
+            boolean hasVersions = declaredVersions != null
+                    && !String.valueOf(declaredVersions).trim().isEmpty();
+            toast(act, act.getString(hasVersions
+                    ? R.string.import_ok : R.string.import_ok_no_versions, id));
             // 导入即启用（面板里的启用开关已移除）
             try {
                 JSONObject c = WorkbenchData.cfg(act);

@@ -11,7 +11,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -36,8 +35,8 @@ import java.util.Map;
  *                    + likeItemList(a.a.b=昵称) + totalLikeNum
  *
  * 抓取任务串行排队（一次只有一个请求在途，响应归属当前 job）：
- *   - 工作台“扫描”按钮 → 抓自己（增量 / 全量，看 mode）
- *   - 工作台输入 QQ 号 → _act_fetch_uin + _act_target_uin → 抓那个 QQ（全量）
+ *   - 工作台“下载”按钮 → 读 target_uin（可多个；留空则抓自己），一律全量抓取
+ *   - 每次抓取直接抛弃旧数据、清零落盘并从 0 开始计数
  *   只由按钮/输入触发，启动时不自动抓。
  * 落盘：files/qqxw/signature_history_<uin>.json（自己同时写 legacy signature_history.json）
  * putData 同 key 推给壳。
@@ -56,27 +55,22 @@ public class SignatureHistoryPlugin implements QqPlugin {
     private int reqSeq;
     private long notBefore;
 
-    private static final int MAX_PAGES = 60;
-    private String mode = "增量";
+    private static final int MAX_PAGES = 500;
+    private static final int MAX_STAGNANT_PAGES = 3;
+    private static final long PAGE_GAP_MS = 400L;
 
     private String selfUin = "";
     private String lastAct = "0";
     private String lastFetchAct = "0";
     private String lastBatchAct = "0";
     private String lastStopAct = "0";
-
-    /**
-     * 全量刷新前的旧数据备份：刷新开始时先清零（详情页变空白），逐页落盘（个签一个个出现）；
-     * 若中途超时/没翻完，用这份备份把旧条目补回来，别把数据弄丢。
-     */
-    private final Map<String, JSONObject> prevItems = new LinkedHashMap<String, JSONObject>();
+    private String lastDumpAct = "0";
 
     // ------------------------------------------------------------ job queue
 
     private static final class Job {
         String uin;      // "" = 自己（第一次请求时解析）
-        boolean full;    // 全量：翻到 over；增量：整页都旧就停
-        Job(String uin, boolean full) { this.uin = uin; this.full = full; }
+        Job(String uin) { this.uin = uin; }
     }
 
     private final ArrayDeque<Job> queue = new ArrayDeque<Job>();
@@ -86,6 +80,7 @@ public class SignatureHistoryPlugin implements QqPlugin {
     private int tries;
     private boolean requested;
     private int pages;
+    private int stagnantPages;
     private long endTime = Integer.MAX_VALUE;
 
     @Override
@@ -106,17 +101,17 @@ public class SignatureHistoryPlugin implements QqPlugin {
         android.os.HandlerThread th2 = new android.os.HandlerThread("qxw-sig-pub");
         th2.start();
         pub = new Handler(th2.getLooper());
-        mode = ctx.getConfig("mode", "增量");
         logTargetCompatibility();
         hookNotify();
         lastAct = ctx.getConfig("_scan_done", "0");
         lastFetchAct = ctx.getConfig("_fetch_seen", "0");
         lastBatchAct = ctx.getConfig("_batch_seen", "0");
         lastStopAct = ctx.getConfig("_stop_seen", "0");
+        lastDumpAct = ctx.getConfig("_dump_seen", "0");
         // 上次进程死掉时可能留下 _queue/_progress → 清掉，别让 UI 一直转圈
         ctx.setConfig("_queue", "");
         ctx.setConfig("_progress", "");
-        ctx.log("mode=" + mode);
+        ctx.log("signature-history loaded (always full fetch, discard old)");
         startCommandPoll();
     }
 
@@ -148,13 +143,34 @@ public class SignatureHistoryPlugin implements QqPlugin {
         poller.postDelayed(new Runnable() {
             @Override public void run() {
                 try {
-                    mode = ctx.getConfig("mode", mode);
                     String act = ctx.getConfig("_act_scan", "0");
                     if (act != null && !act.equals(lastAct)) {
                         lastAct = act;
                         ctx.setConfig("_scan_done", act);
-                        ctx.log("manual scan requested mode=" + mode);
-                        enqueue("", "全量".equals(mode));
+                        ctx.log("legacy scan requested (forced full)");
+                        enqueue("");
+                    }
+                    // 面板「下载」按钮：读 target_uin（可多个，逗号/分号/空白分隔；留空抓自己）→ 一律全量抓
+                    String da = ctx.getConfig("_act_dump", "0");
+                    if (da != null && !da.equals(lastDumpAct)) {
+                        lastDumpAct = da;
+                        ctx.setConfig("_dump_seen", da);
+                        String raw = ctx.getConfig("target_uin", "");
+                        if (raw != null && !raw.trim().isEmpty()) {
+                            ctx.log("panel dump requested: " + raw);
+                            boolean any = false;
+                            for (String u : raw.trim().split("[,，;；\\s]+")) {
+                                String uu = u.trim();
+                                if (uu.matches("\\d{5,12}")) {
+                                    enqueue(uu);
+                                    any = true;
+                                }
+                            }
+                            if (!any) enqueue("");
+                        } else {
+                            ctx.log("panel dump requested (empty target_uin -> self)");
+                            enqueue("");
+                        }
                     }
                     String fa = ctx.getConfig("_act_fetch_uin", "0");
                     if (fa != null && !fa.equals(lastFetchAct)) {
@@ -163,7 +179,7 @@ public class SignatureHistoryPlugin implements QqPlugin {
                         String tu = ctx.getConfig("_act_target_uin", "");
                         if (tu != null && tu.matches("\\d{5,12}")) {
                             ctx.log("target fetch requested uin=" + tu);
-                            enqueue(tu, true);
+                            enqueue(tu);
                         }
                     }
                     String ba = ctx.getConfig("_act_batch", "0");
@@ -173,9 +189,9 @@ public class SignatureHistoryPlugin implements QqPlugin {
                         String list = ctx.getConfig("_act_batch_uins", "");
                         if (list != null && !list.isEmpty()) {
                             ctx.log("batch refresh requested: " + list);
-                            for (String u : list.split(",")) {
+                            for (String u : list.split("[,，;；\\s]+")) {
                                 String uu = u.trim();
-                                if (uu.matches("\\d{5,12}")) enqueue(uu, true);
+                                if (uu.matches("\\d{5,12}")) enqueue(uu);
                             }
                         }
                     }
@@ -223,13 +239,14 @@ public class SignatureHistoryPlugin implements QqPlugin {
 
     // ------------------------------------------------------------ queue / fetch
 
-    private synchronized void enqueue(String uin, boolean full) {
-        if ((uin == null || uin.isEmpty()) && !selfUin.isEmpty()) uin = selfUin;
+    private synchronized void enqueue(String uin) {
+        if (uin == null) uin = "";
+        if (uin.isEmpty() && !selfUin.isEmpty()) uin = selfUin;
         if (current != null && current.uin.equals(uin)) return;
         for (Job j : queue) {
             if (j.uin.equals(uin)) return;
         }
-        queue.add(new Job(uin, full));
+        queue.add(new Job(uin));
         pumpLocked();
     }
 
@@ -238,12 +255,16 @@ public class SignatureHistoryPlugin implements QqPlugin {
             current = queue.poll();
             jobLoaded = false;
             items.clear();
-            prevItems.clear();
             tries = 0;
             requested = false;
             pages = 0;
+            stagnantPages = 0;
             endTime = Integer.MAX_VALUE;
-            // 全量从头重数：进度从 0 起，旧数据留在文件里，抓完才覆盖
+            // 一律全量：立刻抛弃旧数据、清零落盘并从 0 开始计数
+            if (!current.uin.isEmpty()) {
+                zeroStore(current.uin);
+                jobLoaded = true;
+            }
             postConfig("_progress", current.uin + ":0:0:" + System.currentTimeMillis());
             main.postDelayed(new Runnable() {
                 @Override public void run() { tryFetch(); }
@@ -325,16 +346,8 @@ public class SignatureHistoryPlugin implements QqPlugin {
             }
             String uin = current.uin;
             if (!jobLoaded) {
-                if (current.full) {
-                    // 全量：先备份旧数据，再把落盘/UI 清零 → 详情页变空白，
-                    // 之后每抓一页就落盘一次（个签一个个出现），直到刷新完成。
-                    prevItems.clear();
-                    loadStoreInto(prevItems, uin);
-                    zeroStore(uin);
-                } else {
-                    // 增量：先用旧数据打底，只补新条目
-                    loadStoreFor(uin);
-                }
+                // 一律抛弃旧数据，直接清零落盘并从 0 计数
+                zeroStore(uin);
                 jobLoaded = true;
             }
             Object handler = call(app, "getBusinessHandler", HANDLER_CLASS);
@@ -360,11 +373,19 @@ public class SignatureHistoryPlugin implements QqPlugin {
                                 abortJob("timeout");
                                 return;
                             }
-                            tryFetch();
+                            final int retrySeq = ++reqSeq;
+                            long delay = Math.min(6000L, RETRY_MS * Math.min(tries, 3));
+                            main.postDelayed(new Runnable() {
+                                @Override public void run() {
+                                    synchronized (SignatureHistoryPlugin.this) {
+                                        if (retrySeq == reqSeq && current != null && !requested) tryFetch();
+                                    }
+                                }
+                            }, delay);
                         }
                     }
                 }
-            }, 8000L); // 等回包超时：15s → 8s，掉包时不用干等那么久
+            }, 10000L);
         } catch (Throwable t) {
             ctx.log("fetch error: " + t);
             retryLater();
@@ -378,8 +399,13 @@ public class SignatureHistoryPlugin implements QqPlugin {
             abortJob("retry limit");
             return;
         }
+        final int retrySeq = ++reqSeq;
         main.postDelayed(new Runnable() {
-            @Override public void run() { tryFetch(); }
+            @Override public void run() {
+                synchronized (SignatureHistoryPlugin.this) {
+                    if (retrySeq == reqSeq && current != null && !requested) tryFetch();
+                }
+            }
         }, RETRY_MS);
     }
 
@@ -389,17 +415,17 @@ public class SignatureHistoryPlugin implements QqPlugin {
         current = null;
         requested = false;
         jobLoaded = false;
-        if (c != null && c.full) {
-            // 全量中途失败（超时/重试上限）：别把旧数据清零后就没人管了 → 缺的补回来再落盘
+        reqSeq++;
+        if (c != null && !c.uin.isEmpty()) {
             try {
-                if (items.isEmpty()) restorePrev(c.uin);
-                else { mergePrev(); saveStore(c.uin); }
+                if (!items.isEmpty()) saveStore(c.uin);
+                postConfig("_last_fetch", c.uin + ":" + items.size() + ":" + System.currentTimeMillis());
             } catch (Throwable t) { ctx.log("abort finalize error: " + t); }
         }
         pumpLocked();
     }
 
-    /** 用户点「停止刷新」：清空队列与当前 job，先把已抓到的内容收尾。 */
+    /** 用户点「停止刷新」：清空队列与当前 job，先把已抓到的新内容收尾。 */
     private synchronized void stopAll() {
         queue.clear();
         Job c = current;
@@ -407,10 +433,9 @@ public class SignatureHistoryPlugin implements QqPlugin {
         requested = false;
         jobLoaded = false;
         reqSeq++; // 让在途请求的超时器 / 迟到回包全部作废
-        if (c != null && c.full) {
+        if (c != null && !c.uin.isEmpty() && !items.isEmpty()) {
             try {
-                if (items.isEmpty()) restorePrev(c.uin);
-                else saveStore(c.uin); // 逐步落盘已经写过；这里再收一次尾
+                saveStore(c.uin);
             } catch (Throwable t) { ctx.log("stop finalize error: " + t); }
         }
         postConfig("_queue", "");
@@ -426,14 +451,26 @@ public class SignatureHistoryPlugin implements QqPlugin {
         }
         try {
             requested = false;
-            tries = 0;
             int ret = toInt(readField(rsp, "resultFieldNumber"));
             if (ret != 0) {
-                // 失败包（ret=2 等）：没有数据。不落盘、不覆盖旧数据，直接收工
-                ctx.log("history rsp uin=" + current.uin + " ret=" + ret + " (abort, keep old store)");
-                abortJob("ret=" + ret);
+                tries++;
+                ctx.log("history rsp uin=" + current.uin + " ret=" + ret + " tries=" + tries + "/" + MAX_TRIES);
+                if (tries >= MAX_TRIES) {
+                    abortJob("ret=" + ret);
+                    return;
+                }
+                final int retrySeq = ++reqSeq;
+                long delay = Math.min(6000L, RETRY_MS * Math.min(tries, 3));
+                main.postDelayed(new Runnable() {
+                    @Override public void run() {
+                        synchronized (SignatureHistoryPlugin.this) {
+                            if (retrySeq == reqSeq && current != null && !requested) tryFetch();
+                        }
+                    }
+                }, delay);
                 return;
             }
+            tries = 0;
             Object overObj = readField(rsp, "over");
             boolean over = Boolean.TRUE.equals(overObj);
             Object listObj = readField(rsp, "historySignItems");
@@ -488,7 +525,7 @@ public class SignatureHistoryPlugin implements QqPlugin {
                     o.put("comments", comments);
                     o.put("v", 2);
 
-                    String key = feedsId.isEmpty() ? text : feedsId;
+                    String key = !feedsId.isEmpty() ? feedsId : (t + "|" + text);
                     JSONObject old = items.get(key);
                     if (old == null) added++;
                     else if (old.optInt("v", 0) < 2) needRefresh++;
@@ -505,30 +542,38 @@ public class SignatureHistoryPlugin implements QqPlugin {
                     + " needRefresh=" + needRefresh);
 
             boolean stop = over || got <= 0;
-            if (!stop && !current.full && added == 0 && needRefresh == 0) {
-                ctx.log("增量: 整页均已存在，停止");
-                stop = true;
+            long nextEnd = endTime;
+            if (!stop && minTime != Long.MAX_VALUE) {
+                if (minTime < endTime) {
+                    // 使用 minTime 而不是 minTime - 1，避免漏掉同秒多条个签（已按 key 去重）
+                    nextEnd = minTime;
+                    stagnantPages = (added == 0) ? (stagnantPages + 1) : 0;
+                } else {
+                    // 边界时间没推进：先减 1 跨过同一秒，若连续无新增再停
+                    nextEnd = minTime - 1;
+                    stagnantPages = (added == 0) ? (stagnantPages + 1) : 0;
+                }
+                if (stagnantPages >= MAX_STAGNANT_PAGES) {
+                    ctx.log("history stop: stagnant pages=" + stagnantPages + " at endTime=" + nextEnd);
+                    stop = true;
+                }
             }
             if (!stop && pages < MAX_PAGES && minTime != Long.MAX_VALUE) {
                 pages++;
-                endTime = minTime - 1;
+                endTime = nextEnd;
                 requested = false;
+                final int nextSeq = ++reqSeq;
                 main.postDelayed(new Runnable() {
-                    @Override public void run() { tryFetch(); }
-                }, 150L); // 页间间隔：原来是 800ms，太慢
+                    @Override public void run() {
+                        synchronized (SignatureHistoryPlugin.this) {
+                            if (nextSeq == reqSeq && current != null && !requested) tryFetch();
+                        }
+                    }
+                }, PAGE_GAP_MS);
             } else {
                 ctx.log("history fetch done, uin=" + current.uin
-                        + " pages=" + pages + " total=" + items.size());
-                if (current.full) {
-                    if (items.isEmpty()) {
-                        ctx.log("full fetch got nothing, restore old store uin=" + current.uin);
-                        restorePrev(current.uin);
-                    } else {
-                        // 没抓到 over（页数上限 / 半路停更）：把旧数据里缺的条目补回来，别丢数据
-                        if (!over) mergePrev();
-                        saveStore(current.uin);
-                    }
-                }
+                        + " pages=" + pages + " total=" + items.size() + " over=" + over);
+                saveStore(current.uin);
                 publishProgress(current.uin);
                 postConfig("_last_fetch", current.uin + ":" + items.size()
                         + ":" + System.currentTimeMillis());
@@ -595,38 +640,6 @@ public class SignatureHistoryPlugin implements QqPlugin {
         return new File(qqxwDir(), "signature_history.json");
     }
 
-    private void loadStoreFor(String uin) {
-        loadStoreInto(items, uin);
-    }
-
-    /** 把某个 uin 已落盘的条目读进 dst（只补缺：已存在的 key 不覆盖）。 */
-    private void loadStoreInto(Map<String, JSONObject> dst, String uin) {
-        try {
-            File f = perUinFile(uin);
-            if (!f.exists() && !selfUin.isEmpty() && uin.equals(selfUin)) f = legacyFile();
-            if (!f.exists()) return;
-            byte[] buf = new byte[(int) f.length()];
-            try (java.io.DataInputStream in = new java.io.DataInputStream(new FileInputStream(f))) {
-                in.readFully(buf);
-            }
-            JSONObject root = new JSONObject(new String(buf, StandardCharsets.UTF_8));
-            JSONArray arr = root.optJSONArray("items");
-            if (arr != null) {
-                for (int i = 0; i < arr.length(); i++) {
-                    JSONObject o = arr.optJSONObject(i);
-                    if (o == null) continue;
-                    String key = o.optString("feedsId", "");
-                    if (key.isEmpty()) key = o.optString("text", "");
-                    if (key.isEmpty()) continue;
-                    // 只补缺：本次刚抓到（同 key 更新）的条目不能被旧数据盖回去
-                    if (!dst.containsKey(key)) dst.put(key, o);
-                }
-            }
-        } catch (Throwable t) {
-            ctx.log("load store error: " + t);
-        }
-    }
-
     /** 全量刷新开始时清零：文件/putData 写 count=0 空列表 → 详情页变空白。 */
     private void zeroStore(String uin) {
         try {
@@ -643,21 +656,6 @@ public class SignatureHistoryPlugin implements QqPlugin {
             if (isSelf) postPutData("signature_history", text);
         } catch (Throwable t) {
             ctx.log("zero store error: " + t);
-        }
-    }
-
-    /** 用刷新前的旧数据整份恢复（什么都没抓到 / 中途失败时用）。 */
-    private void restorePrev(String uin) {
-        if (prevItems.isEmpty()) return;
-        items.clear();
-        items.putAll(prevItems);
-        saveStore(uin);
-    }
-
-    /** 把旧数据里本轮没抓到的条目补回来（没翻完就停时用，避免丢数据）。 */
-    private void mergePrev() {
-        for (Map.Entry<String, JSONObject> e : prevItems.entrySet()) {
-            if (!items.containsKey(e.getKey())) items.put(e.getKey(), e.getValue());
         }
     }
 
@@ -700,15 +698,21 @@ public class SignatureHistoryPlugin implements QqPlugin {
     }
 
     private static void writeFile(File f, String text) {
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
         try {
             File tmp = new File(f.getParentFile(), f.getName() + ".tmp");
             try (FileOutputStream out = new FileOutputStream(tmp)) {
-                out.write(text.getBytes(StandardCharsets.UTF_8));
+                out.write(bytes);
             }
-            if (!tmp.renameTo(f)) {
-                //noinspection ResultOfMethodCallIgnored
-                tmp.delete();
+            if (tmp.renameTo(f)) return;
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+            if (tmp.renameTo(f)) return;
+            try (FileOutputStream out = new FileOutputStream(f)) {
+                out.write(bytes);
             }
+            //noinspection ResultOfMethodCallIgnored
+            tmp.delete();
         } catch (Throwable ignored) {
         }
     }

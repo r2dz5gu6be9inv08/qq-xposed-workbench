@@ -1,5 +1,7 @@
 package com.operit.qqxposed.workbench;
 
+import android.content.Context;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -112,5 +114,109 @@ public final class PanelI18n {
             }
         }
         return value;
+    }
+
+    // ------------------------------------------------------------ QQ 表情码表解码
+
+    /** [em]e<code>[/em] → 值。码表打包在 res/raw/emoji_codes.txt（QQNT 表情库 + QQ 系统表情定义）。 */
+    private static java.util.HashMap<String, String> emojiTable;
+    private static java.util.regex.Pattern emojiPat;
+
+    private static synchronized void ensureEmojiTable(Context c) {
+        if (emojiTable != null) return;
+        java.util.HashMap<String, String> m = new java.util.HashMap<String, String>();
+        java.io.InputStream in = null;
+        try {
+            in = c.getResources().openRawResource(R.raw.emoji_codes);
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            String all = new String(bo.toByteArray(), "UTF-8");
+            for (String line : all.split("\n")) {
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("#")) continue;
+                int eq = line.indexOf('=');
+                if (eq <= 0) continue;
+                m.put(line.substring(0, eq), line.substring(eq + 1));
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            try { if (in != null) in.close(); } catch (Throwable ignored) {}
+        }
+        if (emojiPat == null) emojiPat = java.util.regex.Pattern.compile("\\[em\\]e(\\d+)\\[/em\\]");
+        emojiTable = m;
+    }
+
+    /** QQ空间「200000+Unicode 码点」家族（如 e328552 → 😨）按码点直出。 */
+    private static String emojiByCodepoint(String code) {
+        try {
+            long n = Long.parseLong(code);
+            if (n < 200000 || n > 0x10FFFFL + 200000L) return null;
+            int cp = (int) (n - 200000);
+            boolean ok = (cp >= 0x1F000 && cp <= 0x1FAFF)
+                    || (cp >= 0x2600 && cp <= 0x27BF)
+                    || (cp >= 0x2B00 && cp <= 0x2BFF)
+                    || (cp >= 0x2300 && cp <= 0x23FF)
+                    || (cp >= 0x2190 && cp <= 0x21FF);
+            if (!ok || !Character.isValidCodePoint(cp)) return null;
+            return new String(Character.toChars(cp));
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** 把所有 [em]e123[/em] 换成 emoji（无 emoji 版则换 [名字]；完全不认识的换 [表情]）。 */
+    public static String decodeEmoji(Context c, String s) {
+        if (s == null || s.indexOf("[em]") < 0) return s;
+        ensureEmojiTable(c);
+        try {
+            java.util.regex.Matcher mm = emojiPat.matcher(s);
+            StringBuffer sb = new StringBuffer();
+            while (mm.find()) {
+                String code = mm.group(1);
+                String rep = emojiTable.get(code);
+                if (rep == null) rep = emojiByCodepoint(code);
+                if (rep == null) rep = "[表情]";
+                mm.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(rep));
+            }
+            mm.appendTail(sb);
+            return sb.toString();
+        } catch (Throwable t) {
+            return s;
+        }
+    }
+
+    /** 递归就地把 JSON 里的字符串做表情解码（JSONObject / JSONArray 都认）。 */
+    public static void decodeEmojiIn(Context c, Object node) {
+        if (node instanceof JSONObject) {
+            JSONObject o = (JSONObject) node;
+            java.util.Iterator<String> it = o.keys();
+            while (it.hasNext()) {
+                String k = it.next();
+                Object v = o.opt(k);
+                if (v instanceof String) {
+                    String s = (String) v;
+                    if (s.indexOf("[em]") >= 0) {
+                        try { o.put(k, decodeEmoji(c, s)); } catch (Throwable ignored) {}
+                    }
+                } else if (v != null) {
+                    decodeEmojiIn(c, v);
+                }
+            }
+        } else if (node instanceof JSONArray) {
+            JSONArray a = (JSONArray) node;
+            for (int i = 0; i < a.length(); i++) {
+                Object v = a.opt(i);
+                if (v instanceof String) {
+                    String s = (String) v;
+                    if (s.indexOf("[em]") >= 0) {
+                        try { a.put(i, decodeEmoji(c, s)); } catch (Throwable ignored) {}
+                    }
+                } else if (v != null) {
+                    decodeEmojiIn(c, v);
+                }
+            }
+        }
     }
 }

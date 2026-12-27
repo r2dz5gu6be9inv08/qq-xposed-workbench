@@ -596,6 +596,10 @@ public final class AutoSigninPlugin implements QqPlugin {
             String g = targets.get(i);
             if (g == null || !g.matches("\\d{5,12}")) continue;
             boolean arrived = signOne(handler, g, myUin);
+            if (!arrived) {
+                try { Thread.sleep(500L); } catch (InterruptedException ignored) { break; }
+                arrived = signOne(handler, g, myUin);
+            }
             int code;
             String msg;
             synchronized (rspLock) {
@@ -622,6 +626,7 @@ public final class AutoSigninPlugin implements QqPlugin {
             } catch (Throwable ignored) {
             }
             ctx.log("sign " + g + " -> " + sub);
+            publishLog(rows);
             if (i + 1 < limit) {
                 try { Thread.sleep(SEND_GAP_MS); } catch (InterruptedException ignored) { break; }
             }
@@ -715,6 +720,10 @@ public final class AutoSigninPlugin implements QqPlugin {
             sf.setAccessible(true);
             Object mobileQQ = sf.get(null);
             if (mobileQQ == null) return null;
+            try {
+                Object rt = mobileQQ.getClass().getMethod("peekAppRuntime").invoke(mobileQQ);
+                if (rt != null) return rt;
+            } catch (Throwable ignored) {}
             Field f = mq.getDeclaredField("mAppRuntime");
             f.setAccessible(true);
             return f.get(mobileQQ);

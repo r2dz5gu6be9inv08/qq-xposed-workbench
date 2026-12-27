@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 导出：向上箭头 + 开口托盘（自绘，包围盒 x5..19 / y3..21，视觉中心 (12,12)） -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,3 L18,9 h-4 v6 h-4 V9 H6 z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,14 h2 v5 h10 v-5 h2 v7 H5 z" />
+</vector>

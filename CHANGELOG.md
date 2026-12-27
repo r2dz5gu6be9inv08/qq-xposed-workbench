@@ -1,4 +1,290 @@
 # 更新记录
+## 2026-12-27 · 第 71 轮：合入 Gemini v4 升级包（API v4）+ 硬编码清零
+- 21 文件：Api.VERSION 3→4；面板 collection 原语（indexKey/dataPrefix/commands/detail）；弹窗任务栏（_queue/_progress 自适应轮询+停止）；首页任务徽标；数据页搜索/排序/筛选计数/长按菜单；设置 HEX 主题色；轮询节奏 60ms→250/1500ms 自适应。
+- 8 个插件：anonymous-qa/qzone-dump 全量重抓与重试去重；msg-display/anti-recall/auto-signin/batch-recall/tts-read 修复。
+- Gemini 新增的 20 处中文硬编码 → 22 个通用 string 资源（list_* / home_task_* / panel_* / settings_hex_*）× 16 语种；sign_sort_ 插件前缀引用删除。
+- 门禁 --check-new PASS（基线只吸收 Api.java hash）；build+sign+install+QQ 重启，host loaded ok=8 fail=0；plugin_api=4。
+## 2026-12-27 · 第 70 轮：QQ表情码表解码
+- [em]eNNNN[/em] → emoji：码表 shell/res/raw/emoji_codes.txt（604 条，QFace v2 + QQ sys_emoji_config + fraq + 1F601-1F633 区块推导）。
+- PanelI18n.decodeEmoji / decodeEmojiIn / emojiByCodepoint；详情页/导出/通用数据页全量应用。
+- 表外未知 → [表情]；「200000+码点」家族规则自动转。
+## 2026-12-27 · 第 69 轮：面板条数求和 / 去「（我）」/ QQ号回填 / 留言板等宽 + 回复弹窗
+- 面板 data 项（声明 accountsKey）条数改为所有已存 QQ 之和（qzone 10+8+16+753=787；anon 346；sig 264）。
+- input 项（声明 accountsKey）打开面板时回填已存 QQ 列表（逗号），与账户页对齐。
+- 账户页去掉「（我）」后缀；历史个签面板补 QQ号 input + 下载按钮（_act_dump 多号）；两插件面板加 accountsKey/dataPrefix。
+- 留言卡片改固定尺寸 dp(150)×96（原来按内容 WRAP_CONTENT 高低参差）；点卡片 → 回复弹窗（replies：nick：content）。
+- 空 =未开始 残留：壳私有目录的旧 qzone-dump.apk 副本；两份同 md5 后消失。
+## 2026-12-27 · 第 68 轮：合入 v4 修复包 + 门禁 v2（3 个真 Bug + 通用 collection）
+- 合入附带 zip：qqxw-shell-v4-fixes.zip（4 java）、qqxw-purity-guard-v2.zip（门禁 v2 脚本 + 基线 v2）。
+- Bug1 SignStore：renameTo 失败时退回直写目标文件再删 tmp（FUSE 目标已存在时 renameTo 可失败 → 账户列表静默丢）；删未用 FileInputStream 导入。
+- Bug2 SignHistoryActivity：items 与 extraItems 按 feedsId（空则 time+"\0"+text）HashSet 去重。
+- Bug3 SignatureAccountsActivity：删死常量 PREF_PLUGIN。
+- v4 泛化：PluginPanelDialog 的 addData 接 pluginId，支持 "type":"collection" / indexKey|accountsKey 声明式；SignatureAccountsActivity 读通用 Intent extra（pluginId/accountsKey/dataPrefix/titleText/emptyText/idLabel）、透传 titleText；SignHistoryActivity 用 titleText 渲染标题。
+- 门禁 v2：16 语种 strings、api/ 哈希锁、layout 内容硬编码文案、res/ 全量 + Manifest、非 .java 扩展、结构清单锁（无 token 新增文件也 FAIL）。
+- 构建/部署：build.sh OK → sign → 468064B sha256 ed4acbe2… → ih_tools Success → fix-perms.sh → lspd enable → silent restart QQ → host loaded ok=8。
+## 2026-12-27 · 第 66 轮：匿问我答三处真问题
+- 面板「空 = 未开始」仍在 → 上轮改完 qxw-panel.json 未重编，旧 apk（带 note）被壳 syncShare 覆盖回 /sdcard；本轮重编 signed（45526B），面板 asset 已无 note。
+- 壳 files/plugins 的 apk 未同步 → normalize 把 anonymous-qa 从 enabled 删掉（ok=7），「查询 1948819587」请求空转；两份 apk + 两份 config.json 一起换，重启后 ok=8。
+- 两个 QQ 显示同一条数（204）→ 插件写 legacy anonymous_qa.json 时 uin 写成 selfUin，壳 readUinOf 回退把它当「我」的数据；改 `agg.put("uin", uinOverride)`。
+- 实测 1948819587：8 页 → 82 条 total 82 → done；数据 178493220=204 / 1948819587=82。
+
+## 2026-12-27 · 第 65 轮：匿问我答重做（全量 + 全文）
+- 根因：资料卡 SummaryCard businessType=19 只是预览（5 条 + 回答截断成 "...." + cookie 恒空）。
+- 改：列表走原始 OIDB `OidbSvc.0xec4_1`（cookie 翻页），发送用 QQNT 的 `IOidbApi.sendOIDBRequest`（QRoute.api(IOidbApi.class)），
+  回调 `IOidbApi$a.onResult`；cookie 回灌 ReqBody.bytes_cookie，`hasFinish=1` 停止；原始列表的 str_ans 即全文（无 "...."）。
+- 实测 178493220：21 页 → 204 条 / total 215；hasEllipsis=0。
+- qxw-panel.json：anonymous-qa / qzone-dump 删除「空 = 未开始」note。
+- 其他：config.json enabled 补回 anonymous-qa（曾丢失 → host loaded ok=7）。
+
+## 2026-12-27 · 第 64 轮：新插件「匿问我答」（anonymous-qa）
+- 新增 plugins/anonymous-qa（id anonymous-qa，api2，target 9.3.95）：资料卡 businessType=19（oidb_0xec4）拿指定 QQ 的匿问我答。
+  - 发起：IProfileProtocolService.requestProfileCard(Bundle{selfUin,targetUin,comeFromType=1})
+  - 回包：hook AnonymousBusinessProcessor.onProcessProfileService → SparseArray.get(19).buffer → oidb_0xec4.RspBody
+  - 命令链同 qzone-dump：_act_dump / _act_fetch_uin / _act_batch / _act_stop，_queue / _progress
+  - 落盘 anonymous_qa_<uin>.json + anonymous_qa.json（putData），item 带 text(问：…
+答：…)/time/likes/comments 等历史个签渲染字段
+  - 服务端参数：comeFromType 必须 1（0 → iResult=1 SelfCard visit）；fetch_type 只能 1；num>10 无效；单次只回5条（total/answered 仍会给）
+- 壳（SDK 缺口，2 处小改）：SignatureAccountsActivity page==anonymous 分支；SignHistoryActivity isAnon 标题；
+  16 语言新增 anon_title / anon_title_uin / anon_count / anon_empty。
+- 构建/部署：build-plugin → sign → /sdcard/qqxw/plugins + 壳 files/plugins；build.sh → sign → ih_tools → fix-perms → lspd enable → silent restart QQ → host loaded ok=8。
+- 实测：178493220 → ret=0 total=215 answered=207 got=5 over=true。
+## 2026-12-26 · 第 63 轮：QQ空间 — 昵称错（用了登录号昵称）+ 图片打不开（http 明文）+ 导出不全（漏 extraItems）
+- 用户：名字错误 / 图片打不开 / 导出不全。
+- 插件 qzone-dump：新 ownerNickFromFeed()（k(Map) → cell_userinfo.user.nickname）+ pageOwnerNick；selfNickname() 只在 uin==selfUin() 时回退。
+- 壳：manifest usesCleartextTraffic=true；ImgLoader.httpsUrl()（http→https）+ QXWUI 失败日志；QzoneExport collectMoods()（items+extraItems、text||media、time 去重）+ fetch http→https。
+## 2026-12-26 · 第 59 轮：QQ空间 — 访客可点（全屏访客页）+ 互动图标化 + 长按选字（不再点一下就复制）+ 留言卡统一底色 + 说说总数 9
+- 用户要求（图 1/2）：①访客别再贴底下，像 QQ 一样点一下进全屏访客页 ②互动统计要图形化（别写「赞3·评0·转0·浏览50」一行字）③不要点击复制 → 长按选字 ④留言板 4 色卡片底色参差不齐 ⑤「说说实际 9 个，你只标了 6 个」。
+- 壳（只改 shell/）：
+  - 新增 `QzoneVisitorsActivity`（layout activity_qzone_visitors.xml）：顶部返回 + 标题「访客 390」 + 「已加载 30 ·共 390」 + 行卡片（40dp 头像 + 昵称 15 + 时间 12）；按 uin+time 去重、时间倒序；空态「暂无访客」。
+  - `addQzoneStats`：访客格改为可点（bg_row_ripple + contentDescription + 起 Activity）；删 `addVisitors()`（不再贴在页面底部）。
+  - `addItemStats`：文本 stat 行 → 图标+数字横排（新 4 个 vector：ic_stat_like_24 / ic_stat_comment_24 / ic_stat_share_24 / ic_stat_view_24，15dp 图标 + 12sp 数字，onSurfaceVariant）。share 为 0 时用 forward 顶。
+  - 去「点击复制」：说说卡片在 QQ空间模式不设 OnClickListener；tvText / tvLikes / tvComments 改 setTextIsSelectable(true)；复制图标（item_sign 新增 id signCopyIcon）在 QQ空间模式隐藏。留言卡不再点击复制 → tvBody setTextIsSelectable。
+  - 留言卡底色：删 4 色轮转 → 统一 `bg_msg_card`（14dp 圆角 + surfaceContainerHigh）。
+  - 说说数：addQzoneStats 用 `qzone_mood_<uin>.moodTotal`（无则回退 items 数）。
+  - load() 追加 root.extraItems（CGI 补全的 3 条）。
+  - values/strings.xml +3：qzone_visitor_title / qzone_visitor_summary / qzone_visitor_summary_only。
+  - AndroidManifest 注册 .QzoneVisitorsActivity。
+- 插件 qzone-dump：
+  - fetchVisitors：分页重复塞 → 加 seenVis（uin|time）去重（原来 150 条里同一批 30 人重复 5 次）；实测 30 条 pages=2 totalnum=390。
+  - 新增 fetchMoodTotal：cookie → `emotion_cgi_msglist_v6`（g_tk）→ code=0 total=9 msglist=9 → 写 `qzone_mood_<uin>.moodTotal=9`；
+    并把 msglist 里 items 没有的 3 条（created_time 不在 items.time 里的）写进 `extraItems`（text/time/media，pic url3→url2→url1→hd_url）。
+    实测 extra=3：1795491882「Shell:/ $ rm -rf /China/...」、1795289149「信任的。。。人。。。吗？...」、1795112826「在基岩版 mc 中，ex 指令...」。
+  - 未解：feed 协议 attach_info 自己写 total=6（两种 cmd 都 6），所以 6 条走 feed、3 条只能靠 msglist CGI 补。
+- 构建/部署：build.sh + build-plugin → apk_reverse_sign(androidkey/android, pkcs12.keystore) → ih_tools 装壳 Success → sh fix-perms.sh → 插件 cp /sdcard/qqxw/plugins + /sdcard/Download → silent stop/launch QQ → host loaded ok=7 → prefs 触发 fetch。
+- 实测：moodlist total=9 extra=3；visitor count=30 totalnum=390 pages=2；moodTotal=9 落盘。
+- 静态验证：dex 含 QzoneVisitorsActivity / extraItems / moodTotal / ic_stat_like_24 / bg_msg_card；manifest 有 .QzoneVisitorsActivity。
+- 未验证：界面观感（UI 红线，待用户看）。
+## 2026-12-26 · 第 58 轮：QQ空间页按 QQ 的样子重排（头/统计行/留言横卡/全部动态）+ 昵称 + 数量对齐 + 个签刷新
+- 用户要求：①头 = 头像 | 昵称 / 个签 / QQ号 ②其他大致像 QQ空间（图1：统计行 + 留言横滑卡片 + 全部动态）③说说卡片像图4 ④个签不更新 ⑤面板 8 条 vs 账户页 6 条 vs QQ 显示 12 条 ⑥上轮区块跳转条去掉。
+- 壳 SignHistoryActivity（只改 shell/）：
+  - addQzoneHeader 重写：64dp 头像 + 右列 昵称(18 medium) / 个签(13 sub,2行) / "QQ <uin>"(12 sub)。
+  - 新 addQzoneStats：说说 / 相册 / 留言 / 访客（数字 18sp 在上 + 标签 12sp 在下，等分 4 列）。
+  - addMessages → 横向滚动小卡片（150dp，4 色轮转 primaryContainer/secondaryContainer/tertiaryContainer/surfaceContainerHigh，22dp 头像+昵称+正文4行+"N 条回复"）。
+  - 说说前加 sectionHead(「全部动态」)；「展开」文案合一为「查看全文」(zh)。
+  - 去掉第57轮的 qzoneNav 跳转条（layout + buildQzoneNav/addNavChip/scrollToSection 全部删）。
+  - doRefresh：isQzone 时顺手写 plugin_signature-history 的 `_act_target_uin/_act_fetch_uin` → 头部个签跟着刷。
+  - 16 语言 +5：qzone_stat_mood / qzone_stat_album / qzone_stat_msg / qzone_stat_visitor / qzone_all_feed（.agent/tmp/add_qzone_round58_strings.py）。
+- 插件 qzone-dump：
+  - 昵称：rsp.loginuin_info.nickname 是空串（实测）→ 改 `MobileQQ.sMobileQQ.peekAppRuntime().getCurrentNickname()`（QQAppInterface 有该方法），写进 qzone_mood_<uin>.nick。
+  - 汇总修：qzone_mood（面板 data）以前把所有 QQ 的说说混一起（6+2=8）→ 改成只放「updatedAt 最新的那个 uin」+ root.uin；qzone_accounts 仍列全部。
+  - 试了 cmd=getProfileFeedsByTime(18)：回包页大小/总数与 getProfileFeeds 一样（6），attach `offset=0&total=6` → 服务端就认 6 条。
+- 实测：nick=😨😨🈲🈲人类🈶㊙️😱；agg uin=1948819587 count=6 == 每 uin 6；visitor 150/390；msg 4；photo 57。
+- 未解：QQ空间个人档显示「说说12」但服务端 feeds total=6（两种 cmd 都 6、翻页同页）——不是我们算错。
+## 2026-12-26 · 第 57 轮：QQ空间页区块化（不再「生硬塞在底下」）+ 留言板乱码 + 访客分页 + 导出留言
+- 用户：QQ 空间插件「就是很生硬地塞在底下，我也不知道你在干什么」+「没完成的东西继续做」。
+- 壳 SignHistoryActivity（只改 shell/）：
+  - 新增顶部区块跳转条 qzoneNav（HorizontalScrollView + chip，**不是 tab**）：说说 N / 留言板 · N / 访客 N，点一下 smoothScroll 到区块；条数已在此，顶部「共 N 条」在 QQ空间模式下收起，只在刷新时当进度显示。
+  - 三个区块统一用 sectionHead（16sp medium + 计数，上下留白拉开），说说也加了「N条说说」标题。
+  - 留言板：独立卡片（昵称 primary 13sp → 正文 15sp → 回复列表「昵称：内容」→ 时间），不再复用说说 item_sign 卡片。
+  - 访客：头像（q1.qlogo.cn 36dp 圆）+ 昵称 + 时间，行卡片；标题「访客 150 / 390」（totalnum）。
+  - 空态改 centered emptyHint；删掉死代码 addPhotos / sectionTitle。
+  - layout activity_sign_history.xml：signCount 下新增 qzoneNavScroll/qzoneNav。
+- 插件 qzone-dump：
+  - **留言板乱码根因**：get_msgb 的 URL 没带 inCharset/outCharset（访客那支带了）→ 服务器回 GBK。补 `&inCharset=utf-8&outCharset=utf-8`；httpGet 再加「UTF-8 解出 U+FFFD 就退回 GBK 再试」的兜底。
+  - **访客分页**：cgi_get_visitor_simple start=0/30/... 最多 5 页（150 条），重复页 / 短页 / 到 total 停；root.pages 记实际页数。实测 150 条 pages=5 totalnum=390。
+- 壳 QzoneExport：导出补留言板（说说.json 的 messages/counts.message、说说.html 留言区块、资料.md「## 留言板」段）。
+- 部署：build.sh + build-plugin → sign → ih_tools 装壳 → fix-perms → 插件拷 /sdcard/qqxw/plugins + 壳 files/plugins(10238 600) → silent stop/launch QQ → host loaded ok=7 → prefs 触发 dump。
+- 实测：msgb 4 条中文正常（「不错哟」「你好」「咪」）；访客 150/150/5页；truncated 全文链照常。
+- 未做：昵称里 QQ 表情 `[em]e328552[/em]` 未解码（QQ 表情 id → unicode 表没找到，全量 smali grep 超时）；访客上限 150（390 全拉会让 LinearLayout 卡）。
+## 2026-12-26 · 第 56 轮：QQ空间 — 留言板 + 真实访客列表（QQ webview cookie → QZone CGI）
+- 插件 qzone-dump：detail 完后新加 HTTP 阶段 STAGE_MSGB：
+  - 反射 SwiftBrowserCookieMonster.g(url) 拿 QQ 自己的 webview cookie（含 skey/p_skey）→ g_tk。
+  - get_msgb → 留言板（qzone_message_<uin>.json）；cgi_get_visitor_simple(mask=2) → 访客（qzone_visitor_<uin>.json）。
+  - 实测：msgb 4 条；访客 30 条，totalnum=390。
+- 壳 SignHistoryActivity：新 messages 字段 + addMessages() 段；stampOf/load 接入 qzone_message_<uin>；16 语言 +2。
+- 部署：插件 + 壳（sign → ih_tools → fix-perms）均已上机；QQ 仅重启过一次（加载新插件）。
+## 2026-12-26 · 第 54 轮：弱网复发诊断（根治未消）→ 转新对话做「去掉 LSPlant ShouldUseInterpreterEntrypoint hook」
+- :MSF 仍 SIGSEGV at ShouldUseInterpreterEntrypoint（crash buffer 128 条，12-25 18:07~12-26 04:59）；verify/bg-dexopt=verify/Vector3120 均未止住。
+- 定因：LSPlant 在 Android ≤12 仍 hook 该 ART 函数（PR#49 只 T+ 不 hook）；scope 无进程粒度（db schema 只到 app_pkg_name/user_id）；模块侧 processName 过滤无效。
+- 用户选 C：自编去 hook 的 LSPlant/Vector → 开新对话新项目。
+- 本轮无代码变更。善后：删 /sdcard/tmp_lspd。
+
+## 2026-12-26 · 第 53 轮：QQ空间互动数据 + 说说全文(getDetail) + 与防撤回同包
+- 全量 smali（/storage/emulated/0/Download/apktool_out，43 包）定位：`singlefeed` Map 的 key 是 cell 类型号，
+  `com.qzone.proxy.feedcomponent.model.k(Map)` 负责解码（a=cell_comm / e=cell_summary / l=cell_comment / m=cell_like /
+  n=cell_share / o=cell_forward / c=cell_id / f0=cell_forward_list）。
+- 插件 `statsFromFeed()`（按 cell 类型名反射取值，不依赖混淆字段名）→ item.stats：
+  like / likers(cell_like.likemans[].user.nickname) / comment / comments[].{name,text,time} /
+  share / forward / forwarders(cell_forward_list.fwdmans) / view=cell_comm.comment_view_num（浏览）/
+  truncated=cell_summary.hasmore>0；另 `_cellid`/`_subid`(cell_id) `_appid`(cell_comm.appid) 供 detail 用。
+- 壳 `SignHistoryActivity.addItemStats()`：卡片底部「赞 N ·评 N ·转 N ·浏览 N」+「赞过：…」+「转发：…」+ 评论摘要；
+  16 语言 +3：qzone_stat_bar / qzone_likers / qzone_forwarders（.agent/tmp/add_qzone_stats_strings.py）。
+- 说说全文：`QzoneGetFeedDetailRequest(long uin, int appid, String cellid, String subid, int refresh_type,
+  String attach_info, int count, Map busi_param)` → cmd `QzoneNewService.detail.shuoshuo` →
+  `mobile_detail_rsp.detail_data.singledetail`(同款 Map) key4 = 全文。
+  插件新 STAGE_DETAIL（在 photo 阶段后）：对 truncated 的逐条发 getDetail → 回包改写 text、truncated=false、回写 store+putData。
+- detail 阶段超时只跳过当前那条（不再 finishCurrentLocked 结束整个 uin）。
+- 实测：第 3 条 500 → 2657 字（truncated=false），确认 detail 链路通；之后连锁超时是 QQ 被系统重启（pid 反复改）+ 内存吃紧。
+- 兼容：另一个 AI 第 52 轮（plugins/anti-recall 去重窗口 24h），只改插件；我这边没碰它。
+- 产物：dist/qqxw-shell.apk + qzone-dump-plugin.apk + anti-recall-plugin.apk；/sdcard/Download 三件 +
+  `qqxw-20261226-qzone-antirecall.zip`（三个一起）。
+## 2026-12-26 · 第 52 轮：防撤回灰条重复（同一条撤回被 InfoSyncPush 反复重发）
+- 用户截图：群里同一条撤回 `Talloran 试图撤回一条消息 [seq=89771]` 重复了 4+ 次。
+- 日志实锤（/sdcard/qqxw/log.txt）：`blocked push ... InfoSyncPush items=1` 约每 8s 一次，同一条 seq=89771 在 6 分钟内被推送 25 次；
+  - 原因：插件把 InfoSyncPush 吞掉（setResult(null) 跳过 native）→ 没有 ack → 服务端重发。
+- 根因（去重）：AntiRecallPlugin.schedule() 去重键是 chatType|peerUid|msgSeq|operatorUid，且窗口只有 3000ms；
+  8-10s 一条的重发全部穿过去 → 每条重发都新插一条灰条。
+- 修改（plugins/anti-recall 只改插件）：
+  - 去重键去掉 operatorUid，只留 chatType|peerUid|msgSeq；
+  - 窗口 3000ms → DEDUP_WINDOW_MS = 24h；recentKeys LRU 128 → 512。
+- 构建/部署：tools/build-plugin.sh anti-recall → apk_reverse_sign(androidkey/android) → dist/anti-recall-plugin.apk（sha256 3032e72b…）
+  → 壳 files/plugins/anti-recall.apk（u0_a238 600）+ /sdcard/qqxw/plugins/anti-recall.apk + /sdcard/Download/anti-recall-plugin.apk。
+- 未重启 QQ（用户说不用，自己重启）：重启后生效。
+- 沉淀：shared/pitfalls/xposed/antirecall-infosyncpush-repeat-dedup.md。
+
+## 2026-12-25 · 第 51 轮：媒体挂到对应说说下、折叠展开、点开看图/播视频、导出按说说分文件夹
+- 用户：媒体要挂在对应说说下（不是全堆底部）；点图要能打开不是复制；说过长被截断要折叠可展开；要互动数据（赞/评论/转/分享/浏览）。
+- 探针结论（Xposed 本地）：`single_feed.singlefeed` key "5" = 这条说说自己的媒体；
+  图 = `photonjmaz.photo.store.qq.com/...`；视频 = `photovideo.photo.qq.com/<id>.f30/f20/f0.mp4`，封面色图在它前一个 photonjmaz。
+  6 条说说：9+9+1 张图，1 条 1 图，最後 1 条 2 视频（封面对上）。
+- plugin `mediaFromFeed()`：扫 key5 按出现顺序 ∩图片/∩视频（按 video id 去重，优先 f30，把前一个 photonjmaz 当封面）。
+  写 `item.media = [{type:photo|video, url, cover?}]`。
+- 壳 `SignHistoryActivity`：
+  - `addItemMedia()`：说说卡片底部横向小条（96dp）——照片直接缩图、视频封面+▶；
+    点照片 → `openImageViewer`（App内全屏 Dialog + ImgLoader.loadFull 1600px，点关闭）；点视频 → `openVideoViewer`（VideoView + MediaController）。
+  - 移除底部 addPhotos() 大照片格（媒体已在各自说说下）；
+  - 长文（>140 字）折叠 6 行 + 「展开/收起」；(16 语言 +2: qzone_expand / qzone_collapse)
+  - 头部计数改为按说说的 media 统计。
+- `ImgLoader.loadFull()`：fetch 加 maxPx 参数（320 缩略 / 1600 大图）。
+- `QzoneExport` 重写：按说说分文件夹 `media/01_<feedid6>/p01.jpg、v01.mp4`（feedid 从 feedskey hex 解）；
+  HTML 每条说说带自己的图/视频；说说.json 每条带 media；资料.md 不变。
+- 互动数据：探到 `com.qzone.detail.business.protocol.MobileQQGetFeedDetailRequest(Map)` → cmd `QzoneNewService.getDetailMqq`
+  req=`NS_MOBILE_FEEDS.mobile_detail_mqq_req{mqqinfo:HashMap}`（空 map encode=2319）；mqqinfo 的 key 还没对上 → 下一步。
+- 构建/部署：plugin+shell 均已 build/sign/安装（silent 启停 QQ、fix-perms）。未重启后未验证 UI（红线）。
+
+## 2026-12-25 · 第 50 轮：QQ空间视频直链（Xposed 本地读 VideoInfo）+ 视频封面
+- 用户：不是 XP 本地直接抓吗 → 对，插件跑在 QQ 进程，PhotoCacheData.videodata 就是 VideoInfo，反射就行。
+- `QzoneDumpPlugin.photosOf()`：videoflag!=0 时读 `pd.videodata`（com.qzone.proxy.feedcomponent.model.VideoInfo）：
+  - videoUrl / originVideoUrl / downloadVideoUrl / h265NormalUrl / highBrUrl / lowBrUrl 取第一个 http（VideoUrl 对象 → 取 .url）；
+  - coverUrl / bigUrl / originUrl / currentUrl 取封面（PictureUrl.url）；
+  - item.url = vurl，thumb = vcover；另存 vurl/vcover/vdur(videoTime ms)。首次遇到视频 logs 整张 VideoInfo 字段表（describeFields）。
+- 实测（1948819587）：vurl = https://photovideo.photo.qq.com/…f30.mp4?dis_k=…&dis_t=…&vuin=… → HTTP 200 video/mp4 2,746,598B；封面 200 image/jpeg；旧 picItem.bigUrl 的 `…mp4?ptype=http` 是 404。
+- 注意：直链带 dis_t= 签发时间（约 1h 过期）→ dump 后尽快导出（过期重跑 dump）；失败仍记 url。
+- 壳 addPhotos：视频格子若有封面（thumb 非 .mp4）就 ImgLoader，上面画 ▶。
+- 重装：build-plugin → sign → cp /sdcard/qqxw/plugins + 壳 files/plugins(chown 10238 600) + Download → silent_stop_app → silent_launch_app → host loaded → prefs _act_fetch_uin 触发 dump → albumphoto 已写入 vurl/vcover/vdur。
+
+## 2026-12-25 · 第 49 轮：QQ空间导出成「文件夹 + zip」+ 基本信息卡 + 单条导出 + 视频标记
+- 用户：导出的要像 1948819587.zip 那样（说说.html / 说说.json / 资料.md / media/ 图片视频），但别 AI 味重、别啰嗦；工作台里也要能看图/视频、看基本信息、可单独导出说说、右上角全部导出。
+- 新 `QzoneExport.java`（壳）：
+  - exportAll → `/sdcard/Download/QQ空间_<uin>/`（说说.html / 说说.json / 资料.md / avatar.jpg / media/p001.avif…v001.mp4）+ 同名 `.zip`。
+  - exportOne → `/sdcard/Download/QQ说说_<uin>_<yyyymmdd_HHmm>.txt`。
+  - 数据源：qzone_mood_<uin> / qzone_albumphoto_<uin> / qzone_visitor_<uin> / signature_history_<uin>（SignStore）。
+  - 媒体：albumphoto.url 直连下载；Content-Type 定扩展名（qpic 回 image/avif → .avif）；头像 q1.qlogo.cn/g?b=qq&nk=<uin>&s=640（免登录可用）。
+  - 视频：albumphoto.url 是 `photovideo.photo.qq.com/...mp4?ptype=http` → 实测 404（换 https / 去 ptype 同样 404）。真实直链在 PhotoCacheData.videodata(VideoInfo) 里 → 等完整反编译。导出 ok=false 只记失败，HTML 标「视频下载失败」。
+  - HTML 内联 CSS、浅/深色自适应、无 emoji 无套话；资料.md 只留签名/计数/说说。
+- `SignHistoryActivity`（qzone 模式）：
+  - `addQzoneHeader()` 顶部基本信息卡：56dp 圆头像（ImgLoader，q1.qlogo）+ QQ号 + 最新个签 + 「N 条说说 · N 张照片 · N 个视频」。
+  - `addPhotos()` 每格改 FrameLayout：视频格子不 ImgLoader（thumb==mp4 会失败），中间画 ▶；点击仍复制原图 URL。
+  - 说说卡片长按 → ActionSheet「导出这条说说」→ exportOne（点击仍复制）。
+  - 右上角导出 → QzoneExport.exportAll（toast 目录；有失败媒体时带失败数）。
+- 16 语言新增 6 条：qzone_exporting / qzone_export_partial / qzone_export_one / qzone_counts / qzone_video_cd / qzone_avatar_cd（`.agent/tmp/add_qzone_export_strings.py`）。
+- 构建/部署：tools/build.sh OK → apk_reverse_sign(keystore androidkey/android) → dist/qqxw-shell.apk → ih_tools Success → tools/fix-perms.sh → INTERNET granted=true。
+- 未验证（UI 红线）：基本信息卡观感、视频 ▶ 格子、长按菜单、导出结果（要用户开界面看/点）。未重启 QQ（只改壳）。
+- 已知未做：视频直链（等 43 dex）、说说与相册媒体的对应（albumphoto.desc 与说说 text 时间对不上，不可靠）、昵称（免登录接口要 cookie）。
+
+
+## 2026-12-25 · 第 48 轮：QQ空间 UI 接入（说说 + 照片网格 + 访客一页到底；右上角导出图标）
+
+- 用户：QQ空间页要「像逛 QQ空间一样」一页看全，不要 tab 切换；右上角「复制」不写字，自绘一个小图标当导出。
+- `SignHistoryActivity` 的 qzone 模式（pluginId=qzone-dump）：
+  - `load()` 另读 `qzone_albumphoto_<uin>`（items）与 `qzone_visitor_<uin>`（items）；`stampOf()` 拼上两者的 updatedAt，数据变了照常刷新。
+  - `render()` 末尾追加 `addPhotos()`（3 列缩略图网格，cell 按屏宽算；click 复制原图 URL）与 `addVisitors()`（无访客显示「暂无访客」）。
+  - 区块小标题 `sectionTitle`：`照片 %d` / `访客 %d`。
+  - 右上角按钮改自绘导出图标 `ic_export_24`（箭头+托盘，包围盒 x5..19 / y3..21，中心 (12,12)），
+    与另一个 AI 的第 47 轮 `ic_copy_24` 对接：`copyAllBtn` 已是 ImageView，qzone 时 `setImageResource(ic_export_24)`，
+    历史个签保持 `ic_copy_24`。点击分别 `exportQzone()` / `copyAll()`。
+  - `exportQzone()`：写 `/sdcard/Download/QQ空间_<uin>.md`（说说 + 照片 URL + 访客），toast 全路径。
+- 新 `ImgLoader`：m.qpic.cn 直链缩略图（HttpURLConnection + UA + inSampleSize≤320 + LruCache24MB + 3 线程池 + tag 防串图）。
+- `AndroidManifest` 加 `<uses-permission android:name="android.permission.INTERNET"/>`（相册缩略图需要）。
+- 16 语言新增 7 条：qzone_photos / qzone_visitors / qzone_no_visitor / qzone_photo_cd / qzone_exported / qzone_export_failed / cd_export（`.agent/tmp/add_qzone_ui_strings.py`）。
+  坑：法语 `l'export`、荷兰语 `Foto's` 撇号必须写 `\'`，否则 aapt2 报 unescaped apostrophe。
+- 构建/部署：tools/build.sh OK → apk_reverse_sign(keystore androidkey/android, pkcs12.keystore) → dist/qqxw-shell.apk
+  → ih_tools Success → tools/fix-perms.sh（appops 两级 + PingReceiver）→ lspd modules enable（Enabled）→ dumpsys 见 INTERNET granted=true。
+- 静态校验：APK 内 res/drawable/ic_export_24.xml + ic_copy_24.xml 在；dex 含 ImgLoader / exportQzone / qzone_no_visitor；strings 无重复 key（159 条）。
+- 未验证（UI 红线）：图片实际加载 / 网格观感 / 导出图标观感 → 需用户开界面看。未重启 QQ（只改壳 UI + manifest 权限）。
+- 并行：另一个 AI 第 47 轮把 copyAllBtn 从 TextView 改成 ImageView —— 本轮 Java 已按 ImageView 对接，无冲突。
+
+## 2026-12-25 · 第 47 轮：历史个签「复制」改自绘图标
+
+- 用户：「把 QQ 个签的那个复制改成图标，自己写一个，不要贴图」。
+- 新 drawable `shell/res/drawable/ic_copy_24.xml`：自绘 copy 图标（24 视口）。
+  前片 = 完整圆角矩形描边（x8.25..19.25 / y7.25..20.25，r2）；后片 = 只露左上角的竖边 + 顶边
+  （M4.75,15.25 V5.75 A2,2 → 6.75,3.75 H13.75）；stroke 1.8、round cap/join、fill 透明；
+  含描边包围盒中心 (12,12)（对齐第 41 轮「图标墨迹居中」结论）。白 stroke + ImageView `android:tint="@color/primary"`。
+- 替换（只改壳 UI，未动 api / 插件）：
+  - `activity_sign_history.xml` `copyAllBtn`：TextView「复制」→ ImageView 48×48（padding12、ripple 背景、contentDescription=act_copy）。
+  - `item_sign.xml` 卡片底部「复制」TextView → ImageView 28×28（padding4，图标实绘 20dp）。
+  - `SignHistoryActivity` 代码零改动（findViewById<View> + setOnClickListener 对 ImageView 同样成立）。
+- 构建/部署：`tools/build.sh` OK → `apk_reverse_sign`(debug / pkcs12.keystore, alias androidkey)
+  → `dist/qqxw-shell.apk` sha256 e433d4d5… → ih_tools Success → `tools/fix-perms.sh`（appops 两级 + PingReceiver）
+  → lspd modules enable → cp `/sdcard/Download/qqxw-shell.apk`；未重启 QQ（只改壳 UI）。
+- 验证：aapt2 dump resources 确认 `0x7f030027 drawable/ic_copy_24` 已进 APK；
+  两个 layout 的 xmltree 里 copyAllBtn / 卡片尾部元素均为 ImageView 且 src=0x7f030027；
+  已装 APK 内 res/drawable/ic_copy_24.xml 存在。
+- 未验证（UI 红线）：图标实际观感 / 与「时间 ↓」的对齐需用户开界面看。
+
+## 2026-12-25 · 第 46 轮：QQ空间 — 访客 / 相册 / 相册照片（每 uin 状态机）
+
+- `qzone-dump` 插件从只抓「说说」扩成 4 阶段：说说 → 访客 → 相册列表 → 相册照片（逐个相册翻页）。
+- 新增落盘 + `putData`：`qzone_visitor_<uin>`、`qzone_album_<uin>`（albums[]）、`qzone_albumphoto_<uin>`（items[]: url/thumb/desc/time/video/album/likenum/cmtnum）。
+- 用 QQ 自带 `onJceRespParse(JceStruct)` 解析：相册 → `QZoneAlbumListRequest$a.c` (AlbumCacheData)；照片 → `QZonePhotoListRequest$b.e` (PhotoCacheData)。
+  照片 URL 在 `picItem.bigUrl.url`（原图）/ `picItem.currentUrl.url`（缩略图）。
+- 超时守卫：记 `curReq`，迟到的 `resultCode=301013` 回包直接丢，不再污染状态机。
+- 实测：相册 1 个（说说和日志相册，57 张）；照片 50+7=57 条 URL 已落；访客 rsp=0 但 datalist 空（接口是「新访客通知」）。
+- 未做：留言板（QQ9 为 H5/TRPC）；UI 侧接入。
+
+## 2026-12-25 · 第 45 轮：历史个签滚到底后回滑被当成下拉刷新（PtrLayout 找 ScrollView 漏看自己）
+
+- 反馈：「滑到最底部再往下滑是刷新，看不到上面的个签」。
+- 根因：`PtrLayout.findScrollView(ViewGroup g)` 只遍历 `g` 的**子节点**，从不检查 `g` 本身。
+  `SignHistoryActivity` / `SignatureAccountsActivity` 都是 `ptr.setContentView(scroll)` 把 ScrollView 直接当 content →
+  遍历到的只是 ScrollView 里的 LinearLayout → 永远 null → `canScrollUp()` 恒 false →
+  `onInterceptTouchEvent` 的 `dy > touchSlop && !canScrollUp()` 恒成立，任何向下拖都被拦成下拉刷新。
+  （向上拖 dy<0 不拦，所以「能滑到底、回不去」。）
+- 修（`shell/src/.../PtrLayout.java`）：`findScrollView` 开头 `if (g instanceof ScrollView) return (ScrollView) g;`；
+  `canScrollUp()` 简化成 `sv != null && sv.canScrollVertically(-1)`（原 `scrollY>0 &&` 冗余）。
+- 构建/部署：`tools/build.sh` → sign(androidkey/android) → `dist/qqxw-shell.apk` sha256 9bd2bfd2…
+  → `ih_tools` Success → lspd modules enable → `tools/fix-perms.sh`；未重启 QQ（只改壳 UI）。
+- 沉淀：`shared/pitfalls/android/pull-refresh-findscrollview-misses-root.md`。
+
+## 2026-12-25 · 第 42 轮：插件声明支持的 QQ 版本（区间表达式）+ 对不上显示「未验证」
+
+- 新增 manifest meta **`qxw-target-versions`**（每个插件都要声明）：
+  `9.3.95`（单值）/ `9.3.90~9.4.0`（区间）/ `>=9.3.95` / `<=9.4.0` / `9.3.95+` / `=9.3.95`，
+  逗号（中英文）、分号、空白分隔多条，任一命中即支持。老键 `qxw-tested-target-version` 兼容回退，当单条精确规则。
+- 新壳类 `VersionRule`（表达式解析 + 逐段数字比较，缺段补 0，忽略 `v` 前缀 / 全角数字）
+  与 `QqCompat`（当前 QQ versionName 判定：运行时心跳 → 已安装 APK）。
+- 显示：插件行（`MainActivity` / `GroupActivity`）desc 未验证时红字「未验证 ·支持 …」，已验证仍隐藏；
+  插件面板副标题下加适配行（已验证「适配 QQ 9.3.95」/ 未验证红字）；
+  `PluginImport` 导入没声明版本的插件时 toast 提醒（不拦导入）。
+- 16 语言新增 5 条文案：`plugin_unverified_range` / `plugin_unverified_none` /
+  `plugin_unverified_unknown` / `plugin_versions_ok` / `import_ok_no_versions`。
+- 7 个插件 manifest 改新键（6 个已装 + hello，均声明 `9.3.95`）；未动 `api/`，未升 `Api.VERSION`。
+- 构建/部署：`tools/build.sh` → sign(androidkey/android) → `dist/qqxw-shell.apk` sha256 a016ee3e…（0.4.1 / vc5）
+  → `ih_tools` Success → `tools/fix-perms.sh` → PingReceiver；7 个插件重编+签名，已同步 `/sdcard/qqxw/plugins`、
+  壳 `files/plugins`（u0_a238 600）、`/storage/emulated/0/Download`。未重启 QQ（只改壳 UI + meta）。
+- 验证：VersionRule 的 JVM 单测 44 项全通过（单值 / 区间 / 边界 / 多条 / 归一化 / 空非法）；dex 含 VersionRule/QqCompat 等符号。
+- 未验证（UI 红线）：红字「未验证」、面板适配行的实际观感需用户开界面看。
 
 ## 2026-12-25 · 第 41 轮：导入按钮箭头居中（对齐）
 

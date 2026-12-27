@@ -275,6 +275,18 @@ final class TtsSender {
         if (base == null) base = ctx.filesDir();
         File dir = new File(base, "qxw_tts_send");
         if (!dir.exists()) dir.mkdirs();
+        else {
+            long cutoff = System.currentTimeMillis() - 60L * 60L * 1000L;
+            File[] old = dir.listFiles();
+            if (old != null) {
+                for (File of : old) {
+                    if (of != null && of.isFile() && of.lastModified() < cutoff) {
+                        //noinspection ResultOfMethodCallIgnored
+                        of.delete();
+                    }
+                }
+            }
+        }
         File f = new File(dir, "tts_" + System.currentTimeMillis() + ".silk");
         FileOutputStream fos = new FileOutputStream(f);
         try {

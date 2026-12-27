@@ -306,8 +306,11 @@ final class TtsPlayer {
                 try {
                     final File out = new File(dir, "tts_" + System.currentTimeMillis() + "." + extFor(format));
                     FileOutputStream fos = new FileOutputStream(out);
-                    fos.write(data);
-                    fos.close();
+                    try {
+                        fos.write(data);
+                    } finally {
+                        try { fos.close(); } catch (Throwable ignored) {}
+                    }
                     main.post(new Runnable() {
                         @Override public void run() { playFile(out, format); }
                     });
@@ -383,40 +386,47 @@ final class TtsPlayer {
 
         byte[] payload = body.toString().getBytes("UTF-8");
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-        conn.setRequestMethod("POST");
-        conn.setConnectTimeout(15000);
-        conn.setReadTimeout(120000);
-        conn.setDoOutput(true);
-        conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-        conn.setRequestProperty("Accept", minimax ? "application/json" : "audio/*, application/json");
-        if (!key.isEmpty()) conn.setRequestProperty("Authorization", "Bearer " + key);
-        conn.setFixedLengthStreamingMode(payload.length);
+        try {
+            conn.setRequestMethod("POST");
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(120000);
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            conn.setRequestProperty("Accept", minimax ? "application/json" : "audio/*, application/json");
+            if (!key.isEmpty()) conn.setRequestProperty("Authorization", "Bearer " + key);
+            conn.setFixedLengthStreamingMode(payload.length);
 
-        OutputStream os = conn.getOutputStream();
-        os.write(payload);
-        os.flush();
-        os.close();
+            OutputStream os = conn.getOutputStream();
+            try {
+                os.write(payload);
+                os.flush();
+            } finally {
+                try { os.close(); } catch (Throwable ignored) {}
+            }
 
-        int code = conn.getResponseCode();
-        InputStream in = (code / 100 == 2) ? conn.getInputStream() : conn.getErrorStream();
-        byte[] data = readAll(in);
-        String contentType = conn.getContentType();
+            int code = conn.getResponseCode();
+            InputStream in = (code / 100 == 2) ? conn.getInputStream() : conn.getErrorStream();
+            byte[] data = readAll(in);
+            String contentType = conn.getContentType();
 
-        if (code / 100 != 2) {
-            throw new IllegalStateException("AI TTS HTTP " + code + ": " + snippet(data));
+            if (code / 100 != 2) {
+                throw new IllegalStateException("AI TTS HTTP " + code + ": " + snippet(data));
+            }
+            if (data.length == 0) {
+                throw new IllegalStateException("AI TTS 返回空");
+            }
+            // JSON 响应：MiniMax 是把音频 hex 放在 data.audio 里；错误码在 base_resp
+            boolean looksJson = data.length > 0 && data[0] == '{'
+                    && (contentType == null || contentType.contains("json") || minimax);
+            if (looksJson) {
+                byte[] audio = parseJsonAudio(data);
+                if (audio != null) return audio;
+                throw new IllegalStateException("AI TTS 返回 JSON：" + snippet(data));
+            }
+            return data;
+        } finally {
+            conn.disconnect();
         }
-        if (data.length == 0) {
-            throw new IllegalStateException("AI TTS 返回空");
-        }
-        // JSON 响应：MiniMax 是把音频 hex 放在 data.audio 里；错误码在 base_resp
-        boolean looksJson = data.length > 0 && data[0] == '{'
-                && (contentType == null || contentType.contains("json") || minimax);
-        if (looksJson) {
-            byte[] audio = parseJsonAudio(data);
-            if (audio != null) return audio;
-            throw new IllegalStateException("AI TTS 返回 JSON：" + snippet(data));
-        }
-        return data;
     }
 
     /** OpenAI 兼容 /v1/audio/speech 请求体。 */
@@ -668,10 +678,13 @@ final class TtsPlayer {
     private static byte[] readAll(InputStream in) throws Exception {
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         if (in != null) {
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
-            in.close();
+            try {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+            } finally {
+                try { in.close(); } catch (Throwable ignored) {}
+            }
         }
         return bos.toByteArray();
     }

@@ -137,6 +137,7 @@ public final class MsgDisplayPlugin implements QqPlugin {
             try {
                 Method m = k.getDeclaredMethod("getHostView");
                 if (m.getParameterCount() == 0 && View.class.isAssignableFrom(m.getReturnType())) {
+                    m.setAccessible(true);
                     mGetHostView = m;
                     break;
                 }
@@ -246,9 +247,11 @@ public final class MsgDisplayPlugin implements QqPlugin {
         }
 
         tv.setTag(rec);
-        tv.setText(text);
-        layout.setVisibility(View.VISIBLE);
-        tv.setVisibility(View.VISIBLE);
+        if (!text.contentEquals(tv.getText())) {
+            tv.setText(text);
+        }
+        if (layout.getVisibility() != View.VISIBLE) layout.setVisibility(View.VISIBLE);
+        if (tv.getVisibility() != View.VISIBLE) tv.setVisibility(View.VISIBLE);
 
         // 锚点跟随：表情回应等尾随组件出现/消失时，把尾注挪到它们下面，避免叠在同一行
         try {

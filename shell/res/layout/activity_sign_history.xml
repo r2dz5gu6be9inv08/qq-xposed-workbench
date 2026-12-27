@@ -63,18 +63,17 @@
             android:textSize="14sp"
             android:fontFamily="sans-serif-medium" />
 
-        <TextView
+        <ImageView
             android:id="@+id/copyAllBtn"
-            android:layout_width="wrap_content"
+            android:layout_width="48dp"
             android:layout_height="48dp"
+            android:layout_marginLeft="2dp"
+            android:layout_marginRight="2dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:paddingLeft="10dp"
-            android:paddingRight="14dp"
-            android:text="@string/act_copy"
-            android:textColor="@color/primary"
-            android:textSize="14sp"
-            android:fontFamily="sans-serif-medium" />
+            android:contentDescription="@string/act_copy"
+            android:padding="12dp"
+            android:src="@drawable/ic_copy_24"
+            android:tint="@color/primary" />
     </LinearLayout>
 
     <TextView
