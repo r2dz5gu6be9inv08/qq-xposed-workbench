@@ -1,4 +1,7 @@
 # 更新记录
+## 2026-12-28 · 文档：README 补全插件列表 + qzone-dump 数据来源
+- README 插件列表补 qzone-dump（QQ空间下载）/ anonymous-qa（匿问我答），示例插件 6→8。
+- 注明 qzone-dump 的留言板 / 访客 / 心情数走 QZone CGI（cookie 来自 QQ 自带 webview），其余功能走 QQ 内部协议。
 ## 2026-12-27 · 第 71 轮：合入 Gemini v4 升级包（API v4）+ 硬编码清零
 - 21 文件：Api.VERSION 3→4；面板 collection 原语（indexKey/dataPrefix/commands/detail）；弹窗任务栏（_queue/_progress 自适应轮询+停止）；首页任务徽标；数据页搜索/排序/筛选计数/长按菜单；设置 HEX 主题色；轮询节奏 60ms→250/1500ms 自适应。
 - 8 个插件：anonymous-qa/qzone-dump 全量重抓与重试去重；msg-display/anti-recall/auto-signin/batch-recall/tts-read 修复。
