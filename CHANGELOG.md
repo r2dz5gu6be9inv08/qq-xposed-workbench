@@ -1,4 +1,7 @@
 # 更新记录
+## 2026-12-28 · Release 资产：2 个（壳 + 组合包）
+- v1.4.1 资产：`qqxw-shell.apk` + `qqxw-bundle-v1.4.1.zip`（8 插件 + 3 分组：消息 / QQ 数据 / 日常），删掉原来 10 个散件资产。
+- `tools/make_bundle.py <版本>` 生成组合包（groups.json + <id>.apk）。
 ## 2026-12-28 · 第 72 轮：导入插件 v2（多选 / 分组 / zip 组合包）+ 导出
 - 导入（右下角 + → 导入插件；分组 picker 左下角同）改为 SAF 多选：一次可装多个 .apk。
 - .json 分组包：`{"groups":[{"name","plugins","groups":[...]}]}`，也认数组 / 单个 `{name,plugins}`；支持嵌套子组。

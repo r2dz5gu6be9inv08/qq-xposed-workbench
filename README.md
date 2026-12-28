@@ -45,6 +45,8 @@
 
 导出：分组长按 →「导出」，或右下角 + →「导出全部」，落盘 `/sdcard/Download/qqxw-*.zip`（`groups.json` + `*.apk`），可直接再导入。
 
+Release 资产只有两个：`qqxw-shell.apk`（装壳）和 `qqxw-bundle-<版本>.zip`（8 个插件 + 3 个分组，工作台里一次导入）。
+
 ## 目录
 
 - `shell/` 工作台本体：Xposed 入口 + 界面
