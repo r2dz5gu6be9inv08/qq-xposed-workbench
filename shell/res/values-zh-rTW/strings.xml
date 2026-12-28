@@ -160,6 +160,17 @@
     <string name="plugin_unverified_unknown">未驗證 ·讀不到 QQ版本</string>
     <string name="plugin_versions_ok">適配 QQ %1$s</string>
     <string name="import_ok_no_versions">已匯入 %1$s ·未宣告 QQ版本</string>
+    <string name="import_summary_plugins">已匯入 %1$d 個外掛</string>
+    <string name="import_summary_groups">已匯入 %1$d 個分組</string>
+    <string name="import_summary_both">已匯入 %1$d 個外掛、%2$d 個分組</string>
+    <string name="import_summary_empty">沒有可匯入的內容</string>
+    <string name="import_summary_no_versions"> · %1$d 個未聲明 QQ 版本</string>
+    <string name="import_summary_skipped"> · 跳過 %1$d 項</string>
+    <string name="act_export">匯出</string>
+    <string name="act_export_all">匯出全部</string>
+    <string name="exporting">正在匯出…</string>
+    <string name="export_ok">已匯出到 %1$s</string>
+    <string name="export_fail">匯出失敗: %1$s</string>
     <string name="qzone_title">QQ空間</string>
     <string name="qzone_title_uin">QQ空間 · %1$s</string>
     <string name="qzone_count">%1$d則說說</string>

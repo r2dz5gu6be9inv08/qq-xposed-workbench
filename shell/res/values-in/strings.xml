@@ -160,6 +160,17 @@
     <string name="plugin_unverified_unknown">Belum terverifikasi · versi QQ tidak diketahui</string>
     <string name="plugin_versions_ok">QQ %1$s didukung</string>
     <string name="import_ok_no_versions">%1$s diimpor · versi QQ tidak dideklarasikan</string>
+    <string name="import_summary_plugins">%1$d plugin diimpor</string>
+    <string name="import_summary_groups">%1$d grup diimpor</string>
+    <string name="import_summary_both">%1$d plugin, %2$d grup diimpor</string>
+    <string name="import_summary_empty">Tidak ada yang bisa diimpor</string>
+    <string name="import_summary_no_versions"> · %1$d tanpa versi QQ</string>
+    <string name="import_summary_skipped"> · %1$d dilewati</string>
+    <string name="act_export">Ekspor</string>
+    <string name="act_export_all">Ekspor semua</string>
+    <string name="exporting">Mengekspor…</string>
+    <string name="export_ok">Diekspor ke %1$s</string>
+    <string name="export_fail">Ekspor gagal: %1$s</string>
     <string name="qzone_title">QZone</string>
     <string name="qzone_title_uin">QZone · %1$s</string>
     <string name="qzone_count">%1$d kiriman</string>

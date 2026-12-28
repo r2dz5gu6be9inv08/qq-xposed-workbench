@@ -148,6 +148,17 @@
     <string name="plugin_unverified_unknown">Не проверено · версия QQ неизвестна</string>
     <string name="plugin_versions_ok">Поддержка QQ %1$s</string>
     <string name="import_ok_no_versions">Импортировано %1$s · версии QQ не указаны</string>
+    <string name="import_summary_plugins">Импортировано плагинов: %1$d</string>
+    <string name="import_summary_groups">Импортировано групп: %1$d</string>
+    <string name="import_summary_both">Импортировано плагинов: %1$d, групп: %2$d</string>
+    <string name="import_summary_empty">Нечего импортировать</string>
+    <string name="import_summary_no_versions"> · %1$d без версии QQ</string>
+    <string name="import_summary_skipped"> · пропущено %1$d</string>
+    <string name="act_export">Экспорт</string>
+    <string name="act_export_all">Экспортировать всё</string>
+    <string name="exporting">Экспорт…</string>
+    <string name="export_ok">Экспортировано в %1$s</string>
+    <string name="export_fail">Ошибка экспорта: %1$s</string>
     <string name="qzone_title">QZone</string>
     <string name="qzone_title_uin">QZone · %1$s</string>
     <string name="qzone_count">Постов: %1$d</string>

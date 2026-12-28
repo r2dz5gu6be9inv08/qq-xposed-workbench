@@ -607,9 +607,13 @@ public class MainActivity extends ThemedActivity {
         row.setOnLongClickListener(new View.OnLongClickListener() {
             @Override public boolean onLongClick(View v) {
                 if (selectionMode) { toggleSelect("g:" + gid); return true; }
-                ActionSheet.show(MainActivity.this, g.optString("name", getString(R.string.group_default)),
+                final String gname = g.optString("name", getString(R.string.group_default));
+                ActionSheet.show(MainActivity.this, gname,
                         ActionSheet.Item.of(getString(R.string.act_rename), new Runnable() {
                             @Override public void run() { renameGroup(gid); }
+                        }),
+                        ActionSheet.Item.of(getString(R.string.act_export), new Runnable() {
+                            @Override public void run() { exportGroupAsync(gid, gname); }
                         }),
                         ActionSheet.Item.danger(getString(R.string.act_delete), new Runnable() {
                             @Override public void run() { confirmDeleteGroup(gid); }
@@ -1066,7 +1070,46 @@ public class MainActivity extends ThemedActivity {
                 }),
                 ActionSheet.Item.of(getString(R.string.btn_import_plugin), new Runnable() {
                     @Override public void run() { pickApk(); }
+                }),
+                ActionSheet.Item.of(getString(R.string.act_export_all), new Runnable() {
+                    @Override public void run() { exportAllAsync(); }
                 }));
+    }
+
+    /** 导出全部（后台线程写 zip，UI 线程 toast）。 */
+    private void exportAllAsync() {
+        toast(getString(R.string.exporting));
+        new Thread(new Runnable() {
+            @Override public void run() {
+                PluginImport.lastExportError = null;
+                final String path = PluginImport.exportAllZip(MainActivity.this);
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (path != null) toast(getString(R.string.export_ok, path));
+                        else toast(getString(R.string.export_fail,
+                                String.valueOf(PluginImport.lastExportError)));
+                    }
+                });
+            }
+        }, "qxw-export-all").start();
+    }
+
+    /** 导出单个分组（含嵌套子组 + 其下的插件 APK）。 */
+    private void exportGroupAsync(final String gid, final String name) {
+        toast(getString(R.string.exporting));
+        new Thread(new Runnable() {
+            @Override public void run() {
+                PluginImport.lastExportError = null;
+                final String path = PluginImport.exportGroupZip(MainActivity.this, gid, name);
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (path != null) toast(getString(R.string.export_ok, path));
+                        else toast(getString(R.string.export_fail,
+                                String.valueOf(PluginImport.lastExportError)));
+                    }
+                });
+            }
+        }, "qxw-export-group").start();
     }
 
     private void pickApk() {
@@ -1076,8 +1119,8 @@ public class MainActivity extends ThemedActivity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
-        if (req != PluginImport.REQ_PICK || res != RESULT_OK || data == null || data.getData() == null) return;
-        PluginImport.importFromUri(this, data.getData());
+        if (req != PluginImport.REQ_PICK || res != RESULT_OK || data == null) return;
+        PluginImport.importUris(this, PluginImport.urisFromIntent(data));
         reload();
     }
 

@@ -1,4 +1,11 @@
 # 更新记录
+## 2026-12-28 · 第 72 轮：导入插件 v2（多选 / 分组 / zip 组合包）+ 导出
+- 导入（右下角 + → 导入插件；分组 picker 左下角同）改为 SAF 多选：一次可装多个 .apk。
+- .json 分组包：`{"groups":[{"name","plugins","groups":[...]}]}`，也认数组 / 单个 `{name,plugins}`；支持嵌套子组。
+- .zip 组合包：包内 `*.apk` + `*.json`（含 AndroidManifest.xml 的当 apk）→ 插件 + 分组一起导入。
+- 分组重名自动加 " 2"；未安装的插件 id 跳过；一条总结 toast（N 插件 / N 分组 / 跳过 N / 未声明版本 N）。
+- 导出：分组长按 →「导出」，右下角 + →「导出全部」→ `/sdcard/Download/qqxw-*.zip`（groups.json + *.apk），可直接再导入。
+- 新增 11 条 string × 16 语种；门禁 --check-new PASS；build + sign + install + 重启 QQ，host loaded ok=8。
 ## 2026-12-28 · 文档：README 补全插件列表 + qzone-dump 数据来源
 - README 插件列表补 qzone-dump（QQ空间下载）/ anonymous-qa（匿问我答），示例插件 6→8。
 - 注明 qzone-dump 的留言板 / 访客 / 心情数走 QZone CGI（cookie 来自 QQ 自带 webview），其余功能走 QQ 内部协议。

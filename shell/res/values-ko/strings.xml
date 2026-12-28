@@ -148,6 +148,17 @@
     <string name="plugin_unverified_unknown">미검증 · QQ 버전 확인 불가</string>
     <string name="plugin_versions_ok">QQ %1$s 지원</string>
     <string name="import_ok_no_versions">%1$s 가져옴 · QQ 버전 미선언</string>
+    <string name="import_summary_plugins">플러그인 %1$d개 가져옴</string>
+    <string name="import_summary_groups">그룹 %1$d개 가져옴</string>
+    <string name="import_summary_both">플러그인 %1$d개, 그룹 %2$d개 가져옴</string>
+    <string name="import_summary_empty">가져올 내용이 없음</string>
+    <string name="import_summary_no_versions"> · %1$d개 QQ 버전 미선언</string>
+    <string name="import_summary_skipped"> · %1$d개 건너뜀</string>
+    <string name="act_export">내보내기</string>
+    <string name="act_export_all">전체 내보내기</string>
+    <string name="exporting">내보내는 중…</string>
+    <string name="export_ok">%1$s(으)로 내보냄</string>
+    <string name="export_fail">내보내기 실패: %1$s</string>
     <string name="qzone_title">QZone</string>
     <string name="qzone_title_uin">QZone · %1$s</string>
     <string name="qzone_count">%1$d개 게시물</string>

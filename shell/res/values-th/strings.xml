@@ -160,6 +160,17 @@
     <string name="plugin_unverified_unknown">ยังไม่ยืนยัน · อ่านเวอร์ชัน QQ ไม่ได้</string>
     <string name="plugin_versions_ok">รองรับ QQ %1$s</string>
     <string name="import_ok_no_versions">นำเข้า %1$s · ไม่ได้ระบุเวอร์ชัน QQ</string>
+    <string name="import_summary_plugins">นำเข้าปลั๊กอิน %1$d รายการ</string>
+    <string name="import_summary_groups">นำเข้ากลุ่ม %1$d กลุ่ม</string>
+    <string name="import_summary_both">นำเข้าปลั๊กอิน %1$d รายการ, กลุ่ม %2$d กลุ่ม</string>
+    <string name="import_summary_empty">ไม่มีอะไรให้นำเข้า</string>
+    <string name="import_summary_no_versions"> · %1$d ไม่ระบุเวอร์ชัน QQ</string>
+    <string name="import_summary_skipped"> · ข้าม %1$d รายการ</string>
+    <string name="act_export">ส่งออก</string>
+    <string name="act_export_all">ส่งออกทั้งหมด</string>
+    <string name="exporting">กำลังส่งออก…</string>
+    <string name="export_ok">ส่งออกไปที่ %1$s</string>
+    <string name="export_fail">ส่งออกล้มเหลว: %1$s</string>
     <string name="qzone_title">QZone</string>
     <string name="qzone_title_uin">QZone · %1$s</string>
     <string name="qzone_count">%1$d โพสต์</string>

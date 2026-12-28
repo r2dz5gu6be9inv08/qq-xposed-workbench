@@ -161,6 +161,17 @@
     <string name="plugin_unverified_unknown">未验证 ·无法读取 QQ版本</string>
     <string name="plugin_versions_ok">适配 QQ %1$s</string>
     <string name="import_ok_no_versions">已导入 %1$s ·未声明 QQ版本</string>
+    <string name="import_summary_plugins">已导入 %1$d 个插件</string>
+    <string name="import_summary_groups">已导入 %1$d 个分组</string>
+    <string name="import_summary_both">已导入 %1$d 个插件、%2$d 个分组</string>
+    <string name="import_summary_empty">没有可导入的内容</string>
+    <string name="import_summary_no_versions"> · %1$d 个未声明 QQ 版本</string>
+    <string name="import_summary_skipped"> · 跳过 %1$d 项</string>
+    <string name="act_export">导出</string>
+    <string name="act_export_all">导出全部</string>
+    <string name="exporting">正在导出…</string>
+    <string name="export_ok">已导出到 %1$s</string>
+    <string name="export_fail">导出失败: %1$s</string>
     <string name="qzone_title">QQ空间</string>
     <string name="qzone_title_uin">QQ空间 · %1$s</string>
     <string name="qzone_count">%1$d条说说</string>

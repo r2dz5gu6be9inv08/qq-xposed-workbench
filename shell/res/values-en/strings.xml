@@ -148,6 +148,17 @@
     <string name="plugin_unverified_unknown">Unverified · QQ version unknown</string>
     <string name="plugin_versions_ok">QQ %1$s supported</string>
     <string name="import_ok_no_versions">Imported %1$s · no QQ versions declared</string>
+    <string name="import_summary_plugins">Imported %1$d plugin(s)</string>
+    <string name="import_summary_groups">Imported %1$d group(s)</string>
+    <string name="import_summary_both">Imported %1$d plugin(s), %2$d group(s)</string>
+    <string name="import_summary_empty">Nothing to import</string>
+    <string name="import_summary_no_versions"> · %1$d without QQ version</string>
+    <string name="import_summary_skipped"> · skipped %1$d</string>
+    <string name="act_export">Export</string>
+    <string name="act_export_all">Export all</string>
+    <string name="exporting">Exporting…</string>
+    <string name="export_ok">Exported to %1$s</string>
+    <string name="export_fail">Export failed: %1$s</string>
     <string name="qzone_title">QZone</string>
     <string name="qzone_title_uin">QZone · %1$s</string>
     <string name="qzone_count">%1$d posts</string>

@@ -160,6 +160,17 @@
     <string name="plugin_unverified_unknown">Niet geverifieerd · QQ-versie onbekend</string>
     <string name="plugin_versions_ok">QQ %1$s ondersteund</string>
     <string name="import_ok_no_versions">%1$s geïmporteerd · geen QQ-versies opgegeven</string>
+    <string name="import_summary_plugins">%1$d plugin(s) geïmporteerd</string>
+    <string name="import_summary_groups">%1$d groep(en) geïmporteerd</string>
+    <string name="import_summary_both">%1$d plugin(s), %2$d groep(en) geïmporteerd</string>
+    <string name="import_summary_empty">Niets om te importeren</string>
+    <string name="import_summary_no_versions"> · %1$d zonder QQ-versie</string>
+    <string name="import_summary_skipped"> · %1$d overgeslagen</string>
+    <string name="act_export">Exporteren</string>
+    <string name="act_export_all">Alles exporteren</string>
+    <string name="exporting">Exporteren…</string>
+    <string name="export_ok">Geëxporteerd naar %1$s</string>
+    <string name="export_fail">Export mislukt: %1$s</string>
     <string name="qzone_title">QZone</string>
     <string name="qzone_title_uin">QZone · %1$s</string>
     <string name="qzone_count">%1$d berichten</string>

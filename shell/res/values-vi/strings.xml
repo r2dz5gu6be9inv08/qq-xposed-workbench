@@ -160,6 +160,17 @@
     <string name="plugin_unverified_unknown">Chưa xác minh · không đọc được phiên bản QQ</string>
     <string name="plugin_versions_ok">Hỗ trợ QQ %1$s</string>
     <string name="import_ok_no_versions">Đã nhập %1$s · chưa khai báo phiên bản QQ</string>
+    <string name="import_summary_plugins">Đã nhập %1$d plugin</string>
+    <string name="import_summary_groups">Đã nhập %1$d nhóm</string>
+    <string name="import_summary_both">Đã nhập %1$d plugin, %2$d nhóm</string>
+    <string name="import_summary_empty">Không có gì để nhập</string>
+    <string name="import_summary_no_versions"> · %1$d không khai báo phiên bản QQ</string>
+    <string name="import_summary_skipped"> · bỏ qua %1$d</string>
+    <string name="act_export">Xuất</string>
+    <string name="act_export_all">Xuất tất cả</string>
+    <string name="exporting">Đang xuất…</string>
+    <string name="export_ok">Đã xuất tới %1$s</string>
+    <string name="export_fail">Xuất thất bại: %1$s</string>
     <string name="qzone_title">QZone</string>
     <string name="qzone_title_uin">QZone · %1$s</string>
     <string name="qzone_count">%1$d bài đăng</string>

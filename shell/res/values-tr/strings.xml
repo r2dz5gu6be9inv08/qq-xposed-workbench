@@ -160,6 +160,17 @@
     <string name="plugin_unverified_unknown">Doğrulanmadı · QQ sürümü bilinmiyor</string>
     <string name="plugin_versions_ok">QQ %1$s destekleniyor</string>
     <string name="import_ok_no_versions">%1$s içe aktarıldı · QQ sürümü belirtilmedi</string>
+    <string name="import_summary_plugins">%1$d eklenti içe aktarıldı</string>
+    <string name="import_summary_groups">%1$d grup içe aktarıldı</string>
+    <string name="import_summary_both">%1$d eklenti, %2$d grup içe aktarıldı</string>
+    <string name="import_summary_empty">İçe aktarılacak bir şey yok</string>
+    <string name="import_summary_no_versions"> · %1$d QQ sürümü belirtilmemiş</string>
+    <string name="import_summary_skipped"> · %1$d atlandı</string>
+    <string name="act_export">Dışa aktar</string>
+    <string name="act_export_all">Tümünü dışa aktar</string>
+    <string name="exporting">Dışa aktarılıyor…</string>
+    <string name="export_ok">%1$s konumuna dışa aktarıldı</string>
+    <string name="export_fail">Dışa aktarma başarısız: %1$s</string>
     <string name="qzone_title">QZone</string>
     <string name="qzone_title_uin">QZone · %1$s</string>
     <string name="qzone_count">%1$d gönderi</string>

@@ -113,11 +113,11 @@ public class GroupActivity extends ThemedActivity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
-        if (req != PluginImport.REQ_PICK || res != RESULT_OK || data == null || data.getData() == null) return;
-        String imported = PluginImport.importFromUri(this, data.getData());
+        if (req != PluginImport.REQ_PICK || res != RESULT_OK || data == null) return;
+        PluginImport.Result r = PluginImport.importUris(this, PluginImport.urisFromIntent(data));
         reload();
         // 导入成功 → 重新打开 picker，新插件已经在根级列表里，直接勾选添加
-        if (imported != null) addItems();
+        if (r.ok()) addItems();
     }
 
     private void reload() {

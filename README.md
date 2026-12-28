@@ -35,6 +35,16 @@
 
 `qzone-dump` 的留言板 / 访客 / 心情数走 QZone CGI，cookie 来自 QQ 自带 webview；其余功能走 QQ 内部协议。
 
+## 导入 / 导出
+
+导入（右下角 + → 导入插件）支持一次选多个文件：
+
+- `.apk` 单个插件
+- `.json` 分组包：`{"groups":[{"name":"分组名","plugins":["插件id"],"groups":[…]}]}`（也认数组 / 单个 `{name,plugins}`）
+- `.zip` 组合包：包内 `*.apk` + `groups.json` → 插件和分组一起导入
+
+导出：分组长按 →「导出」，或右下角 + →「导出全部」，落盘 `/sdcard/Download/qqxw-*.zip`（`groups.json` + `*.apk`），可直接再导入。
+
 ## 目录
 
 - `shell/` 工作台本体：Xposed 入口 + 界面
